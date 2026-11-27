@@ -41,7 +41,7 @@ button { border-radius:2mm; height:10mm; font-size:5mm ; text-align:center; vert
 
 #search_field_main_ok {
     position:absolute;
-    top:31mm;
+    top:calc(31mm + env(safe-area-inset-top, 0px));
     right:10%;
     height:10mm;
     border:0px;
@@ -54,13 +54,13 @@ button { border-radius:2mm; height:10mm; font-size:5mm ; text-align:center; vert
     position:absolute;
     right:27mm;
     margin:0;
-    top:3mm;
+    top:calc(3mm + env(safe-area-inset-top, 0px));
 }
 
 #search_field_main {
     position:absolute;
-    right:12mm;
-    top:3mm;
+    right:calc(12mm + env(safe-area-inset-right, 0px));
+    top:calc(3mm + env(safe-area-inset-top, 0px));
     margin:0;
     border-radius:2mm;
     width:15mm;
@@ -72,12 +72,20 @@ button { border-radius:2mm; height:10mm; font-size:5mm ; text-align:center; vert
     position:absolute;
     right:10%;
     left:10%;
-    top:31mm;
+    top:calc(31mm + env(safe-area-inset-top, 0px));
     padding:0;
     width:80%;
     font-size:100%;
 }
 
+
+/* KR: iOS 홈 화면 앱(black-translucent)에서 상태바·노치 아래로 내려 X 버튼이 가리지 않게 */
+#config, #quick_start, #wiki_info { top: calc(5% + env(safe-area-inset-top, 0px)) !important; }
+#allow_orientation { top: calc(10% + env(safe-area-inset-top, 0px)) !important; }
+#wiki_info { bottom: calc(5% + env(safe-area-inset-bottom, 0px)) !important; }
+#quick_start { max-height: calc(88% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important; }
+#manual { padding-top: env(safe-area-inset-top, 0px); }
+#kr_safe_probe { position: fixed; left: 0; bottom: 0; width: 1px; height: env(safe-area-inset-bottom, 0px); visibility: hidden; pointer-events: none; }
 
 .first_line_controls {
     padding:0;
@@ -9005,6 +9013,22 @@ function qsShowHide(show_id,hide_id)
     document.getElementById('qs_' + show_id).style.display = 'inline';
 }
 
+// KR: 홈 인디케이터(iOS 설치형 앱) 높이(px) — 캔버스 아래쪽 글자를 그만큼 올림
+var global_safe_bottom = 0;
+function updateSafeBottom()
+{
+	try {
+		var p = document.getElementById('kr_safe_probe');
+		if(!p) {
+			p = document.createElement('div');
+			p.id = 'kr_safe_probe';
+			document.body.appendChild(p);
+		}
+		global_safe_bottom = p.offsetHeight || 0;
+	}
+	catch(e) { global_safe_bottom = 0; }
+}
+
 function setDisplayByClass(cls,value)
 {
 	var el = document.getElementsByClassName(cls);
@@ -9851,7 +9875,7 @@ function plotBearing(xyz)
 	context.fillText(updn,canvas.width - 5,canvas.height / 2)
 	context.textAlign = 'center';
 	context.textBaseline = 'bottom';
-	context.fillText(left,canvas.width/2,canvas.height - 5)
+	context.fillText(left,canvas.width/2,canvas.height - 5 - global_safe_bottom)
 }			
 
 
@@ -9948,6 +9972,7 @@ function plotStars()
 	if(canvas.width != document.body.clientWidth || canvas.height != document.body.clientHeight) {
 		canvas.width = document.body.clientWidth;
 		canvas.height = document.body.clientHeight;
+		updateSafeBottom();
 	}
 	
 	global_targets_list=[];
@@ -10035,9 +10060,9 @@ function plotAltAz(fwd)
 	context.textBaseline = 'bottom';
 	context.textAlign = 'end';
 	context.fillStyle = global_style.altaz;
-	context.fillText(alt,canvas.width - 5,canvas.height - 5)
+	context.fillText(alt,canvas.width - 5,canvas.height - 5 - global_safe_bottom)
 	context.textAlign = 'start';
-	context.fillText(az,5,canvas.height - 5)
+	context.fillText(az,5,canvas.height - 5 - global_safe_bottom)
 }
 
 function selectTarget(index)
@@ -10524,7 +10549,7 @@ function getBrowserName()
 	return 'Other';
 }
 
-var KR_BUILD = 'v28'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
+var KR_BUILD = 'v29'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
 function updateDiagInfo()
 {
 	var el = document.getElementById('diag_info');
@@ -11205,6 +11230,8 @@ configSaveMag();
 var canvas = document.getElementById('myCanvas');
 canvas.width = document.body.clientWidth;
 canvas.height = document.body.clientHeight;
+updateSafeBottom();
+window.addEventListener('resize', updateSafeBottom);
 var context = canvas.getContext('2d');
 loadLatLon();
 setTimeout(getLocation,500)
