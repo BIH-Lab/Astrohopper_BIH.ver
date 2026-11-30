@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AstroHopper KR 사용 설명서</title>
+<meta name="description" content="AstroHopper KR — 스마트폰을 망원경에 붙여 천체를 찾아가는 스타 호핑 도우미 앱 사용 설명서">
+<meta name="theme-color" content="#0b0d14">
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+:root {
+  --bg: #0b0d14;
+  --panel: #141824;
+  --line: #262c3d;
+  --text: #e4e6ec;
+  --muted: #9aa1b2;
+  --accent: #ff5a4a;
+  --accent-soft: #3a1714;
+  --note: #f3c74a;
+  --radius: 12px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+a { color: var(--accent); }
+.wrap { max-width: 860px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top, 0px)) 16px calc(48px + env(safe-area-inset-bottom, 0px)); }
+
+header.hero { padding: 24px 0 8px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.hero .brand { display: flex; align-items: center; gap: 12px; }
+.hero img { width: 48px; height: 48px; border-radius: 10px; }
+.hero h1 { font-size: 1.6rem; margin: 0; line-height: 1.3; }
+.hero p.lead { color: var(--muted); margin: 12px 0 16px; }
+.btn {
+  display: inline-block; padding: 10px 18px; border-radius: 999px;
+  background: var(--accent); color: #fff; text-decoration: none; font-weight: 700;
+}
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); margin-left: 6px; }
+
+nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; margin: 24px 0 8px; }
+nav.toc h2 { font-size: 1rem; margin: 0 0 8px; color: var(--muted); font-weight: 600; }
+nav.toc ol { margin: 0; padding-left: 1.4em; columns: 2; column-gap: 32px; }
+nav.toc li { break-inside: avoid; }
+nav.toc a { color: var(--text); text-decoration: none; }
+nav.toc a:hover { color: var(--accent); }
+
+section { padding-top: 32px; }
+section > h2 {
+  font-size: 1.35rem; margin: 0 0 12px; padding-bottom: 8px;
+  border-bottom: 2px solid var(--accent-soft);
+}
+section > h2 .num { color: var(--accent); margin-right: 6px; }
+h3 { font-size: 1.08rem; margin: 24px 0 8px; }
+p { margin: 8px 0; }
+ul, ol { padding-left: 1.4em; margin: 8px 0; }
+li { margin: 4px 0; }
+b, strong { color: #fff; }
+kbd, .key {
+  display: inline-block; padding: 0 7px; border: 1px solid var(--accent); border-radius: 6px;
+  color: var(--accent); font-family: inherit; font-size: .92em; line-height: 1.6; white-space: nowrap;
+}
+
+/* 그림 + 설명 2단 */
+.row { display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: start; margin: 16px 0; }
+.row.rev { grid-template-columns: 1fr 260px; }
+.row.rev figure { order: 2; }
+figure { margin: 0; }
+figure img.phone {
+  width: 100%; height: auto; display: block;
+  border: 1px solid var(--line); border-radius: 18px; background: #000;
+}
+figcaption { color: var(--muted); font-size: .88rem; text-align: center; margin-top: 6px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); justify-content: center; gap: 24px; margin: 16px 0; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 220px)); justify-content: center; gap: 12px; margin: 16px 0; }
+
+/* 번호 설명 목록 */
+ol.callouts { list-style: none; padding: 0; counter-reset: c; }
+ol.callouts li { counter-increment: c; position: relative; padding-left: 36px; margin: 10px 0; }
+ol.callouts li::before {
+  content: counter(c); position: absolute; left: 0; top: 2px;
+  width: 24px; height: 24px; border-radius: 50%; background: #ffd400; color: #000;
+  font-weight: 800; font-size: 14px; line-height: 24px; text-align: center;
+}
+
+/* 단계 */
+ol.steps { padding-left: 0; list-style: none; counter-reset: s; }
+ol.steps > li { counter-increment: s; position: relative; padding-left: 40px; margin: 12px 0; }
+ol.steps > li::before {
+  content: counter(s); position: absolute; left: 0; top: 0;
+  width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--accent); color: var(--accent);
+  font-weight: 800; line-height: 24px; text-align: center;
+}
+
+.note, .tip, .warn { border-radius: var(--radius); padding: 12px 16px; margin: 16px 0; border: 1px solid var(--line); background: var(--panel); }
+.tip  { border-left: 4px solid #4fb477; }
+.note { border-left: 4px solid var(--note); }
+.warn { border-left: 4px solid var(--accent); }
+.tip > b:first-child, .note > b:first-child, .warn > b:first-child { display: block; margin-bottom: 2px; }
+
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .95rem; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+td:first-child { white-space: nowrap; font-weight: 600; color: #fff; }
+.table-wrap { overflow-x: auto; }
+
+.icons { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+.icon-card { display: flex; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; flex: 1 1 240px; }
+.icon-card img { width: 44px; height: 44px; flex: none; }
+.icon-card p { margin: 0; font-size: .93rem; }
+
+details { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 16px; margin: 10px 0; }
+summary { cursor: pointer; font-weight: 700; }
+details[open] summary { margin-bottom: 6px; }
+
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+
+@media (max-width: 640px) {
+  .row, .row.rev { grid-template-columns: 1fr; gap: 12px; }
+  .row.rev figure { order: 0; }
+  .row figure { max-width: 300px; margin: 0 auto; width: 100%; }
+  nav.toc ol { columns: 1; }
+  .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .btn.ghost { margin: 8px 0 0; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="brand">
+    <img src="../icons/icon-192.png" alt="">
+    <h1>AstroHopper KR<br>사용 설명서</h1>
+  </div>
+  <p class="lead">스마트폰을 망원경에 붙이면, 지금 망원경이 하늘의 어디를 보고 있는지 화면에 보여 주고 원하는 천체까지 <b>어느 쪽으로 몇 도</b> 움직이면 되는지 알려 주는 스타 호핑 도우미입니다. 설치 없이 브라우저에서 바로 쓸 수 있고, 홈 화면에 추가하면 앱처럼 쓸 수 있습니다.</p>
+  <a class="btn" href="../">앱 열기</a>
+  <a class="btn ghost" href="#trouble">문제 해결</a>
+</header>
+
+<nav class="toc" aria-label="목차">
+  <h2>목차</h2>
+  <ol>
+    <li><a href="#start">시작하기 · 홈 화면에 설치</a></li>
+    <li><a href="#mount">휴대폰을 망원경에 붙이기</a></li>
+    <li><a href="#screen">화면 구성</a></li>
+    <li><a href="#modes">방향 모드 (나침반 · 손바닥)</a></li>
+    <li><a href="#align">정렬하기</a></li>
+    <li><a href="#find">대상 찾아가기</a></li>
+    <li><a href="#search">검색</a></li>
+    <li><a href="#guide">관측 가이드</a></li>
+    <li><a href="#telrad">텔라드 링</a></li>
+    <li><a href="#night">야간 모드</a></li>
+    <li><a href="#settings">설정</a></li>
+    <li><a href="#update">업데이트 · 오프라인</a></li>
+    <li><a href="#trouble">문제 해결</a></li>
+  </ol>
+</nav>
+
+<!-- 1 -->
+<section id="start">
+  <h2><span class="num">1</span>시작하기 · 홈 화면에 설치</h2>
+  <p>주소 <a href="../">bih-lab.github.io/Astrohopper_BIH.ver</a> 로 접속하면 바로 실행됩니다. 관측지에서는 홈 화면에 추가해 두고 쓰는 것을 권장합니다. 전체 화면으로 열리고, 한 번 열어 두면 <b>인터넷이 없어도</b> 실행됩니다.</p>
+
+  <h3>안드로이드 (Chrome · 삼성 인터넷)</h3>
+  <ol class="steps">
+    <li>앱 주소로 접속합니다.</li>
+    <li>오른쪽 위 메뉴(⋮ 또는 ≡)에서 <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누릅니다.</li>
+    <li>홈 화면의 AstroHopper 아이콘으로 실행합니다.</li>
+  </ol>
+
+  <h3>아이폰 · 아이패드 (Safari)</h3>
+  <ol class="steps">
+    <li>Safari로 앱 주소에 접속합니다.</li>
+    <li>아래쪽 공유 버튼(□↑)을 누르고 <b>홈 화면에 추가</b>를 고릅니다.</li>
+    <li>홈 화면의 아이콘으로 실행합니다.</li>
+  </ol>
+
+  <div class="row">
+    <figure>
+      <img class="phone" src="img/ios_permission.jpg" alt="기기 방향 센서 활성화 버튼이 표시된 화면" loading="lazy">
+      <figcaption>아이폰에서 처음 실행할 때</figcaption>
+    </figure>
+    <div>
+      <h3>처음 실행할 때 허용할 것</h3>
+      <ul>
+        <li><b>위치 권한</b>: 지금 있는 곳의 하늘을 계산하는 데 씁니다. 허용하지 않으면 설정의 <b>GPS 직접 입력</b>에 위도·경도를 넣어 주세요.</li>
+        <li><b>아이폰</b>: 화면에 <span class="key">기기 방향 센서 활성화</span> 버튼이 나오면 눌러서 <b>허용</b>합니다. iOS 보안 정책 때문에 앱을 새로 켤 때마다 한 번씩 눌러야 할 수 있습니다.</li>
+        <li>처음에는 짧은 <b>사용 안내</b>가 나옵니다. 다시 보고 싶으면 설정에서 <b>튜토리얼 보기</b>를 켜세요.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="mount">
+  <h2><span class="num">2</span>휴대폰을 망원경에 붙이기</h2>
+  <ul>
+    <li>휴대폰을 <b>경통과 나란히</b> 붙이고, <b>휴대폰 위쪽 끝이 망원경이 겨누는 방향</b>을 향하게 합니다. 화면은 내 쪽을 봅니다.</li>
+    <li>휴대폰 거치대, 벨크로, 고무밴드 등 무엇이든 괜찮습니다. 관측 도중 <b>휴대폰이 경통에서 움직이지 않는 것</b>이 가장 중요합니다.</li>
+    <li>쇠로 된 부품이나 자석에서 조금 떨어뜨리면 나침반이 덜 흔들립니다.</li>
+  </ul>
+  <div class="tip"><b>조금 비스듬해도 괜찮습니다</b>휴대폰과 경통 방향이 몇 도 어긋나 있어도 <a href="#align">정렬</a>을 하면 그 차이가 보정됩니다.</div>
+</section>
+
+<!-- 3 -->
+<section id="screen">
+  <h2><span class="num">3</span>화면 구성</h2>
+  <div class="row">
+    <figure>
+      <img class="phone" src="img/main.jpg" alt="메인 화면 각 부분에 번호를 붙인 그림" loading="lazy">
+      <figcaption>메인 화면 (서울, 12월 밤 9시, 오리온 방향)</figcaption>
+    </figure>
+    <div>
+      <p>화면 한가운데가 <b>지금 망원경이 겨누는 곳</b>입니다. 망원경을 움직이면 별지도가 함께 움직입니다.</p>
+      <ol class="callouts">
+        <li><b>정렬</b> 버튼 — 밝은 별 하나로 휴대폰과 망원경 방향을 맞춥니다. <a href="#align">정렬하기</a></li>
+        <li><b>정렬 상태</b> — 미정렬 / 별 선택 / 정렬됨</li>
+        <li><b>시야 −/+</b> — 지도를 넓게(−) 또는 좁게(+) 봅니다. 두 손가락으로 벌리거나 오므려도 됩니다.</li>
+        <li><b>현재 시야</b> — 화면 세로 방향의 각도(7°~150°)</li>
+        <li><b>검색</b> — 천체 이름으로 찾기. <a href="#search">검색</a></li>
+        <li><b>방향 모드</b> 버튼 — 나침반 모드와 손바닥 모드를 바꿉니다. <a href="#modes">방향 모드</a></li>
+        <li><b>설정</b></li>
+        <li><b>관측 가이드</b> — 지금 보는 곳 주변의 볼 만한 천체 목록. <a href="#guide">관측 가이드</a></li>
+        <li><b>방위각(Az)</b> — 북 0°, 동 90°, 남 180°, 서 270°</li>
+        <li><b>고도(Alt)</b> — 지평선 0°, 천정 90°</li>
+      </ol>
+    </div>
+  </div>
+  <p>지도 위 기호: <b>흰 점</b>은 별(클수록 밝음), <b>노란 선과 글씨</b>는 별자리, <b>나선 모양</b>은 은하·성운, <b>점선 동그라미</b>는 성단입니다.</p>
+</section>
+
+<!-- 4 -->
+<section id="modes">
+  <h2><span class="num">4</span>방향 모드 (나침반 · 손바닥)</h2>
+  <p>오른쪽 위 버튼으로 휴대폰 방향을 읽는 방법을 고릅니다. 버튼에는 <b>누르면 바뀔 모드</b>가 그려져 있습니다.</p>
+  <div class="icons">
+    <div class="icon-card"><img src="img/btn_hand.png" alt="손 아이콘 버튼"><p><b>지금은 나침반 모드</b><br>휴대폰 나침반으로 실제 동서남북을 따라갑니다. 누르면 손바닥 모드로 바뀝니다.</p></div>
+    <div class="icon-card"><img src="img/btn_compass.png" alt="나침반 아이콘 버튼"><p><b>지금은 손바닥 모드</b><br>자이로 센서와 손가락 드래그로 방향을 맞춥니다. 누르면 나침반 모드로 돌아갑니다.</p></div>
+    <div class="icon-card"><img src="img/btn_nocompass.png" alt="나침반 없음 아이콘"><p><b>나침반 신호 없음</b><br>나침반 값이 들어오지 않아 자동으로 자이로로 따라가는 중입니다. 신호가 돌아오면 나침반으로 복구됩니다.</p></div>
+  </div>
+  <h3>손바닥 모드는 언제 쓰나요?</h3>
+  <ul>
+    <li>쇠로 된 가대나 주변 전자기기 때문에 <b>나침반이 흔들리거나 엉뚱한 방향</b>을 가리킬 때</li>
+    <li>나침반이 없거나 잘 안 되는 휴대폰일 때</li>
+  </ul>
+  <p>손바닥 모드에서는 화면을 <b>좌우로 드래그</b>해 방위를, <b>위아래로 드래그</b>해 고도를 맞출 수 있습니다. 지도를 실제 하늘과 대충 맞춘 뒤 <a href="#align">정렬</a>하면 됩니다. 정렬한 뒤에는 위아래 드래그가 정렬 기준을 흐트러뜨리지 않도록 고정됩니다.</p>
+  <div class="note"><b>어떤 모드든 정렬은 필수</b>나침반은 보통 5~15° 정도 오차가 있습니다. 정확하게 찾으려면 어느 모드에서든 관측을 시작할 때 정렬하세요.</div>
+</section>
+
+<!-- 5 -->
+<section id="align">
+  <h2><span class="num">5</span>정렬하기</h2>
+  <p>정렬은 "지금 망원경이 이 별을 보고 있다"고 앱에 알려 주는 과정입니다. 이렇게 하면 휴대폰을 붙인 각도와 나침반 오차가 한 번에 보정됩니다.</p>
+  <div class="trio">
+    <figure><img class="phone" src="img/align_1.jpg" alt="정렬 버튼을 누르고 별을 고르는 화면" loading="lazy"><figcaption>① 정렬 → ② 별 탭</figcaption></figure>
+    <figure><img class="phone" src="img/align_2.jpg" alt="별을 고른 뒤 3초 카운트다운 화면" loading="lazy"><figcaption>3초 동안 그대로</figcaption></figure>
+    <figure><img class="phone" src="img/align_3.jpg" alt="정렬 완료 화면" loading="lazy"><figcaption>정렬됨</figcaption></figure>
+  </div>
+  <ol class="steps">
+    <li>대상 근처의 <b>밝은 별</b>(예: 베텔게우스)을 망원경 <b>파인더나 저배율 접안렌즈 가운데</b>에 넣습니다.</li>
+    <li>화면 왼쪽 위 <span class="key">정렬</span>을 누릅니다. 상태가 <b>별 선택</b>으로 바뀝니다.</li>
+    <li>지도에서 <b>그 별을 탭</b>합니다. 정확히 누르지 않아도 가장 가까운 천체가 골라집니다.</li>
+    <li><b>3초 카운트다운</b>이 끝날 때까지 망원경을 건드리지 마세요. 손이 화면에서 떨어진 뒤 흔들림이 가라앉을 시간을 주는 것입니다.</li>
+    <li>상태가 <b>정렬됨</b>으로 바뀌면 끝입니다. 이제 화면 가운데가 망원경이 보는 곳과 맞습니다.</li>
+  </ol>
+  <div class="tip"><b>정확도를 높이는 요령</b>
+    <ul>
+      <li>찾으려는 대상에 <b>가까운 별</b>로 정렬할수록 정확합니다. 대상을 바꿀 때 근처 별로 다시 정렬하면 좋습니다.</li>
+      <li>망원경을 크게 돌렸는데 어긋나 보이면 그냥 다시 정렬하세요. 몇 초면 됩니다.</li>
+      <li>별 대신 성단이나 성운으로 정렬하려면 설정에서 <b>DSO로 정렬</b>을 켜세요.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="find">
+  <h2><span class="num">6</span>대상 찾아가기</h2>
+  <div class="pair">
+    <figure><img class="phone" src="img/target.jpg" alt="M42를 선택하고 방향 안내 선이 표시된 화면" loading="lazy"><figcaption>대상이 멀리 있을 때 — 초록 선을 따라갑니다</figcaption></figure>
+    <figure><img class="phone" src="img/target_near.jpg" alt="M42에 거의 도착한 화면" loading="lazy"><figcaption>거의 도착 — 남은 각도가 0°에 가까워짐</figcaption></figure>
+  </div>
+  <ol class="steps">
+    <li>지도에서 보고 싶은 천체를 <b>탭</b>하거나 <a href="#search">검색</a> 또는 <a href="#guide">관측 가이드</a>에서 고릅니다. 고른 천체는 하늘색으로 이름·등급·크기가 표시됩니다.</li>
+    <li>화면 가운데 <b>초록 동그라미</b>(지금 망원경 위치)에서 <b>초록 선</b>이 대상 쪽으로 뻗습니다.</li>
+    <li>화면 오른쪽 가운데에 <b>Up/Down 몇 °</b>(위아래), 아래쪽 가운데에 <b>Left/Right 몇 °</b>(좌우)로 남은 거리가 나옵니다.</li>
+    <li>두 숫자가 0°에 가까워지도록 망원경을 움직이면 대상이 시야에 들어옵니다.</li>
+  </ol>
+  <p>대상을 고르면 왼쪽에 <span class="key">W</span> 버튼이 생깁니다. 누르면 위키백과 설명을 볼 수 있습니다. 눈부심을 막기 위해 야간 모드에서는 기본으로 숨겨지며, 설정의 <b>위키</b> 항목에서 바꿀 수 있습니다.</p>
+  <div class="note"><b>Up/Down · Left/Right의 기준</b>지도 화면을 기준으로 한 방향입니다. 지도에서 대상이 가운데보다 위에 있으면 Up, 오른쪽에 있으면 Right로 나옵니다. 망원경을 움직이며 숫자가 줄어드는 쪽을 따라가면 됩니다.</div>
+</section>
+
+<!-- 7 -->
+<section id="search">
+  <h2><span class="num">7</span>검색</h2>
+  <div class="pair">
+    <figure><img class="phone" src="img/search.jpg" alt="검색창에 M1을 입력한 화면" loading="lazy"><figcaption>입력하면 바로 찾고 ✓ 표시</figcaption></figure>
+    <figure><img class="phone" src="img/search_done.jpg" alt="검색 후 다시 찾기 버튼이 생긴 화면" loading="lazy"><figcaption>① 다시 찾기 버튼</figcaption></figure>
+  </div>
+  <ul>
+    <li>오른쪽 위 <span class="key">검색</span>을 누르면 입력창이 화면 가운데에 크게 열립니다.</li>
+    <li><b>M1</b>, <b>M42</b>, <b>NGC884</b>, <b>Vega</b>, <b>Jupiter</b>처럼 메시에·NGC 번호나 영어 이름으로 입력합니다. 찾으면 오른쪽에 <b>✓</b>, 없으면 <b>✗</b>가 나옵니다.</li>
+    <li>찾은 대상은 바로 선택되어 <a href="#find">방향 안내</a>가 시작됩니다.</li>
+    <li>다른 천체를 탭했다가 검색한 대상으로 돌아가려면 검색창 왼쪽에 생긴 <b>다시 찾기 버튼</b>(①)을 누르세요.</li>
+  </ul>
+</section>
+
+<!-- 8 -->
+<section id="guide">
+  <h2><span class="num">8</span>관측 가이드</h2>
+  <div class="pair">
+    <figure><img class="phone" src="img/guide.jpg" alt="관측 가이드 목록 화면" loading="lazy"><figcaption>주변 천체 목록</figcaption></figure>
+    <figure><img class="phone" src="img/guide_preview.jpg" alt="M42 DSS2 미리보기 이미지" loading="lazy"><figcaption>🔭 미리보기 — 시야 1° 안의 M42</figcaption></figure>
+  </div>
+  <p>화면 아래 가운데 <span class="key">가이드 ▲</span>를 누르면 <b>지금 보고 있는 곳 주변</b>의 볼 만한 천체 목록이 열립니다. 무엇을 볼지 정하지 못했을 때 유용합니다.</p>
+  <ul>
+    <li><b>반경</b>: 화면 가운데에서 몇 도 안의 천체를 보여 줄지(5°~30°)</li>
+    <li><b>한계등급</b>: 이보다 어두운 천체는 빼고 보여 줍니다. 작은 망원경이나 밝은 도시에서는 낮추세요.</li>
+    <li><b>종류</b>: 산개성단·구상성단·성운·은하·이중성을 켜고 끕니다.</li>
+    <li><b>거리순 / 밝기순</b>: 목록 정렬 방식을 바꿉니다.</li>
+    <li>고도 20° 아래의 천체는 흐리게 표시됩니다. 지평선 근처라 보기 어렵다는 뜻입니다.</li>
+    <li>목록에서 천체 이름을 누르면 그 천체가 선택되고 지도로 돌아갑니다.</li>
+    <li>위쪽의 <span class="key">텔라드</span> 버튼으로 <a href="#telrad">텔라드 링</a>을 바로 켜고 끌 수 있습니다.</li>
+  </ul>
+  <h3>🔭 미리보기 이미지</h3>
+  <ul>
+    <li>각 줄 오른쪽 🔭를 누르면 그 천체의 실제 사진(DSS2 하늘 사진)을 보여 줍니다.</li>
+    <li>모든 천체를 <b>같은 시야(기본 1°)</b>로 보여 주기 때문에, 대상의 <b>겉보기 크기</b>를 서로 비교할 수 있습니다. 예를 들어 1° 안에서 M42는 틀을 가득 채우고 M57은 작은 점처럼 보입니다.</li>
+    <li>이미지 아래 <span class="key">30′</span> <span class="key">1°</span> <span class="key">2°</span>로 시야를 바꿀 수 있습니다(앱을 다시 켜면 1°로 돌아갑니다).</li>
+    <li>이미지 아래에 대상 크기(예: M42 (90′))와 사진 출처가 나옵니다. <b>DSS2 컬러</b>가 기본이고, 그 서버에 접속이 안 되는 망에서는 자동으로 흑백 <b>DSS2 Red</b>로 바뀝니다.</li>
+    <li>미리보기는 인터넷이 연결되어 있어야 합니다.</li>
+  </ul>
+</section>
+
+<!-- 9 -->
+<section id="telrad">
+  <h2><span class="num">9</span>텔라드 링</h2>
+  <div class="row">
+    <figure>
+      <img class="phone" src="img/telrad.jpg" alt="M42 주변에 텔라드 링 세 개가 표시된 화면" loading="lazy">
+      <figcaption>시야 7°에서 본 텔라드 링</figcaption>
+    </figure>
+    <div>
+      <p>화면 가운데에 지름 <b>0.5°, 2°, 4°</b>의 동그라미 세 개를 그립니다. 텔라드 파인더의 링과 같은 크기라서, 별지도 책의 텔라드 차트처럼 "4° 링 가장자리에서 반 칸 아래" 같은 식으로 찾아갈 수 있습니다.</p>
+      <ul>
+        <li>설정의 <b>◎ 텔라드</b> 또는 관측 가이드 위쪽 <span class="key">텔라드</span> 버튼으로 켜고 끕니다.</li>
+        <li>링을 크게 보려면 <span class="key">+</span>로 시야를 좁히세요(15° 이하 권장).</li>
+        <li>파인더 시야의 크기를 가늠하는 용도로도 쓸 수 있습니다. 0.5° 원은 대략 보름달 크기입니다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section id="night">
+  <h2><span class="num">10</span>야간 모드</h2>
+  <div class="row">
+    <figure>
+      <img class="phone" src="img/night.jpg" alt="모든 표시가 빨간색으로 바뀐 야간 모드 화면" loading="lazy">
+      <figcaption>야간 모드</figcaption>
+    </figure>
+    <div>
+      <p>설정의 <b>야간</b>을 켜면 별지도까지 모두 <b>빨간색</b>으로 바뀝니다. 빨간빛은 어둠에 적응한 눈을 덜 방해합니다.</p>
+      <ul>
+        <li>휴대폰 화면 밝기도 <b>가장 낮게</b> 내려 주세요.</li>
+        <li>설정의 <b>화면 켜짐 유지</b>를 켜 두면 관측 중에 화면이 꺼지지 않습니다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section id="settings">
+  <h2><span class="num">11</span>설정</h2>
+  <div class="row rev">
+    <figure>
+      <img class="phone" src="img/settings.jpg" alt="설정 창" loading="lazy">
+      <figcaption>설정 창 (오른쪽 위 톱니바퀴)</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <tr><th>항목</th><th>설명</th></tr>
+        <tr><td>↻</td><td>정렬과 선택한 대상을 모두 처음 상태로 되돌립니다.</td></tr>
+        <tr><td>야간</td><td>빨간색 화면(<a href="#night">야간 모드</a>)</td></tr>
+        <tr><td>전체화면</td><td>브라우저 주소창을 숨깁니다. 홈 화면 앱에서는 이미 전체 화면이라 보이지 않습니다.</td></tr>
+        <tr><td>화면 켜짐 유지</td><td>관측 중 화면이 꺼지지 않게 합니다.</td></tr>
+        <tr><td>◎ 텔라드</td><td><a href="#telrad">텔라드 링</a> 표시</td></tr>
+        <tr><td>언어</td><td>한국어 외 7개 언어</td></tr>
+        <tr><td>별 −/+</td><td>지도에 표시할 별의 한계등급</td></tr>
+        <tr><td>딥스카이 −/+</td><td>지도에 표시할 성단·성운·은하의 한계등급</td></tr>
+        <tr><td>목록</td><td>미리 만든 관측 목록을 고릅니다. 고르면 지도 화면에 <span class="key">&lt;</span> <span class="key">&gt;</span> 버튼이 생겨 목록 순서대로 대상을 넘길 수 있습니다. [편집]에서 <code>목록이름: M31, M33, NGC752</code> 형식으로 한 줄에 하나씩 만듭니다.</td></tr>
+        <tr><td>글꼴</td><td>화면 글자 크기</td></tr>
+        <tr><td>DSO로 정렬</td><td>별 대신 성단·성운으로도 정렬할 수 있게 합니다.</td></tr>
+        <tr><td>표시 종류</td><td>별 이름, 산개성단, 구상성단, 성운, 은하, 행성, 별자리를 지도에 표시할지 고릅니다.</td></tr>
+        <tr><td>튜토리얼 보기</td><td>앱을 켤 때 사용 안내를 보여 줍니다.</td></tr>
+        <tr><td>핀치 줌</td><td>두 손가락으로 시야를 넓히고 좁힙니다.</td></tr>
+        <tr><td>위키</td><td>W 버튼(위키백과)을 언제 보여 줄지: 안 함 / 주간만 / 항상</td></tr>
+        <tr><td>사용자 천체</td><td>카탈로그에 없는 천체(혜성 등)를 직접 추가합니다. [편집]에서 <code>이름,적경(hh:mm:ss),적위(±dd:mm:ss)</code> 형식으로 입력합니다.</td></tr>
+        <tr><td>GPS</td><td>현재 위치. ↻로 다시 받아옵니다.</td></tr>
+        <tr><td>GPS 직접 입력</td><td>위치 권한을 쓰지 않을 때 위도·경도를 직접 넣습니다(서울 약 37.57, 126.98).</td></tr>
+        <tr><td>진단 줄</td><td>맨 아래 작은 글씨. 브라우저·버전·센서 상태가 나옵니다. 문제를 알릴 때 이 줄을 캡처해 주세요.</td></tr>
+      </table>
+    </div>
+  </div>
+  <p>설정 창 오른쪽 위 <span class="key">?</span>는 원작자의 영문 설명서입니다.</p>
+</section>
+
+<!-- 12 -->
+<section id="update">
+  <h2><span class="num">12</span>업데이트 · 오프라인</h2>
+  <ul>
+    <li><b>오프라인</b>: 인터넷에 연결된 상태로 한 번 열어 두면, 관측지처럼 신호가 없는 곳에서도 그대로 실행됩니다. 단, 관측 가이드의 미리보기 이미지와 위키는 인터넷이 필요합니다.</li>
+    <li><b>업데이트</b>: 새 버전이 나오면 화면 위쪽에 <b>"새 버전이 있습니다 — 탭하여 업데이트"</b> 안내가 뜹니다. 누르면 바로 바뀝니다. 안내가 안 보이면 앱을 완전히 닫았다가 다시 열어 주세요.</li>
+    <li>지금 버전은 설정 맨 아래 진단 줄에서 확인할 수 있습니다.</li>
+  </ul>
+</section>
+
+<!-- 13 -->
+<section id="trouble">
+  <h2><span class="num">13</span>문제 해결</h2>
+
+  <details>
+    <summary>화면이 좌우로 움직이지 않아요</summary>
+    <ul>
+      <li>나침반 보정이 안 된 상태일 수 있습니다. 휴대폰을 공중에서 <b>8자를 그리듯</b> 몇 번 돌려 주세요.</li>
+      <li>그래도 안 되면 오른쪽 위 손 버튼을 눌러 <a href="#modes">손바닥 모드</a>로 바꾸세요. 자이로 센서로 따라가고, 드래그로 방향을 맞출 수 있습니다.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>지도가 전혀 움직이지 않아요 (아이폰)</summary>
+    <p>센서 권한이 허용되지 않은 상태입니다. 화면의 <b>기기 방향 센서 활성화</b> 버튼을 눌러 <b>허용</b>하세요. 실수로 거부했다면 앱(또는 Safari 탭)을 완전히 닫았다가 다시 열면 다시 물어봅니다.</p>
+  </details>
+
+  <details>
+    <summary>대상이 화면 가운데와 다른 곳에 보여요</summary>
+    <ul>
+      <li><a href="#align">정렬</a>을 했는지 확인하세요. 나침반만으로는 수 도~십수 도 어긋날 수 있습니다.</li>
+      <li>대상 근처의 밝은 별로 다시 정렬하면 정확해집니다.</li>
+      <li>관측 중에 휴대폰이 경통에서 움직였다면 다시 정렬하세요.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>별이 실제 하늘과 다른 시간대처럼 보여요</summary>
+    <p>위치가 잡히지 않았을 수 있습니다. 설정의 GPS 줄을 확인하고, 비어 있으면 ↻를 누르거나 <b>GPS 직접 입력</b>에 위도·경도를 넣으세요. 휴대폰 시간이 자동 설정인지도 확인하세요.</p>
+  </details>
+
+  <details>
+    <summary>미리보기 이미지가 흑백으로 나오거나 안 나와요</summary>
+    <p>컬러 사진 서버(프랑스 CDS)에 접속이 안 되는 망에서는 자동으로 흑백(NASA SkyView)으로 바뀝니다. 둘 다 안 되면 "이미지 없음"이 나옵니다. 인터넷 연결을 확인하세요.</p>
+  </details>
+
+  <details>
+    <summary>화면이 부드럽지 않고 끊겨요</summary>
+    <p>설정에서 <b>별</b>이나 <b>딥스카이</b> 한계등급을 낮추면 그릴 천체가 줄어 가벼워집니다. 절전 모드를 끄는 것도 도움이 됩니다.</p>
+  </details>
+
+  <div class="note"><b>문제를 알려 주실 때</b>설정 창 맨 아래 <b>진단 줄</b>(브라우저·버전·센서 상태)을 캡처해서 함께 보내 주시면 원인을 찾기 쉽습니다. 문의: <a href="https://github.com/BIH-Lab/Astrohopper_BIH.ver/issues">GitHub Issues</a></div>
+</section>
+
+<footer>
+  <p>AstroHopper KR은 Artyom Beilis의 오픈소스 앱 <a href="https://github.com/artyom-beilis/skyhopper">AstroHopper</a>(GPL-3.0)를 바탕으로 BIH Lab이 한국어 화면과 관측 가이드 등을 더한 버전입니다. 소스: <a href="https://github.com/BIH-Lab/Astrohopper_BIH.ver">github.com/BIH-Lab/Astrohopper_BIH.ver</a></p>
+  <p>미리보기 사진: DSS2 (CDS hips2fits / NASA SkyView). 화면 캡처는 서울 기준 2026년 12월 15일 밤 9시 하늘입니다.</p>
+  <p><a href="../">← 앱으로 돌아가기</a></p>
+</footer>
+
+</div>
+</body>
+</html>

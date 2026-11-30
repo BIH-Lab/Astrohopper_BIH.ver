@@ -475,6 +475,7 @@ input[type=submit] { width:10mm;}
 </span>
 <div class="r2l">
 <p style="text-align:center"><b><span  class="tr">Settings</span> (1.0.22)</b></p>
+<p style="text-align:center;margin:1mm 0"><a href="manual/" target="_blank" rel="noopener">📖 <span class="tr">User Manual</span></a></p>
 <p>
 <button class="ui_but" onclick="resetAll();">&#x21bb;</button>
 <input class="dso_selector" id="small_screen" type="checkbox" /><label for="small_screen" class="tr" >Small UI</label> 
@@ -8243,6 +8244,7 @@ var i18n_dicts = {
         "Timeout — tap to retry": "시간 초과 — 다시 눌러 재시도",
         "No image": "이미지 없음",
         "FOV": "시야",
+        "User Manual": "사용 설명서",
         "DSS2 color": "DSS2 컬러",
         "No objects nearby": "주변 천체 없음 — 반경이나 한계등급을 조정해 보세요.",
         "Original app by Artyom Beilis, open source on GitHub (GPL-3.0).": "원본 앱은 Artyom Beilis가 제작하였으며 GitHub에 GPL-3.0으로 공개되어 있습니다.",
@@ -10549,7 +10551,7 @@ function getBrowserName()
 	return 'Other';
 }
 
-var KR_BUILD = 'v29'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
+var KR_BUILD = 'v30'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
 function updateDiagInfo()
 {
 	var el = document.getElementById('diag_info');
