@@ -297,6 +297,8 @@ input[type=submit] { width:10mm;}
     border: 1px solid #440000;
     box-sizing: border-box;
 }
+/* KR: aspect-ratio 미지원(iOS 14 이하 등)이면 높이가 0이 되어 이미지가 안 보이므로 고정 높이로 대체 */
+@supports not (aspect-ratio: 1 / 1) { .gi_preview_frame { height: 300px; } }
 .gi_preview_box img {
     width: 100%;
     height: 100%;
@@ -10601,7 +10603,7 @@ function getBrowserName()
 	return 'Other';
 }
 
-var KR_BUILD = 'v35'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
+var KR_BUILD = 'v36'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
 (function(){ var el = document.getElementById('kr_version'); if(el) el.textContent = 'KR ' + KR_BUILD; })(); // KR: 설정 창 제목에 이 버전 표시
 function updateDiagInfo()
 {
