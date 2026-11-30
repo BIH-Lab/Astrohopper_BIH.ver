@@ -1,9 +1,20 @@
 ﻿<!DOCTYPE>
-<html>
+<html lang="ko">
 <head>
-<title>AstroHopper KR - BIH_ver</title>
-<link rel="manifest" href="manifest.json">
 <meta charset="UTF-8">
+<title>AstroHopper KR 아스트로호퍼 — 망원경 별 찾기 스타 호핑 앱</title>
+<meta name="description" content="아스트로호퍼(AstroHopper KR): 스마트폰을 망원경에 붙이면 지금 보고 있는 하늘을 별지도로 보여 주고, 원하는 천체까지 어느 쪽으로 몇 도 움직이면 되는지 알려 주는 한국어 스타 호핑 앱. 설치 없이 브라우저에서 바로 사용, 오프라인 지원.">
+<link rel="canonical" href="https://bih-lab.github.io/Astrohopper_BIH.ver/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AstroHopper KR">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="AstroHopper KR 아스트로호퍼 — 망원경 별 찾기 스타 호핑 앱">
+<meta property="og:description" content="스마트폰을 망원경에 붙여 천체를 찾아가는 한국어 스타 호핑 도우미. 별지도, 정렬, 방향 안내, 관측 가이드, 텔라드 링.">
+<meta property="og:url" content="https://bih-lab.github.io/Astrohopper_BIH.ver/">
+<meta property="og:image" content="https://bih-lab.github.io/Astrohopper_BIH.ver/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"AstroHopper KR","alternateName":["아스트로호퍼","아스트로 호퍼","AstroHopper 한국어"],"url":"https://bih-lab.github.io/Astrohopper_BIH.ver/","applicationCategory":"EducationalApplication","operatingSystem":"Android, iOS","inLanguage":"ko","description":"스마트폰을 망원경에 붙여 천체를 찾아가는 한국어 스타 호핑 앱","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"isBasedOn":"https://github.com/artyom-beilis/skyhopper","license":"https://www.gnu.org/licenses/gpl-3.0.html"}</script>
+<link rel="manifest" href="manifest.json">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AstroHopper">
@@ -10551,7 +10562,7 @@ function getBrowserName()
 	return 'Other';
 }
 
-var KR_BUILD = 'v30'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
+var KR_BUILD = 'v31'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
 function updateDiagInfo()
 {
 	var el = document.getElementById('diag_info');
