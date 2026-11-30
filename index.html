@@ -496,6 +496,7 @@ input[type=submit] { width:10mm;}
 </p><p>
 <input class="dso_selector" id="SWL_checked" type="checkbox" onchange="toggleSWL(this.checked)" /><label for="SWL_checked" class="tr">Keep Screen On</label>
 <input class="dso_selector" id="telrad_checked" type="checkbox" onchange="this.checked ? AHTelrad.show() : AHTelrad.hide()" /><label for="telrad_checked" class="tr">◎ Telrad</label>
+<input class="dso_selector" id="AR_checked" type="checkbox" onchange="AHAR.toggle(this.checked)" /><label for="AR_checked" class="tr">📷 AR Mode</label>
 </p>
 <p>
     <select id="lang_select">
@@ -8257,6 +8258,9 @@ var i18n_dicts = {
         "No image": "이미지 없음",
         "FOV": "시야",
         "User Manual": "사용 설명서",
+        "📷 AR Mode": "📷 AR 모드",
+        "Camera permission was denied. Allow camera access for this site and try again.": "카메라 권한이 거부되었습니다. 이 사이트의 카메라 접근을 허용한 뒤 다시 켜 주세요.",
+        "Camera is not available on this device or browser.": "이 기기나 브라우저에서는 카메라를 사용할 수 없습니다.",
         "DSS2 color": "DSS2 컬러",
         "No objects nearby": "주변 천체 없음 — 반경이나 한계등급을 조정해 보세요.",
         "Original app by Artyom Beilis, open source on GitHub (GPL-3.0).": "원본 앱은 Artyom Beilis가 제작하였으며 GitHub에 GPL-3.0으로 공개되어 있습니다.",
@@ -9245,6 +9249,7 @@ function updateMAG()
 
 function incFOV()
 {
+    if((typeof AHAR !== 'undefined' && AHAR.active())) { AHAR.adjustFov(1); return; } // KR: AR 화각 보정
     var N = global_fov_values.length;
     for(var i=0;i<N-1;i++) {
         if(global_fov == global_fov_values[i]
@@ -9258,6 +9263,7 @@ function incFOV()
 }
 function decFOV()
 {
+    if((typeof AHAR !== 'undefined' && AHAR.active())) { AHAR.adjustFov(-1); return; } // KR: AR 화각 보정
     var N = global_fov_values.length;
     for(var i=N-1;i>0;i--) {
         if(global_fov == global_fov_values[i]
@@ -9271,6 +9277,7 @@ function decFOV()
 }
 function updateFOV()
 {
+	if(typeof AHAR !== 'undefined') AHAR.onFovChanged(); // KR: AR 화각 저장
 	var vals = document.getElementsByClassName("fov_val");
 	for(var i=0;i<vals.length;i++) {
 		vals[i].innerHTML = global_fov + "&deg;";
@@ -9521,6 +9528,15 @@ function getCameraRays()
 	
 	
 
+	// KR: AR 모드 - 시선은 뒷면 카메라(−Z), 화면 기울기도 폰을 그대로 따라감 (js/ar.js)
+	if((typeof AHAR !== 'undefined' && AHAR.active())) {
+		var ar = AHAR.rays(M);
+		if(global_use_gyro) {
+			return [ mvec(global_align_matrix,ar[0]), mvec(global_align_matrix,ar[1]), mvec(global_align_matrix,ar[2]) ];
+		}
+		return ar;
+	}
+
 	var fwd = smoothForward(mvec(M,[0,1,0]));
 	// KR: 위아래 드래그 보정값은 정렬 후에도 '정렬 당시 값 그대로' 적용해야 한다.
 	// 정렬 행렬은 이 보정이 포함된 시선 기준으로 계산되므로, 정렬 후에 빼면 드래그한 만큼 어긋난다.
@@ -9623,7 +9639,15 @@ function xyzTo2d(xyz,in_fov=true)
 
 	if(z<=0)
 		return null;
-	if(global_camera_projection) {
+	if((typeof AHAR !== 'undefined' && AHAR.active())) {
+		// KR: AR - 핀홀(원근) 투영이어야 카메라 영상과 겹침이 맞는다
+		var lim = AHAR.projLimits(canvas.width,canvas.height);
+		x = x / z;
+		y = y / z;
+		var lim_x = lim.x;
+		var lim_y = lim.y;
+	}
+	else if(global_camera_projection) {
 		var lim_x = Math.sin(fov_lr);
 		var lim_y = Math.sin(fov_td);
 	}
@@ -9993,8 +10017,13 @@ function plotStars()
 	gdata.time = Date.now();
     updateDebugTime(gdata.time);
 	var camRays = getCameraRays();
-	context.fillStyle = "black";
-	context.fillRect(0, 0, canvas.width, canvas.height);
+	if((typeof AHAR !== 'undefined' && AHAR.active())) {
+		context.clearRect(0, 0, canvas.width, canvas.height); // KR: AR - 카메라 영상이 비치도록
+	}
+	else {
+		context.fillStyle = "black";
+		context.fillRect(0, 0, canvas.width, canvas.height);
+	}
 	context.fillStyle = global_style.star;
 
 	for(var i=0;i<allstars.length;i++) {
@@ -10563,7 +10592,7 @@ function getBrowserName()
 	return 'Other';
 }
 
-var KR_BUILD = 'v32'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
+var KR_BUILD = 'v33'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
 function updateDiagInfo()
 {
 	var el = document.getElementById('diag_info');
@@ -11049,6 +11078,7 @@ function switchNightMode(is_night)
 {
 	global_style = is_night ? global_night_style : global_day_style;
     showHideInfoIcon();
+    if(typeof AHAR !== 'undefined') AHAR.updateFilter(); // KR: AR 영상 야간 필터
 }
 
 
@@ -11317,5 +11347,6 @@ window.addEventListener("load", () => {
 
 <script src="js/guide.js"></script>
 <script src="js/telrad.js"></script>
+<script src="js/ar.js"></script>
 </body>
 </html>

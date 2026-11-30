@@ -16,6 +16,7 @@ const AHTelrad = (() => {
     let svg      = null;
     let rafId    = null;
     let lastFov  = null;
+    let lastAr   = null;
     let lastW    = null;
     let lastH    = null;
 
@@ -54,16 +55,17 @@ const AHTelrad = (() => {
         const h   = window.innerHeight;
 
         // FOV·화면 크기가 바뀌지 않았으면 재렌더 생략
-        if (fov === lastFov && w === lastW && h === lastH) {
+        if (fov === lastFov && w === lastW && h === lastH && (typeof AHAR !== 'undefined' && AHAR.active()) === lastAr) {
             rafId = requestAnimationFrame(draw);
             return;
         }
-        lastFov = fov; lastW = w; lastH = h;
+        lastFov = fov; lastW = w; lastH = h; lastAr = (typeof AHAR !== 'undefined' && AHAR.active());
 
         const cx = w / 2;
         const cy = h / 2;
         // global_fov = 긴 변 전체 시야각 → 픽셀/도 변환
-        const pxDeg = Math.max(w, h) / fov;
+        const arOn = (typeof AHAR !== 'undefined' && AHAR.active());
+        const pxDeg = arOn ? AHAR.pxPerDeg(w, h) : Math.max(w, h) / fov;
 
         let html = '';
 
