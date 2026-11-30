@@ -486,7 +486,7 @@ input[type=submit] { width:10mm;}
 <button class="incdec_but" onclick="showConfig('none');">X</button>
 </span>
 <div class="r2l">
-<p style="text-align:center"><b><span  class="tr">Settings</span> (1.0.22)</b></p>
+<p style="text-align:center"><b><span  class="tr">Settings</span> (<span id="kr_version">KR</span>)</b><br><span style="font-size:3mm;color:#880000"><span class="tr">based on original</span> 1.0.22</span></p>
 <p style="text-align:center;margin:1mm 0"><a href="manual/" target="_blank" rel="noopener">📖 <span class="tr">User Manual</span></a></p>
 <p>
 <button class="ui_but" onclick="resetAll();">&#x21bb;</button>
@@ -496,7 +496,7 @@ input[type=submit] { width:10mm;}
 </p><p>
 <input class="dso_selector" id="SWL_checked" type="checkbox" onchange="toggleSWL(this.checked)" /><label for="SWL_checked" class="tr">Keep Screen On</label>
 <input class="dso_selector" id="telrad_checked" type="checkbox" onchange="this.checked ? AHTelrad.show() : AHTelrad.hide()" /><label for="telrad_checked" class="tr">◎ Telrad</label>
-<input class="dso_selector" id="AR_checked" type="checkbox" onchange="AHAR.toggle(this.checked)" /><label for="AR_checked" class="tr">📷 AR Mode</label>
+<span style="white-space:nowrap"><input class="dso_selector" id="AR_checked" type="checkbox" onchange="AHAR.toggle(this.checked)" /><label for="AR_checked" class="tr">📷 AR Mode</label></span>
 </p>
 <p>
     <select id="lang_select">
@@ -8259,6 +8259,8 @@ var i18n_dicts = {
         "FOV": "시야",
         "User Manual": "사용 설명서",
         "📷 AR Mode": "📷 AR 모드",
+        "Drag to match, then Align": "드래그로 맞춘 뒤 정렬",
+        "based on original": "원본",
         "Camera permission was denied. Allow camera access for this site and try again.": "카메라 권한이 거부되었습니다. 이 사이트의 카메라 접근을 허용한 뒤 다시 켜 주세요.",
         "Camera is not available on this device or browser.": "이 기기나 브라우저에서는 카메라를 사용할 수 없습니다.",
         "DSS2 color": "DSS2 컬러",
@@ -9318,6 +9320,8 @@ function resetAll()
 function align()
 {
 	if(global_expecting_select == doNothing)
+		return;
+	if(typeof AHAR !== 'undefined' && AHAR.alignPress()) // KR: AR - 드래그로 맞춘 상태를 고정/해제
 		return;
 	/// realign in manual mode
 	if(global_use_gyro && !global_use_compass) {
@@ -10467,6 +10471,7 @@ function moveSky(prev,cur)
 {
 	if(!prev || !cur)
 		return;
+	if(typeof AHAR !== 'undefined' && AHAR.active()) { AHAR.drag(prev,cur); return; } // KR: AR 드래그 보정
 	if(global_use_compass)
 		return;
 	var fov =  getFOV().lr;
@@ -10592,7 +10597,8 @@ function getBrowserName()
 	return 'Other';
 }
 
-var KR_BUILD = 'v33'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
+var KR_BUILD = 'v34'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
+(function(){ var el = document.getElementById('kr_version'); if(el) el.textContent = 'KR ' + KR_BUILD; })(); // KR: 설정 창 제목에 이 버전 표시
 function updateDiagInfo()
 {
 	var el = document.getElementById('diag_info');

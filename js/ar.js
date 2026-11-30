@@ -5,7 +5,9 @@
  *  - 시선: 폰 뒷면 카메라(기기 −Z). 화면 기울기(roll)도 폰을 그대로 따라감.
  *    (망원경 모드는 폰 위쪽 끝(+Y)이 시선이고 화면을 수평으로 유지)
  *  - 투영: 카메라와 같은 원근(핀홀) 투영. 시야각(세로)은 기종마다 달라 −/+ 로 1°씩 보정, 저장.
- *  - 정렬: 기존 1성 정렬을 그대로 사용(별을 화면 가운데에 두고 정렬 → 별 탭).
+ *  - 정렬: 손에 들고 쓰므로 별 탭 정렬 대신 "드래그로 맞추고 → 정렬 버튼으로 고정".
+ *    드래그 = 좌우(방위)·위아래(기울기) 보정, 정렬 = 그 상태로 고정(이후 방위는 자이로로 따라가 나침반 흔들림 무시).
+ *    고정 상태에서 정렬을 다시 누르면 풀려서 다시 맞출 수 있다.
  *  - 야간 모드: 영상을 흑백→빨간색으로, 밝기 낮춤.
  *  - 앱이 백그라운드로 가면 카메라를 끄고, 돌아오면 다시 켠다.
  *
@@ -23,6 +25,8 @@ const AHAR = (() => {
     let video = null, tint = null;
     let savedFov = null;              // AR 들어가기 전 시야(나올 때 복원)
     let arFov = DEFAULT_FOV;
+    let yawOff = 0, pitchOff = 0;    // 드래그 보정값(도)
+    let lockNoGyro = false;          // 자이로 방위가 없는 기기에서의 고정 상태
     try { const v = parseFloat(localStorage.getItem(FOV_KEY)); if (v >= MIN_FOV && v <= MAX_FOV) arFov = v; } catch (e) {}
 
     function t(s) { return typeof window._tr === 'function' ? window._tr(s) : s; }
@@ -105,6 +109,54 @@ const AHAR = (() => {
         }
         if (typeof global_smooth_fwd !== 'undefined') global_smooth_fwd = null;
         smoothTop = null;
+        yawOff = 0; pitchOff = 0; lockNoGyro = false;
+    }
+
+    function showAdjustHint() {
+        if (typeof setUseGyro === 'function') setUseGyro(false, t('Drag to match, then Align'), '↔');
+    }
+
+    function isLocked() { return on && ((typeof global_use_gyro !== 'undefined' && global_use_gyro) || lockNoGyro); }
+
+    // 정렬 버튼 (AR): 고정 ↔ 고정 해제
+    function alignPress() {
+        if (!on) return false;
+        if (isLocked()) {
+            lockNoGyro = false;
+            showAdjustHint();          // 다시 드래그로 맞추기
+            return true;
+        }
+        if (typeof global_gyro_yaw_ok !== 'undefined' && global_gyro_yaw_ok) {
+            // 지금 보이는 그대로 고정: 정렬 행렬은 단위행렬, 이후 방위는 자이로(+차이값)로
+            global_align_matrix = matEye();
+            global_align_index = -1;
+            gdata.alpha_diff = currentYaw() - gdata.alpha_gyro;
+            setUseGyro(true);
+        } else {
+            lockNoGyro = true;
+            setUseGyro(false, t('Aligned'), '✓');
+        }
+        return true;
+    }
+
+    // 드래그 보정 (고정 전에만). 손가락을 따라 별이 움직이도록
+    function drag(prev, cur) {
+        if (!on || isLocked()) return;
+        const ppd = pxPerDeg(canvas.width, canvas.height);
+        // 방위 회전은 고도가 높을수록 화면에서 덜 움직이므로 cos(고도)로 나눠 손가락과 같은 거리만큼 움직이게
+        const f = getCameraRays()[2];
+        const c = Math.max(0.2, Math.sqrt(f[0] * f[0] + f[1] * f[1]));
+        yawOff   += (cur.x - prev.x) / ppd / c;
+        pitchOff  = Math.max(-30, Math.min(30, pitchOff - (cur.y - prev.y) / ppd));
+    }
+
+    // 벡터 v를 단위축 k 주위로 a(도) 회전 (로드리게스)
+    function rot(v, k, a) {
+        const r = a * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+        const kv = crossProd(k, v), kd = k[0] * v[0] + k[1] * v[1] + k[2] * v[2];
+        return [v[0] * c + kv[0] * s + k[0] * kd * (1 - c),
+                v[1] * c + kv[1] * s + k[1] * kd * (1 - c),
+                v[2] * c + kv[2] * s + k[2] * kd * (1 - c)];
     }
 
     async function enable() {
@@ -124,6 +176,7 @@ const AHAR = (() => {
         global_fov = arFov;
         if (typeof updateFOV === 'function') updateFOV();
         resetAlignment();
+        showAdjustHint();
         updateFilter();
         setChecked(true);
         document.body.classList.add('kr_ar_on');
@@ -186,7 +239,10 @@ const AHAR = (() => {
         const l2 = Math.hypot(lft[0], lft[1], lft[2]) || 1;
         lft = [lft[0] / l2, lft[1] / l2, lft[2] / l2];
         top = crossProd(fwd, lft);                          // 직교 보정
-        return [top, lft, fwd];
+        let f = fwd;
+        if (pitchOff) { f = rot(f, lft, pitchOff); top = rot(top, lft, pitchOff); }
+        if (yawOff) { const up = [0, 0, 1]; f = rot(f, up, yawOff); top = rot(top, up, yawOff); lft = rot(lft, up, yawOff); }
+        return [top, lft, f];
     }
 
     // ── 원근 투영 한계값: 화면 가장자리의 tan(반각) ────────────────────
@@ -215,7 +271,7 @@ const AHAR = (() => {
     return {
         active: () => on,
         toggle, enable, disable,
-        rays, projLimits, pxPerDeg,
+        rays, projLimits, pxPerDeg, drag, alignPress,
         adjustFov, onFovChanged, updateFilter,
     };
 })();
