@@ -8191,7 +8191,8 @@ var i18n_dicts = {
         "Quick Start Guide": "빠른 시작 가이드",
         "Next &gt;": "다음 &gt;",
         "No Geolocation": "위치 정보 없음",
-        "No location: using default (Seoul). Enter it in settings": "위치를 못 받음: 기본 위치(서울) 사용 중. 설정에서 입력하세요",        "High alignment star (alt %d°): one below 60° is more accurate": "높은 정렬 별(고도 %d°) — 고도 60° 이하 별이 더 정확해요",        "Stars": "별",
+        "No location: using default (Seoul). Enter it in settings": "위치를 못 받음: 기본 위치(서울) 사용 중. 설정에서 입력하세요",
+        "Stars": "별",
         "Save": "저장",
         "Small UI": "작은 화면",
         "GPS Override": "GPS 수동 입력",
@@ -9297,8 +9298,6 @@ function setUseGyro(val,message=null,message_tiny=null)
 	global_use_gyro = val;
 	if(!val) { // KR: 정렬 해제 시 1성 정렬 상태도 함께 초기화
 		global_align_pose = null;
-		global_align_warn = '';
-		global_align_hint_key = '';
 	}
 	if(message) {
 		var status = message;
@@ -9335,11 +9334,27 @@ function align()
 	if(typeof AHAR !== 'undefined' && AHAR.alignPress()) // KR: AR - 드래그로 맞춘 상태를 고정/해제
 		return;
 	/// realign in manual mode
+	var shown = null;
 	if(global_use_gyro && !global_use_compass) {
+		// KR v40: 지금 화면 중앙(정렬로 보정된 경통 방향)을 기억 — 정렬 해제 후에도 화면이 튀지 않게
+		if(global_align_pose)
+			shown = getCameraRays()[2];
 		// keep bearing
 		gdata.alpha_user_offset = gdata.alpha_gyro + gdata.alpha_diff - yawBase();
 	}
 	setUseGyro(false,_tr("Select Star"),"?");
+	if(shown) {
+		// 정렬 보정(방위 β·장착 오차)이 빠지면서 생기는 차이를 방위·고도 드래그 보정값으로 옮긴다
+		// (자이로 모드에서 β가 크면 그대로 두면 화면이 수십 도 튀어 재정렬할 별을 찾기 어려웠음)
+		global_smooth_fwd = null;
+		var raw = getCameraRays()[2];
+		var dAz = (Math.atan2(shown[0],shown[1]) - Math.atan2(raw[0],raw[1])) * 180 / Math.PI;
+		dAz = ((dAz % 360) + 540) % 360 - 180;
+		gdata.alpha_user_offset -= dAz;   // alpha가 늘면 시선 방위(북→동)는 줄어듦
+		var dAlt = (Math.asin(Math.max(-1,Math.min(1,shown[2]))) - Math.asin(Math.max(-1,Math.min(1,raw[2])))) * 180 / Math.PI;
+		gdata.alt_user_offset = Math.max(-90,Math.min(90,gdata.alt_user_offset + dAlt));
+		global_smooth_fwd = null;
+	}
 	global_align_index = -1;
 	global_expecting_select = selectAlignWithTimer;
 }
@@ -9409,12 +9424,9 @@ function selectAlignWithTimer(index,start_val=3)
 //   제약: 장착 오차는 20° 미만 (저장 벡터의 fwd 성분 > cos20°)
 // 검증: tools/onestar_final.py (이 JS와 같은 수식), tools/align_js_check.js
 var global_align_pose = null;   // { c:[fwd,x,z 성분], beta:rad } — null이면 원본 행렬 방식
-var global_align_warn = '';     // 정렬 직후 경고 (예: 높은 별)
-var global_align_hint_key = ''; // 재정렬 안내 상태 캐시
 var KR_ALIGN_SIG_SIDE = 2 * Math.PI / 180;
 var KR_ALIGN_SIG_HEAD = 10 * Math.PI / 180;
 var KR_ALIGN_MIN_FWD = Math.cos(20 * Math.PI / 180);
-var KR_ALIGN_MAX_ALT = 60;      // 이보다 높은 정렬 별은 경고 (천정 근처는 옆 장착 오차가 방위로 부풀어 불안정)
 
 // daz_mat(b) × v 와 같음 (위쪽 축 기준 회전)
 function rotZ(v,b)
@@ -9478,28 +9490,7 @@ function alignedTube(M)
 	return rotZ(v, global_align_pose.beta);
 }
 
-function angSepDeg(a,b)
-{
-	return Math.acos(Math.max(-1,Math.min(1,sprod(a,b)))) * 180 / Math.PI;
-}
-
-// 정렬 상태 문구 = '정렬됨' + 정렬 경고. 매 프레임 호출, 바뀔 때만 DOM 갱신
-// (v39: '목표가 정렬 별에서 멀면 재정렬' 안내는 사용자 결정으로 제거)
-function updateAlignHint()
-{
-	if(!global_use_gyro || global_align_index < 0 || (typeof AHAR !== 'undefined' && AHAR.active()))
-		return;
-	var key = global_align_index + ':' + global_align_warn;
-	if(key === global_align_hint_key)
-		return;
-	global_align_hint_key = key;
-	var msg = _tr("Aligned");
-	if(global_align_warn)
-		msg += ' · ' + global_align_warn;
-	document.getElementById("alignment").innerHTML = msg;
-	document.getElementById("alignment_tiny").innerHTML = global_align_warn ? "✓!" : "✓";
-}
-
+// (v39~40: 정렬 경고·재정렬 안내 문구는 사용자 결정으로 제거)
 function selectAlign(index)
 {
 	var camRays =  getCameraRays();
@@ -9510,20 +9501,15 @@ function selectAlign(index)
 	// KR: 정렬 순간 실제 폰 자세 (드래그 고도 보정 전). 정렬 순간에는 global_use_gyro == false
 	var M0 = getRotationMatrix(currentYaw(),gdata.beta,gdata.gamma);
 	var axes0 = phoneAxes(M0);
-	var starAlt = Math.asin(tr[2]) * 180 / Math.PI;
 	// (v38: 오탭 확인 창은 사용자 결정으로 제거)
 	var pose = solveAlignPose(tr, axes0, global_use_compass);
 	if(pose) {
 		global_align_matrix = matEye();
 		setUseGyro(true);
 		global_align_pose = pose;
-		global_align_warn = starAlt > KR_ALIGN_MAX_ALT
-			? _tr("High alignment star (alt %d°): one below 60° is more accurate").replace('%d', Math.round(starAlt)) : '';
-		global_align_hint_key = '';
 		gdata.alpha_diff = currentYaw() - gdata.alpha_gyro;
 		global_align_index = index;
 		global_expecting_select = selectTarget;
-		updateAlignHint();
 		return;
 	}
 	// 장착 오차가 20° 넘는 특수한 경우만 원본 방식 (방위 차이는 atan2로)
@@ -10153,7 +10139,6 @@ function plotStars()
 	if(global_frame_req === null) {
 		global_frame_req = requestAnimationFrame(frameTick);
 	}
-	updateAlignHint(); // KR v37: 목표가 정렬 별에서 멀면 재정렬 안내 (바뀔 때만 DOM 갱신)
 	global_fps_count++;
 
 	if(canvas.width != document.body.clientWidth || canvas.height != document.body.clientHeight) {
@@ -10759,7 +10744,7 @@ function getBrowserName()
 	return 'Other';
 }
 
-var KR_BUILD = 'v39'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
+var KR_BUILD = 'v40'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
 (function(){ var el = document.getElementById('kr_version'); if(el) el.textContent = 'KR ' + KR_BUILD; })(); // KR: 설정 창 제목에 이 버전 표시
 function updateDiagInfo()
 {
