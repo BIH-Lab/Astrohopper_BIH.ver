@@ -1,3 +1,5 @@
+> ※ `tools/align_sim.py`·`tools/eq_sim.py`는 v41에서 삭제됨 (버린 '기울기 보정' 방식 검증용). 아래 언급은 기록으로 남김.
+
 # 인수인계: AstroHopper KR 정렬 정확도 점검 결과와 수정 계획
 
 > 대상 저장소: `BIH-Lab/Astrohopper_BIH.ver` (main, 커밋 `9018ee5`, SW v36 기준)
