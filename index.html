@@ -8191,6 +8191,10 @@ var i18n_dicts = {
         "Quick Start Guide": "빠른 시작 가이드",
         "Next &gt;": "다음 &gt;",
         "No Geolocation": "위치 정보 없음",
+        "No location: using default (Seoul). Enter it in settings": "위치를 못 받음: 기본 위치(서울) 사용 중. 설정에서 입력하세요",
+        "Target is %d° from the alignment star: realign on a nearby star": "목표가 정렬 별에서 %d° — 목표 근처 별로 재정렬하세요",
+        "High alignment star (alt %d°): one below 60° is more accurate": "높은 정렬 별(고도 %d°) — 고도 60° 이하 별이 더 정확해요",
+        "The phone's altitude differs from %s by %d°. Did you tap the right star? Align anyway?": "폰이 가리키는 고도가 %s와 %d° 달라요. 별을 맞게 눌렀나요? 그래도 정렬할까요?",
         "Stars": "별",
         "Save": "저장",
         "Small UI": "작은 화면",
@@ -9001,8 +9005,8 @@ var global_fov_values = [7,15,30,60,90,120,150]
 var global_fov = 60;
 var global_mag = 4;
 var gdata = {
-	"lat" : 31.9,
-	"lon" : 34.8,
+	"lat" : 37.57, // KR: 위치를 못 받으면 서울 기준 (원본 기본값 31.9/34.8 = 이스라엘)
+	"lon" : 126.98,
 	"compass_alpha" : 0,
 	"alpha" : 0,
 	"alpha_user_offset" : 0,
@@ -9295,6 +9299,11 @@ function updateFOV()
 function setUseGyro(val,message=null,message_tiny=null)
 {
 	global_use_gyro = val;
+	if(!val) { // KR: 정렬 해제 시 1성 정렬 상태도 함께 초기화
+		global_align_pose = null;
+		global_align_warn = '';
+		global_align_hint_key = '';
+	}
 	if(message) {
 		var status = message;
 	}
@@ -9392,6 +9401,118 @@ function selectAlignWithTimer(index,start_val=3)
 	}
 }
 
+// ===== KR v37: 1성 정렬 개선 — "자세 통째 기억 + 균형 추정" (docs/align_handoff.md 4-2절) =====
+// 원본은 방위 회전 × '정렬 순간의 수평축(하늘에 고정)' 기준 고도 회전이라, 폰이 경통과 위아래로
+// 살짝 다르게 붙어 있으면 방위를 돌릴수록 틀어졌다(반대쪽에서 장착 오차의 2배). 또 asin 때문에
+// 방위 차이가 90°를 넘으면(자이로/손바닥 모드) 정렬이 잘못됐다.
+// 새 방식: 정렬 순간 별 방향을 폰 좌표계(폰 축 3개)로 저장 → 이후 '현재 폰 자세 × 저장 벡터'로
+// 경통 방향을 계산. 별 하나로는 '센서 방위 오차'와 '옆 장착 오차'를 구분할 수 없으므로,
+// 방위 보정각 β를 둘 중 더 그럴듯한 조합으로 고른다:
+//   비용 = (옆 장착각/2°)² + (β/10°)²   (나침반 모드)
+//   비용 = (옆 장착각/2°)²              (자이로/손바닥 모드: 시작 방위가 임의라 나침반 정보 없음)
+//   제약: 장착 오차는 20° 미만 (저장 벡터의 fwd 성분 > cos20°)
+// 검증: tools/onestar_final.py (이 JS와 같은 수식), tools/align_js_check.js
+var global_align_pose = null;   // { c:[fwd,x,z 성분], beta:rad } — null이면 원본 행렬 방식
+var global_align_warn = '';     // 정렬 직후 경고 (예: 높은 별)
+var global_align_hint_key = ''; // 재정렬 안내 상태 캐시
+var KR_ALIGN_SIG_SIDE = 2 * Math.PI / 180;
+var KR_ALIGN_SIG_HEAD = 10 * Math.PI / 180;
+var KR_ALIGN_MIN_FWD = Math.cos(20 * Math.PI / 180);
+var KR_ALIGN_MAX_ALT = 60;      // 이보다 높은 정렬 별은 경고 (천정 근처는 옆 장착 오차가 방위로 부풀어 불안정)
+var KR_ALIGN_REALIGN_DEG = 15;  // 목표가 정렬 별에서 이보다 멀면 재정렬 안내
+var KR_ALIGN_MISTAP_DEG = 10;   // 정렬 별과 폰 시선의 고도 차이가 이보다 크면 확인
+
+// daz_mat(b) × v 와 같음 (위쪽 축 기준 회전)
+function rotZ(v,b)
+{
+	var c = Math.cos(b), s = Math.sin(b);
+	return [c*v[0] + s*v[1], -s*v[0] + c*v[1], v[2]];
+}
+
+// 폰에 고정된 축 3개 (월드 [E,N,U] 좌표): 시선(y), x, z
+function phoneAxes(M)
+{
+	return [ mvec(M,[0,1,0]), mvec(M,[1,0,0]), mvec(M,[0,0,1]) ];
+}
+
+// star: 별 방향, axes: 정렬 순간 폰 축, useHeading: 나침반 방위를 어느 정도 믿을지
+// 반환: {c, beta} 또는 null (장착 오차 20° 제약을 만족하는 해가 없음)
+function solveAlignPose(star, axes, useHeading)
+{
+	var fwd = axes[0];
+	var hl = Math.sqrt(fwd[0]*fwd[0] + fwd[1]*fwd[1]);
+	var h = hl > 1e-6 ? [fwd[0]/hl, fwd[1]/hl] : [global_last_fwd_hor[0], global_last_fwd_hor[1]];
+	var L = [-h[1], h[0], 0];   // 정렬 순간의 수평 좌우축 (경위대에서는 경통 좌우축)
+	function cost(b) {
+		var t = rotZ(star,-b);
+		if(sprod(fwd,t) < KR_ALIGN_MIN_FWD)
+			return Infinity;
+		var side = Math.asin(Math.max(-1,Math.min(1,sprod(L,t)))) / KR_ALIGN_SIG_SIDE;
+		var c = side*side;
+		if(useHeading) {
+			var hb = b / KR_ALIGN_SIG_HEAD;
+			c += hb*hb;
+		}
+		return c;
+	}
+	var d2r = Math.PI / 180;
+	var best = Infinity, b0 = 0;
+	for(var i = 0; i < 1440; i++) {           // −180~180°, 0.25° 간격
+		var b = (-180 + i*0.25) * d2r;
+		var cb = cost(b);
+		if(cb < best) { best = cb; b0 = b; }
+	}
+	if(best === Infinity)
+		return null;
+	var bb = b0;
+	for(var j = 0; j <= 1200; j++) {           // 주변 ±0.3° 세밀 탐색
+		var b2 = b0 + (-0.3 + j*0.0005) * d2r;
+		var c2 = cost(b2);
+		if(c2 < best) { best = c2; bb = b2; }
+	}
+	var t = rotZ(star,-bb);
+	return { c: [sprod(axes[0],t), sprod(axes[1],t), sprod(axes[2],t)], beta: bb };
+}
+
+// 정렬 후 현재 폰 자세(M)에서 경통 방향
+function alignedTube(M)
+{
+	var ax = phoneAxes(M), c = global_align_pose.c;
+	var v = normV([ c[0]*ax[0][0] + c[1]*ax[1][0] + c[2]*ax[2][0],
+	                c[0]*ax[0][1] + c[1]*ax[1][1] + c[2]*ax[2][1],
+	                c[0]*ax[0][2] + c[1]*ax[1][2] + c[2]*ax[2][2] ]);
+	return rotZ(v, global_align_pose.beta);
+}
+
+function angSepDeg(a,b)
+{
+	return Math.acos(Math.max(-1,Math.min(1,sprod(a,b)))) * 180 / Math.PI;
+}
+
+// 정렬 상태 문구 = '정렬됨' + 정렬 경고 + (목표가 멀면) 재정렬 안내. 매 프레임 호출, 바뀔 때만 DOM 갱신
+function updateAlignHint()
+{
+	if(!global_use_gyro || global_align_index < 0 || (typeof AHAR !== 'undefined' && AHAR.active()))
+		return;
+	var sep = -1;
+	if(global_target_index >= 0 && global_target_index != global_align_index) {
+		var a = allstars[global_align_index], t = allstars[global_target_index];
+		sep = Math.round(angSepDeg(rayFromPos(a.RA,a.DE), rayFromPos(t.RA,t.DE)));
+	}
+	var far = sep > KR_ALIGN_REALIGN_DEG;
+	var key = global_align_index + ':' + (far ? sep : '-') + ':' + global_align_warn;
+	if(key === global_align_hint_key)
+		return;
+	global_align_hint_key = key;
+	var msg = _tr("Aligned");
+	if(global_align_warn)
+		msg += ' · ' + global_align_warn;
+	if(far)
+		msg += ' · ' + _tr("Target is %d° from the alignment star: realign on a nearby star").replace('%d', sep);
+	document.getElementById("alignment").innerHTML = msg;
+	document.getElementById("alignment_tiny").innerHTML = (far || global_align_warn) ? "✓!" : "✓";
+}
+
 function selectAlign(index)
 {
 	var camRays =  getCameraRays();
@@ -9399,7 +9520,37 @@ function selectAlign(index)
 	var tr = rayFromPos(st.RA,st.DE);
 	var fw = camRays[2];
 	var left = camRays[1];
-	var dAZ = Math.asin(crossProd(normV([tr[0],tr[1],0]),normV([fw[0],fw[1],0]))[2]);
+	// KR: 정렬 순간 실제 폰 자세 (드래그 고도 보정 전). 정렬 순간에는 global_use_gyro == false
+	var M0 = getRotationMatrix(currentYaw(),gdata.beta,gdata.gamma);
+	var axes0 = phoneAxes(M0);
+	var starAlt = Math.asin(tr[2]) * 180 / Math.PI;
+	// KR: 오탭 방지 — 고도는 중력 센서 절대값이라 장착 오차 이상 크게 다를 이유가 없다
+	var altDiff = Math.abs(starAlt - Math.asin(Math.max(-1,Math.min(1,axes0[0][2]))) * 180 / Math.PI);
+	if(altDiff > KR_ALIGN_MISTAP_DEG &&
+	   !confirm(_tr("The phone's altitude differs from %s by %d°. Did you tap the right star? Align anyway?")
+	            .replace('%s', st.name).replace('%d', Math.round(altDiff)))) {
+		setUseGyro(false,_tr("Select Star"),"?");
+		global_align_index = -1;
+		global_expecting_select = selectAlignWithTimer;
+		return;
+	}
+	var pose = solveAlignPose(tr, axes0, global_use_compass);
+	if(pose) {
+		global_align_matrix = matEye();
+		setUseGyro(true);
+		global_align_pose = pose;
+		global_align_warn = starAlt > KR_ALIGN_MAX_ALT
+			? _tr("High alignment star (alt %d°): one below 60° is more accurate").replace('%d', Math.round(starAlt)) : '';
+		global_align_hint_key = '';
+		gdata.alpha_diff = currentYaw() - gdata.alpha_gyro;
+		global_align_index = index;
+		global_expecting_select = selectTarget;
+		updateAlignHint();
+		return;
+	}
+	// 장착 오차가 20° 넘는 특수한 경우만 원본 방식 (방위 차이는 atan2로)
+	var a_ = normV([tr[0],tr[1],0]), b_ = normV([fw[0],fw[1],0]);
+	var dAZ = Math.atan2(crossProd(a_,b_)[2], a_[0]*b_[0] + a_[1]*b_[1]);
 	var dAlt = Math.asin(tr[2]) - Math.asin(fw[2]);
 	// rotate around AZ axis
 	var daz_mat =  [  Math.cos(dAZ), Math.sin(dAZ), 0,
@@ -9547,12 +9698,21 @@ function getCameraRays()
 		return ar;
 	}
 
-	var fwd = smoothForward(mvec(M,[0,1,0]));
-	// KR: 위아래 드래그 보정값은 정렬 후에도 '정렬 당시 값 그대로' 적용해야 한다.
-	// 정렬 행렬은 이 보정이 포함된 시선 기준으로 계산되므로, 정렬 후에 빼면 드래그한 만큼 어긋난다.
-	// (정렬 후에는 moveSky에서 더 이상 바뀌지 않아 고정값으로 유지됨)
-	if(gdata.alt_user_offset)
-		fwd = applyAltOffset(fwd,gdata.alt_user_offset);
+	var posed = global_use_gyro && global_align_pose;
+	var fwd;
+	if(posed) {
+		// KR v37: 자세 통째 기억 방식 — 정렬이 폰 실제 자세에서 바로 경통 방향을 주므로
+		// 위아래 드래그 보정(alt_user_offset)은 적용하지 않는다(정렬 계산에도 쓰지 않음).
+		fwd = smoothForward(alignedTube(M));
+	}
+	else {
+		fwd = smoothForward(mvec(M,[0,1,0]));
+		// KR: 위아래 드래그 보정값은 정렬 후에도 '정렬 당시 값 그대로' 적용해야 한다.
+		// 정렬 행렬은 이 보정이 포함된 시선 기준으로 계산되므로, 정렬 후에 빼면 드래그한 만큼 어긋난다.
+		// (정렬 후에는 moveSky에서 더 이상 바뀌지 않아 고정값으로 유지됨) — 원본 행렬 방식(대체 경로)에만 해당
+		if(gdata.alt_user_offset)
+			fwd = applyAltOffset(fwd,gdata.alt_user_offset);
+	}
 
 	// make sure left  is horizontal
 
@@ -9570,7 +9730,7 @@ function getCameraRays()
 	var lft = [-fwd_hor[1],fwd_hor[0],0.0]
 	var top = crossProd(fwd,lft);
 
-	if(global_use_gyro) {
+	if(global_use_gyro && !posed) {
 		return [
 			mvec(global_align_matrix,top),
 			mvec(global_align_matrix,lft),
@@ -10015,6 +10175,7 @@ function plotStars()
 	if(global_frame_req === null) {
 		global_frame_req = requestAnimationFrame(frameTick);
 	}
+	updateAlignHint(); // KR v37: 목표가 정렬 별에서 멀면 재정렬 안내 (바뀔 때만 DOM 갱신)
 	global_fps_count++;
 
 	if(canvas.width != document.body.clientWidth || canvas.height != document.body.clientHeight) {
@@ -10248,8 +10409,22 @@ function showpos(position)
 	formatLatLon("lat",gdata.lat,'N','S');
 	formatLatLon("lon",gdata.lon,'E','W');
 	document.getElementById("gps").style.display='none';
+	global_have_position = true;
 }
 
+// KR: 원본은 위치 실패 시 오류 콜백이 없어 아무 경고 없이 기본 위치(이스라엘)로 하늘을 그렸다.
+// 위치를 한 번도 못 받았으면 기본 위치(서울)임을 화면에 표시한다. (전에 받은 위치가 있으면 그대로 유지)
+var global_have_position = false;
+function geoFailed()
+{
+	if(global_have_position)
+		return;
+	formatLatLon("lat",gdata.lat,'N','S');
+	formatLatLon("lon",gdata.lon,'E','W');
+	var el = document.getElementById("gps");
+	el.innerHTML = _tr("No location: using default (Seoul). Enter it in settings");
+	el.style.display = '';
+}
 
 function requestGeolocation()
 {
@@ -10258,7 +10433,10 @@ function requestGeolocation()
       showpos(manualLocation);
   }
   else if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(showpos);
+    navigator.geolocation.getCurrentPosition(showpos, geoFailed, { timeout: 15000, maximumAge: 600000 });
+  }
+  else {
+    geoFailed();
   }
 }
 
@@ -10603,7 +10781,7 @@ function getBrowserName()
 	return 'Other';
 }
 
-var KR_BUILD = 'v36'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
+var KR_BUILD = 'v37'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
 (function(){ var el = document.getElementById('kr_version'); if(el) el.textContent = 'KR ' + KR_BUILD; })(); // KR: 설정 창 제목에 이 버전 표시
 function updateDiagInfo()
 {
