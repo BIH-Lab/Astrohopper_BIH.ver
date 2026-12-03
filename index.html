@@ -9120,6 +9120,22 @@ function toggleFS(fs)
 	}
 }
 
+// KR v41: 브라우저 탭으로 열었을 때도 가능하면 화면을 세로로 고정 (홈 화면 설치형은 manifest의 portrait로 이미 고정).
+// 적도의에서 폰이 크게 돌아가도 화면이 회전하지 않게. 안드로이드 Chrome은 전체화면일 때만 되는 경우가 많고
+// iPhone Safari는 미지원 → 실패는 조용히 무시 (설명서에 '화면 회전 잠금' 안내)
+function krTryLockPortrait()
+{
+	try {
+		var o = screen.orientation;
+		if(o && o.lock) {
+			var p = o.lock('portrait');
+			if(p && p.catch) p.catch(function() {});
+		}
+	} catch(e) {}
+}
+window.addEventListener('touchend', krTryLockPortrait, { capture: true, once: true });
+document.addEventListener('fullscreenchange', function() { if(document.fullscreenElement) krTryLockPortrait(); });
+
 let wakeLock = null;
 
 async function toggleSWL(swl) {
