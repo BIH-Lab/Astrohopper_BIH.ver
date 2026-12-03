@@ -8191,9 +8191,7 @@ var i18n_dicts = {
         "Quick Start Guide": "빠른 시작 가이드",
         "Next &gt;": "다음 &gt;",
         "No Geolocation": "위치 정보 없음",
-        "No location: using default (Seoul). Enter it in settings": "위치를 못 받음: 기본 위치(서울) 사용 중. 설정에서 입력하세요",
-        "Target is %d° from the alignment star: realign on a nearby star": "목표가 정렬 별에서 %d° — 목표 근처 별로 재정렬하세요",
-        "High alignment star (alt %d°): one below 60° is more accurate": "높은 정렬 별(고도 %d°) — 고도 60° 이하 별이 더 정확해요",        "Stars": "별",
+        "No location: using default (Seoul). Enter it in settings": "위치를 못 받음: 기본 위치(서울) 사용 중. 설정에서 입력하세요",        "High alignment star (alt %d°): one below 60° is more accurate": "높은 정렬 별(고도 %d°) — 고도 60° 이하 별이 더 정확해요",        "Stars": "별",
         "Save": "저장",
         "Small UI": "작은 화면",
         "GPS Override": "GPS 수동 입력",
@@ -9417,7 +9415,6 @@ var KR_ALIGN_SIG_SIDE = 2 * Math.PI / 180;
 var KR_ALIGN_SIG_HEAD = 10 * Math.PI / 180;
 var KR_ALIGN_MIN_FWD = Math.cos(20 * Math.PI / 180);
 var KR_ALIGN_MAX_ALT = 60;      // 이보다 높은 정렬 별은 경고 (천정 근처는 옆 장착 오차가 방위로 부풀어 불안정)
-var KR_ALIGN_REALIGN_DEG = 15;  // 목표가 정렬 별에서 이보다 멀면 재정렬 안내
 
 // daz_mat(b) × v 와 같음 (위쪽 축 기준 회전)
 function rotZ(v,b)
@@ -9486,28 +9483,21 @@ function angSepDeg(a,b)
 	return Math.acos(Math.max(-1,Math.min(1,sprod(a,b)))) * 180 / Math.PI;
 }
 
-// 정렬 상태 문구 = '정렬됨' + 정렬 경고 + (목표가 멀면) 재정렬 안내. 매 프레임 호출, 바뀔 때만 DOM 갱신
+// 정렬 상태 문구 = '정렬됨' + 정렬 경고. 매 프레임 호출, 바뀔 때만 DOM 갱신
+// (v39: '목표가 정렬 별에서 멀면 재정렬' 안내는 사용자 결정으로 제거)
 function updateAlignHint()
 {
 	if(!global_use_gyro || global_align_index < 0 || (typeof AHAR !== 'undefined' && AHAR.active()))
 		return;
-	var sep = -1;
-	if(global_target_index >= 0 && global_target_index != global_align_index) {
-		var a = allstars[global_align_index], t = allstars[global_target_index];
-		sep = Math.round(angSepDeg(rayFromPos(a.RA,a.DE), rayFromPos(t.RA,t.DE)));
-	}
-	var far = sep > KR_ALIGN_REALIGN_DEG;
-	var key = global_align_index + ':' + (far ? sep : '-') + ':' + global_align_warn;
+	var key = global_align_index + ':' + global_align_warn;
 	if(key === global_align_hint_key)
 		return;
 	global_align_hint_key = key;
 	var msg = _tr("Aligned");
 	if(global_align_warn)
 		msg += ' · ' + global_align_warn;
-	if(far)
-		msg += ' · ' + _tr("Target is %d° from the alignment star: realign on a nearby star").replace('%d', sep);
 	document.getElementById("alignment").innerHTML = msg;
-	document.getElementById("alignment_tiny").innerHTML = (far || global_align_warn) ? "✓!" : "✓";
+	document.getElementById("alignment_tiny").innerHTML = global_align_warn ? "✓!" : "✓";
 }
 
 function selectAlign(index)
@@ -10769,7 +10759,7 @@ function getBrowserName()
 	return 'Other';
 }
 
-var KR_BUILD = 'v38'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
+var KR_BUILD = 'v39'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
 (function(){ var el = document.getElementById('kr_version'); if(el) el.textContent = 'KR ' + KR_BUILD; })(); // KR: 설정 창 제목에 이 버전 표시
 function updateDiagInfo()
 {
