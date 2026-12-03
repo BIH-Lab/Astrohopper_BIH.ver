@@ -8193,9 +8193,7 @@ var i18n_dicts = {
         "No Geolocation": "위치 정보 없음",
         "No location: using default (Seoul). Enter it in settings": "위치를 못 받음: 기본 위치(서울) 사용 중. 설정에서 입력하세요",
         "Target is %d° from the alignment star: realign on a nearby star": "목표가 정렬 별에서 %d° — 목표 근처 별로 재정렬하세요",
-        "High alignment star (alt %d°): one below 60° is more accurate": "높은 정렬 별(고도 %d°) — 고도 60° 이하 별이 더 정확해요",
-        "The phone's altitude differs from %s by %d°. Did you tap the right star? Align anyway?": "폰이 가리키는 고도가 %s와 %d° 달라요. 별을 맞게 눌렀나요? 그래도 정렬할까요?",
-        "Stars": "별",
+        "High alignment star (alt %d°): one below 60° is more accurate": "높은 정렬 별(고도 %d°) — 고도 60° 이하 별이 더 정확해요",        "Stars": "별",
         "Save": "저장",
         "Small UI": "작은 화면",
         "GPS Override": "GPS 수동 입력",
@@ -9420,7 +9418,6 @@ var KR_ALIGN_SIG_HEAD = 10 * Math.PI / 180;
 var KR_ALIGN_MIN_FWD = Math.cos(20 * Math.PI / 180);
 var KR_ALIGN_MAX_ALT = 60;      // 이보다 높은 정렬 별은 경고 (천정 근처는 옆 장착 오차가 방위로 부풀어 불안정)
 var KR_ALIGN_REALIGN_DEG = 15;  // 목표가 정렬 별에서 이보다 멀면 재정렬 안내
-var KR_ALIGN_MISTAP_DEG = 10;   // 정렬 별과 폰 시선의 고도 차이가 이보다 크면 확인
 
 // daz_mat(b) × v 와 같음 (위쪽 축 기준 회전)
 function rotZ(v,b)
@@ -9524,16 +9521,7 @@ function selectAlign(index)
 	var M0 = getRotationMatrix(currentYaw(),gdata.beta,gdata.gamma);
 	var axes0 = phoneAxes(M0);
 	var starAlt = Math.asin(tr[2]) * 180 / Math.PI;
-	// KR: 오탭 방지 — 고도는 중력 센서 절대값이라 장착 오차 이상 크게 다를 이유가 없다
-	var altDiff = Math.abs(starAlt - Math.asin(Math.max(-1,Math.min(1,axes0[0][2]))) * 180 / Math.PI);
-	if(altDiff > KR_ALIGN_MISTAP_DEG &&
-	   !confirm(_tr("The phone's altitude differs from %s by %d°. Did you tap the right star? Align anyway?")
-	            .replace('%s', st.name).replace('%d', Math.round(altDiff)))) {
-		setUseGyro(false,_tr("Select Star"),"?");
-		global_align_index = -1;
-		global_expecting_select = selectAlignWithTimer;
-		return;
-	}
+	// (v38: 오탭 확인 창은 사용자 결정으로 제거)
 	var pose = solveAlignPose(tr, axes0, global_use_compass);
 	if(pose) {
 		global_align_matrix = matEye();
@@ -10781,7 +10769,7 @@ function getBrowserName()
 	return 'Other';
 }
 
-var KR_BUILD = 'v37'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
+var KR_BUILD = 'v38'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
 (function(){ var el = document.getElementById('kr_version'); if(el) el.textContent = 'KR ' + KR_BUILD; })(); // KR: 설정 창 제목에 이 버전 표시
 function updateDiagInfo()
 {
