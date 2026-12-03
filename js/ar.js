@@ -101,6 +101,7 @@ const AHAR = (() => {
     function resetAlignment() {
         if (typeof setUseGyro === 'function') setUseGyro(false);
         if (typeof global_align_index !== 'undefined') global_align_index = -1;
+        if (typeof clearAlignRecords === 'function') clearAlignRecords(); // KR v41: 정렬 기록도 비움
         if (typeof selectTarget === 'function' && typeof global_expecting_select !== 'undefined'
             && global_expecting_select !== selectTarget) {
             global_expecting_select = selectTarget;

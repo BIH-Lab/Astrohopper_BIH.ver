@@ -389,6 +389,9 @@ input[type=submit] { width:10mm;}
 </p>
 <p class="only_tiny_b first_line_controls"><button class="comp_but settings_background" onclick="showConfig('inline');">&nbsp;</button>
 </p>
+<!-- KR v41: 정렬 취소 (직전 정렬 하나만). 톱니바퀴 바로 아래 줄, 큰/작은 화면 같은 자리 -->
+<p class="first_line_controls" id="align_undo_row" style="display:none"><button class="comp_but" style="clear:right" onclick="undoAlign();">&#x21b6;</button>
+</p>
 <p class="first_line_controls" style="display:none" id="wl_ctl"><button  class="incdec_but" onclick="watchListItemUpdate(-1);">&lt;</button> <button class="incdec_but" onclick="watchListItemUpdate(1);">&gt;</button><br/><i><span id="wl_target_name"></span></i></p>
 <p class="first_line_controls" style="display:none" id="show_info">
     <button  class="incdec_but wiki_background" onclick="showObjectInfo();" >&nbsp;</button>
@@ -9296,9 +9299,9 @@ function updateFOV()
 function setUseGyro(val,message=null,message_tiny=null)
 {
 	global_use_gyro = val;
-	if(!val) { // KR: 정렬 해제 시 1성 정렬 상태도 함께 초기화
-		global_align_pose = null;
-	}
+	// KR v41: 정렬 해제해도 정렬 기록(global_align_obs)과 pose는 지우지 않음 — 다시 정렬할 때 쌓음.
+	// (pose는 global_use_gyro가 true일 때만 쓰임)
+	updateUndoButton();
 	if(message) {
 		var status = message;
 	}
@@ -9325,6 +9328,7 @@ function resetAll()
 	document.getElementById('find_status').innerHTML = '';
 	global_align_index = -1;
 	setUseGyro(false);
+	clearAlignRecords(); // KR v41
 }
 
 function align()
@@ -9343,18 +9347,8 @@ function align()
 		gdata.alpha_user_offset = gdata.alpha_gyro + gdata.alpha_diff - yawBase();
 	}
 	setUseGyro(false,_tr("Select Star"),"?");
-	if(shown) {
-		// 정렬 보정(방위 β·장착 오차)이 빠지면서 생기는 차이를 방위·고도 드래그 보정값으로 옮긴다
-		// (자이로 모드에서 β가 크면 그대로 두면 화면이 수십 도 튀어 재정렬할 별을 찾기 어려웠음)
-		global_smooth_fwd = null;
-		var raw = getCameraRays()[2];
-		var dAz = (Math.atan2(shown[0],shown[1]) - Math.atan2(raw[0],raw[1])) * 180 / Math.PI;
-		dAz = ((dAz % 360) + 540) % 360 - 180;
-		gdata.alpha_user_offset -= dAz;   // alpha가 늘면 시선 방위(북→동)는 줄어듦
-		var dAlt = (Math.asin(Math.max(-1,Math.min(1,shown[2]))) - Math.asin(Math.max(-1,Math.min(1,raw[2])))) * 180 / Math.PI;
-		gdata.alt_user_offset = Math.max(-90,Math.min(90,gdata.alt_user_offset + dAlt));
-		global_smooth_fwd = null;
-	}
+	if(shown) // 자이로 모드에서 β가 크면 그대로 두면 화면이 수십 도 튀어 재정렬할 별을 찾기 어려웠음
+		keepViewAfterUnalign(shown);
 	global_align_index = -1;
 	global_expecting_select = selectAlignWithTimer;
 }
@@ -9423,10 +9417,22 @@ function selectAlignWithTimer(index,start_val=3)
 //   비용 = (옆 장착각/2°)²              (자이로/손바닥 모드: 시작 방위가 임의라 나침반 정보 없음)
 //   제약: 장착 오차는 20° 미만 (저장 벡터의 fwd 성분 > cos20°)
 // 검증: tools/onestar_final.py (이 JS와 같은 수식), tools/align_js_check.js
-var global_align_pose = null;   // { c:[fwd,x,z 성분], beta:rad } — null이면 원본 행렬 방식
+var global_align_pose = null;   // { c:[fwd,x,z 성분], beta:rad(자이로 기준) } — null이면 원본 행렬 방식
 var KR_ALIGN_SIG_SIDE = 2 * Math.PI / 180;
 var KR_ALIGN_SIG_HEAD = 10 * Math.PI / 180;
 var KR_ALIGN_MIN_FWD = Math.cos(20 * Math.PI / 180);
+// ===== KR v41: 정렬 쌓기 (docs/HANDOFF_v41.md 2절) =====
+// 다시 정렬할 때 이전 정렬을 버리지 않고 기록에 별을 추가해 전부로 다시 계산한다.
+//  - 장착 벡터 c(폰↔경통 각도, 안 변함): 쌓인 별 전부로
+//  - 방위 기준 β(자이로가 밀리므로 변함): 별마다 따로, 화면에는 가장 최근 별의 β
+// 모든 기록은 '자이로 기준' 좌표(alpha = alpha_gyro)로 저장해 정렬 사이 기준이 같게 한다
+// (정렬 때 쓰는 currentYaw()는 alpha_user_offset 조정·나침반 전환으로 정렬마다 달라짐).
+// 검증: tools/stack_sim_drift.py(calibN_drift), tools/align_e2e_check.js
+var global_align_obs = [];      // [{ s:별 방향, F:[fwd,x,z] 자이로 기준 폰 축, ad:정렬 당시 currentYaw−alpha_gyro(rad), compass, index }]
+var global_align_undone = false; // 방금 정렬을 이미 취소했는지 (취소는 직전 하나만)
+var KR_ALIGN_MAX_OBS = 8;
+var KR_ALIGN_SIG_AIM = 0.3 * Math.PI / 180;    // 조준 오차 수준
+var KR_ALIGN_SIG_DRIFT = 1.5 * Math.PI / 180;  // 정렬 사이 자이로 밀림
 
 // daz_mat(b) × v 와 같음 (위쪽 축 기준 회전)
 function rotZ(v,b)
@@ -9441,25 +9447,48 @@ function phoneAxes(M)
 	return [ mvec(M,[0,1,0]), mvec(M,[1,0,0]), mvec(M,[0,0,1]) ];
 }
 
-// star: 별 방향, axes: 정렬 순간 폰 축, useHeading: 나침반 방위를 어느 정도 믿을지
-// 반환: {c, beta} 또는 null (장착 오차 20° 제약을 만족하는 해가 없음)
-function solveAlignPose(star, axes, useHeading)
+function wrapPi(x)
 {
-	var fwd = axes[0];
-	var hl = Math.sqrt(fwd[0]*fwd[0] + fwd[1]*fwd[1]);
-	var h = hl > 1e-6 ? [fwd[0]/hl, fwd[1]/hl] : [global_last_fwd_hor[0], global_last_fwd_hor[1]];
-	var L = [-h[1], h[0], 0];   // 정렬 순간의 수평 좌우축 (경위대에서는 경통 좌우축)
+	return Math.atan2(Math.sin(x), Math.cos(x));
+}
+
+// 기록 하나의 별을 β만큼 되돌려 폰 좌표 성분으로
+function obsC(o, b)
+{
+	var t = rotZ(o.s, -b);
+	return [sprod(o.F[0],t), sprod(o.F[1],t), sprod(o.F[2],t)];
+}
+
+// 쌓인 기록 전부로 {c, beta(최근 별), betas} 계산. 제약을 만족하는 해가 없으면 null
+// 별 1개일 때는 v40의 1성 균형 추정과 같은 결과
+function solveAlignStack(obs)
+{
+	var n = obs.length, last = obs[n-1];
+	// 최근 별의 수평 좌우축을 폰 좌표로 (옆 장착각 기준, 폰이 거치대에 어떤 회전으로 붙어도 같음)
+	var f = last.F[0], hl = Math.sqrt(f[0]*f[0] + f[1]*f[1]);
+	var h = hl > 1e-6 ? [f[0]/hl, f[1]/hl] : [global_last_fwd_hor[0], global_last_fwd_hor[1]];
+	var L = [-h[1], h[0], 0];
+	var Lp = [sprod(last.F[0],L), sprod(last.F[1],L), sprod(last.F[2],L)];
 	function cost(b) {
-		var t = rotZ(star,-b);
-		if(sprod(fwd,t) < KR_ALIGN_MIN_FWD)
-			return Infinity;
-		var side = Math.asin(Math.max(-1,Math.min(1,sprod(L,t)))) / KR_ALIGN_SIG_SIDE;
-		var c = side*side;
-		if(useHeading) {
-			var hb = b / KR_ALIGN_SIG_HEAD;
-			c += hb*hb;
+		var m = [0,0,0], cs = [], i, k;
+		for(i = 0; i < n; i++) {
+			var c = obsC(obs[i], b);
+			if(c[0] < KR_ALIGN_MIN_FWD)
+				return Infinity;
+			cs.push(c);
+			for(k = 0; k < 3; k++) m[k] += c[k] / n;
 		}
-		return c;
+		var v = 0;
+		for(i = 0; i < n; i++)
+			for(k = 0; k < 3; k++) { var d = cs[i][k] - m[k]; v += d*d; }
+		v /= KR_ALIGN_SIG_AIM * KR_ALIGN_SIG_AIM;
+		var side = Math.asin(Math.max(-1,Math.min(1,sprod(Lp,m)))) / KR_ALIGN_SIG_SIDE;
+		v += side*side;                                  // '옆 장착은 작다' 가정 유지 (별이 여러 개여도)
+		if(last.compass) {
+			var hb = wrapPi(b + last.ad) / KR_ALIGN_SIG_HEAD; // 나침반 기준 β (정렬 당시 화면 기준)
+			v += hb*hb;
+		}
+		return v;
 	}
 	var d2r = Math.PI / 180;
 	var best = Infinity, b0 = 0;
@@ -9476,11 +9505,52 @@ function solveAlignPose(star, axes, useHeading)
 		var c2 = cost(b2);
 		if(c2 < best) { best = c2; bb = b2; }
 	}
-	var t = rotZ(star,-bb);
-	return { c: [sprod(axes[0],t), sprod(axes[1],t), sprod(axes[2],t)], beta: bb };
+	function meanC(betas) {
+		var m = [0,0,0];
+		for(var i = 0; i < n; i++) { var c = obsC(obs[i], betas[i]); m[0] += c[0]; m[1] += c[1]; m[2] += c[2]; }
+		return normV(m);
+	}
+	var betas = [];
+	for(var q = 0; q < n; q++) betas.push(bb);
+	var cv = meanC(betas);
+	if(n > 1) {
+		// c 고정 → 별마다 β 1D 탐색(앞 별과의 밀림은 작다), β 고정 → c = 평균. 8회 반복
+		for(var it = 0; it < 8; it++) {
+			for(var a = 0; a < n; a++) {
+				var bc = betas[a], bestA = Infinity, ba = bc;
+				for(var g = -120; g <= 120; g++) {       // ±6°, 0.05° 간격
+					var bt = bc + g * 0.05 * d2r;
+					var c = obsC(obs[a], bt);
+					var e = ((c[0]-cv[0])*(c[0]-cv[0]) + (c[1]-cv[1])*(c[1]-cv[1]) + (c[2]-cv[2])*(c[2]-cv[2])) / (KR_ALIGN_SIG_AIM*KR_ALIGN_SIG_AIM);
+					if(a > 0) { var dd = wrapPi(bt - betas[a-1]) / KR_ALIGN_SIG_DRIFT; e += dd*dd; }
+					if(e < bestA) { bestA = e; ba = bt; }
+				}
+				betas[a] = ba;
+			}
+			cv = meanC(betas);
+		}
+	}
+	return { c: cv, beta: betas[n-1], betas: betas };
 }
 
-// 정렬 후 현재 폰 자세(M)에서 경통 방향
+// 정렬 순간 기록 하나 만들기 (정렬 순간에는 global_use_gyro == false)
+function makeAlignObs(star, index)
+{
+	var ad = (currentYaw() - gdata.alpha_gyro) * Math.PI / 180;
+	var M0 = getRotationMatrix(currentYaw(),gdata.beta,gdata.gamma);
+	var ax = phoneAxes(M0);
+	// currentYaw 기준 → 자이로 기준: M(alpha_gyro) = Rz(−ad)·M(currentYaw) = rotZ(·, ad)
+	return { s: star, F: [rotZ(ax[0],ad), rotZ(ax[1],ad), rotZ(ax[2],ad)], ad: ad, compass: global_use_compass, index: index };
+}
+
+// 1성 정렬 (v40 API 유지 — tools/align_js_check.js가 사용). axes는 자이로 기준(ad=0)으로 취급
+function solveAlignPose(star, axes, useHeading)
+{
+	var p = solveAlignStack([{ s: star, F: axes, ad: 0, compass: useHeading, index: -1 }]);
+	return p ? { c: p.c, beta: p.beta } : null;
+}
+
+// 정렬 후 현재 폰 자세(M: 자이로 기준 alpha로 만든 회전행렬)에서 경통 방향
 function alignedTube(M)
 {
 	var ax = phoneAxes(M), c = global_align_pose.c;
@@ -9488,6 +9558,65 @@ function alignedTube(M)
 	                c[0]*ax[0][1] + c[1]*ax[1][1] + c[2]*ax[2][1],
 	                c[0]*ax[0][2] + c[1]*ax[1][2] + c[2]*ax[2][2] ]);
 	return rotZ(v, global_align_pose.beta);
+}
+
+// 정렬 기록 비우기 (재시작·위치 변경·AR 전환·전체 초기화)
+function clearAlignRecords()
+{
+	global_align_obs = [];
+	global_align_undone = false;
+	updateUndoButton();
+}
+
+// '정렬 취소'(↶) 버튼: 정렬돼 있고 방금 정렬을 아직 취소하지 않았을 때만 보임
+function updateUndoButton()
+{
+	var el = document.getElementById('align_undo_row');
+	if(!el) return;
+	var show = global_use_gyro && global_align_pose && global_align_obs.length > 0 && !global_align_undone &&
+		!(typeof AHAR !== 'undefined' && AHAR.active());
+	el.style.display = show ? '' : 'none';
+}
+
+// 정렬 해제 직후 화면이 튀지 않게: 보정된 화면 중앙(shown)과의 차이를 방위·고도 드래그 보정값으로 옮긴다 (v40)
+function keepViewAfterUnalign(shown)
+{
+	global_smooth_fwd = null;
+	var raw = getCameraRays()[2];
+	var dAz = (Math.atan2(shown[0],shown[1]) - Math.atan2(raw[0],raw[1])) * 180 / Math.PI;
+	dAz = ((dAz % 360) + 540) % 360 - 180;
+	gdata.alpha_user_offset -= dAz;   // alpha가 늘면 시선 방위(북→동)는 줄어듦
+	var dAlt = (Math.asin(Math.max(-1,Math.min(1,shown[2]))) - Math.asin(Math.max(-1,Math.min(1,raw[2])))) * 180 / Math.PI;
+	gdata.alt_user_offset = Math.max(-90,Math.min(90,gdata.alt_user_offset + dAlt));
+	global_smooth_fwd = null;
+}
+
+// 직전 정렬(별 하나)만 기록에서 빼고 나머지로 다시 계산. 하나뿐이면 정렬 전 상태로. 확인 창 없음
+function undoAlign()
+{
+	if(!global_use_gyro || !global_align_pose || global_align_obs.length == 0 || global_align_undone)
+		return;
+	var shown = getCameraRays()[2];
+	global_align_obs.pop();
+	global_align_undone = true;
+	if(global_align_obs.length > 0) {
+		var p = solveAlignStack(global_align_obs);
+		if(p) {
+			global_align_pose = p;
+			global_align_index = global_align_obs[global_align_obs.length-1].index;
+			updateUndoButton();
+			return;
+		}
+		global_align_obs = [];
+	}
+	var manual = !global_use_compass;
+	if(manual)
+		gdata.alpha_user_offset = gdata.alpha_gyro + gdata.alpha_diff - yawBase(); // keep bearing
+	global_align_pose = null;
+	global_align_index = -1;
+	setUseGyro(false);
+	if(manual)
+		keepViewAfterUnalign(shown);
 }
 
 // (v39~40: 정렬 경고·재정렬 안내 문구는 사용자 결정으로 제거)
@@ -9498,20 +9627,29 @@ function selectAlign(index)
 	var tr = rayFromPos(st.RA,st.DE);
 	var fw = camRays[2];
 	var left = camRays[1];
-	// KR: 정렬 순간 실제 폰 자세 (드래그 고도 보정 전). 정렬 순간에는 global_use_gyro == false
-	var M0 = getRotationMatrix(currentYaw(),gdata.beta,gdata.gamma);
-	var axes0 = phoneAxes(M0);
 	// (v38: 오탭 확인 창은 사용자 결정으로 제거)
-	var pose = solveAlignPose(tr, axes0, global_use_compass);
+	var rec = makeAlignObs(tr, index);
+	// 자이로 방위가 없는 기기는 정렬 사이 기준을 이어 줄 수 없으므로 쌓지 않고 최근 별만 사용
+	var obs = global_gyro_yaw_ok ? global_align_obs.concat([rec]).slice(-KR_ALIGN_MAX_OBS) : [rec];
+	var pose = solveAlignStack(obs);
+	if(!pose && obs.length > 1) {   // 이전 기록과 함께 풀리지 않으면(거치대를 다시 붙였거나 등) 새 별 하나로
+		obs = [rec];
+		pose = solveAlignStack(obs);
+	}
 	if(pose) {
+		global_align_obs = obs;
+		global_align_undone = false;
 		global_align_matrix = matEye();
-		setUseGyro(true);
 		global_align_pose = pose;
+		setUseGyro(true);
 		gdata.alpha_diff = currentYaw() - gdata.alpha_gyro;
 		global_align_index = index;
 		global_expecting_select = selectTarget;
+		updateUndoButton();
 		return;
 	}
+	global_align_obs = [];
+	global_align_pose = null;
 	// 장착 오차가 20° 넘는 특수한 경우만 원본 방식 (방위 차이는 atan2로)
 	var a_ = normV([tr[0],tr[1],0]), b_ = normV([fw[0],fw[1],0]);
 	var dAZ = Math.atan2(crossProd(a_,b_)[2], a_[0]*b_[0] + a_[1]*b_[1]);
@@ -9667,7 +9805,8 @@ function getCameraRays()
 	if(posed) {
 		// KR v37: 자세 통째 기억 방식 — 정렬이 폰 실제 자세에서 바로 경통 방향을 주므로
 		// 위아래 드래그 보정(alt_user_offset)은 적용하지 않는다(정렬 계산에도 쓰지 않음).
-		fwd = smoothForward(alignedTube(M));
+		// v41: 정렬 기록은 자이로 기준(alpha_gyro) 좌표라 같은 기준의 자세로 계산
+		fwd = smoothForward(alignedTube(getRotationMatrix(gdata.alpha_gyro,gdata.beta,gdata.gamma)));
 	}
 	else {
 		fwd = smoothForward(mvec(M,[0,1,0]));
@@ -10367,6 +10506,9 @@ function formatLatLon(id,deg,pos,neg)
 function showpos(position)
 {
 	var latlon = position.coords.latitude + "," + position.coords.longitude;
+	// KR v41: 위치가 크게 바뀌면(약 10km 이상) 정렬 기록을 비움 — 기록의 별 방향은 그 위치 기준
+	if(Math.abs(position.coords.latitude - gdata.lat) > 0.1 || Math.abs(position.coords.longitude - gdata.lon) > 0.1)
+		clearAlignRecords();
 	gdata.lat = position.coords.latitude;
 	gdata.lon = position.coords.longitude;
 	formatLatLon("lat",gdata.lat,'N','S');

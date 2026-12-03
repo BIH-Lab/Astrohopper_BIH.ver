@@ -13,10 +13,10 @@ function grab(name) {
     else if (html[k] === '}' && --d === 0) return html.slice(i, k + 1);
   }
 }
-const FN = ['getCameraRays', 'selectAlign', 'align', 'setUseGyro', 'currentYaw', 'yawBase', 'solveAlignPose', 'alignedTube',
+const FN = ['solveAlignStack', 'obsC', 'wrapPi', 'makeAlignObs', 'updateUndoButton', 'clearAlignRecords', 'keepViewAfterUnalign', 'undoAlign', 'getCameraRays', 'selectAlign', 'align', 'setUseGyro', 'currentYaw', 'yawBase', 'solveAlignPose', 'alignedTube',
   'phoneAxes', 'rotZ', 'mvec', 'sprod', 'normV', 'crossProd', 'matMul', 'matAdd', 'matEye', 'getRotationMatrix',
   'smoothForward', 'applyAltOffset', 'rayFromPos', 'doNothing'];
-const consts = html.match(/var KR_ALIGN_SIG_SIDE[\s\S]*?var KR_ALIGN_MIN_FWD[^\n]*\n/)[0];
+const consts = html.match(/var KR_ALIGN_SIG_SIDE[\s\S]*?var KR_ALIGN_SIG_DRIFT[^\n]*\n/)[0];
 const prelude = `
 var window = { performance: performance };
 var document = { getElementById: function(){ return { innerHTML:'', style:{} }; } };
@@ -34,7 +34,7 @@ return {
   gd: gdata, stars: allstars,
   set: function(k,v){ eval(k+'=v'); }, get: function(k){ return eval(k); },
   rays: function(){ global_smooth_fwd = null; return getCameraRays(); },
-  selectAlign: selectAlign, align: align, rayFromPos: rayFromPos,
+  selectAlign: selectAlign, align: align, rayFromPos: rayFromPos, undo: undoAlign, clear: clearAlignRecords,
   solve: solveAlignPose,
 };`;
 const A = new Function(prelude)();
@@ -76,7 +76,8 @@ function feed(t, o) {
 }
 function setMode(o) {
   A.set('global_use_gyro', false); A.set('global_align_pose', null); A.set('global_align_matrix', [1, 0, 0, 0, 1, 0, 0, 0, 1]);
-  A.set('global_use_compass', o.yaw === 'compass'); A.set('global_gyro_yaw_ok', o.yaw === 'gyro');
+  A.set('global_use_compass', o.yaw === 'compass'); A.set('global_gyro_yaw_ok', o.yaw !== 'none');
+  A.set('global_align_obs', []); A.set('global_align_undone', false);
   Object.assign(A.gd, { alpha_user_offset: o.yaw === 'none' ? o.gyroOff : 0, alt_user_offset: o.altOff || 0, alpha_diff: 0, alpha: 0, alpha_gyro: 0 });
 }
 // RA/DE ↔ 방향: 별 목록을 원하는 방향으로 만들기 위해 rayFromPos를 수치로 역산
@@ -196,6 +197,104 @@ for (const yaw of ['gyro', 'compass']) {
   feed(dirOf(ni), o); A.set('global_expecting_select', function () { }); A.selectAlign(ni);
   let w = 0; for (const t2 of around(dirOf(ni), 10, 16)) { feed(t2, o); w = Math.max(w, sep(A.rays()[2], t2)); }
   console.log(`  → 새 별로 재정렬 후 10° 안 최대 오차 ${w.toFixed(2)}°`); if (w > 1.5) bad++;
+}
+// ===== v41 정렬 쌓기 =====
+// 실제 앱 흐름 그대로: 정렬 버튼(align) → 별 터치(selectAlign) 반복. 'single'은 v40처럼 매번 기록을 비워 비교.
+const SKYPTS = []; { let s2 = 777; const R = () => (s2 = (s2 * 1103515245 + 12345) % 2147483648) / 2147483648;
+  for (let i = 0; i < 400; i++) { const az = R() * 2 * Math.PI, al = Math.asin(Math.sin(15 * d2r) + R() * (Math.sin(85 * d2r) - Math.sin(15 * d2r))); SKYPTS.push([Math.cos(al) * Math.sin(az), Math.cos(al) * Math.cos(az), Math.sin(al)]); } }
+function errAt(pts, o) { let w = 0; for (const t of pts) { feed(t, o); w = Math.max(w, sep(A.rays()[2], t)); } return w; }
+function alignSeq(o, idxs, single, driftPer) {
+  setMode(o); const g0 = o.gyroOff;
+  idxs.forEach((si, k) => {
+    o.gyroOff = g0 + (driftPer || 0) * k;                    // 정렬할 때마다 자이로 기준이 조금씩 밀림
+    if (k > 0) { A.set('global_expecting_select', function () { }); A.align(); }
+    if (single) A.set('global_align_obs', []);
+    feed(dirOf(si), o); A.selectAlign(si);
+  });
+}
+const near = (c, deg) => SKYPTS.filter(t => sep(t, c) < deg);
+// (a) 높은 별(75~85°)로 정렬 → 다른 별(25~60° 떨어짐)로 한 번 더
+{
+  const W = {};
+  for (const mount of ['altaz', 'eq']) for (const yaw of ['compass', 'gyro']) for (let k = 0; k < 8; k++) {
+    const hi = starAt(U(0, 360), U(75, 85)), h = dirOf(hi);
+    let lo; do { lo = starAt(U(0, 360), U(15, 65)); } while (Math.abs(sep(dirOf(lo), h) - (k % 2 ? 60 : 25)) > 6 && (A.stars.pop(), true));
+    const o = { yaw, mount, up: 3 * d2r, side: 3 * d2r, roll: U(-180, 180) * d2r, err: (yaw === 'compass' ? 10 : 0) * d2r, gyroOff: U(0, 360) };
+    for (const single of [true, false]) {
+      alignSeq(o, [hi, lo], single); o.gyroOff -= 0;
+      const key = `${mount}/${yaw}/${single ? '1개(v40)' : '쌓기'}`;
+      const r = [errAt(near(dirOf(lo), 15), o), errAt(SKYPTS, o)];
+      W[key] = W[key] || [0, 0]; W[key] = [Math.max(W[key][0], r[0]), Math.max(W[key][1], r[1])];
+    }
+  }
+  console.log('\n(a) 높은 별(75~85°) 정렬 → 다른 별로 재정렬. 장착 위3°·옆3°  [재정렬 별 15° 안 / 하늘 전체] 최대 오차(°)');
+  for (const k of Object.keys(W).sort()) console.log('  ' + k.padEnd(26) + W[k].map(x => x.toFixed(2).padStart(7)).join(''));
+  for (const mount of ['altaz', 'eq']) for (const yaw of ['compass', 'gyro']) {
+    const s = W[`${mount}/${yaw}/쌓기`], v = W[`${mount}/${yaw}/1개(v40)`];
+    if (s[0] > Math.max(1.0, v[0] + 0.1)) { bad++; console.log(`  ✗ ${mount}/${yaw}: 쌓기가 재정렬 별 근처에서 나쁨`); }
+    if (s[1] > 2.0) { bad++; console.log(`  ✗ ${mount}/${yaw}: 쌓기 하늘 전체 오차 큼`); }
+  }
+}
+// (b) 낮은 별(15~50°)만 차례로 6개, 자이로 밀림 0.8°/회. 매 단계 '방금 정렬한 별 15° 안'과 '높은 곳(70°↑)'
+{
+  const W = {};
+  for (const mount of ['altaz', 'eq']) for (const yaw of ['compass', 'gyro']) for (let k = 0; k < 6; k++) {
+    const seq = []; for (let i = 0; i < 6; i++) seq.push(starAt(U(0, 360), U(15, 50)));
+    const o0 = { yaw, mount, up: 3 * d2r, side: 3 * d2r, roll: U(-180, 180) * d2r, err: (yaw === 'compass' ? 10 : 0) * d2r, gyroOff: U(0, 360) };
+    for (const single of [true, false]) for (let n = 1; n <= 6; n++) {
+      const o = Object.assign({}, o0); alignSeq(o, seq.slice(0, n), single, 0.8);
+      const key = `${mount}/${yaw}/${single ? '1개(v40)' : '쌓기'}`;
+      W[key] = W[key] || Array.from({ length: 6 }, () => [0, 0]);
+      const r = [errAt(near(dirOf(seq[n - 1]), 15), o), errAt(SKYPTS.filter(t => t[2] > Math.sin(70 * d2r)), o)];
+      W[key][n - 1] = [Math.max(W[key][n - 1][0], r[0]), Math.max(W[key][n - 1][1], r[1])];
+    }
+  }
+  console.log('\n(b) 낮은 별만 차례로 정렬(자이로 밀림 0.8°/회)  각 단계 [방금 별 15° 안 / 높은 곳 70°↑] 최대 오차(°)');
+  console.log('  ' + ''.padEnd(26) + [1, 2, 3, 4, 5, 6].map(n => (`별${n}개`).padStart(13)).join(''));
+  for (const k of Object.keys(W).sort()) console.log('  ' + k.padEnd(26) + W[k].map(x => (x[0].toFixed(2) + '/' + x[1].toFixed(2)).padStart(13)).join(''));
+  for (const mount of ['altaz', 'eq']) for (const yaw of ['compass', 'gyro']) {
+    const s = W[`${mount}/${yaw}/쌓기`], v = W[`${mount}/${yaw}/1개(v40)`];
+    for (let n = 0; n < 6; n++) if (s[n][0] > v[n][0] + 0.3) { bad++; console.log(`  ✗ ${mount}/${yaw} 별${n + 1}개: 쌓기가 방금 별 근처에서 v40보다 나쁨 ${s[n][0].toFixed(2)} > ${v[n][0].toFixed(2)}`); }
+  }
+}
+// (c) 정렬 취소: A로 정렬 → 엉뚱한 별 B를 터치(실제로는 A 근처를 보고 있음) → ↶ → A만 정렬했을 때와 같은지
+for (const yaw of ['compass', 'gyro']) {
+  const o = { yaw, mount: 'altaz', up: 3 * d2r, side: 2 * d2r, roll: 0.4, err: (yaw === 'compass' ? 8 : 0) * d2r, gyroOff: 210 };
+  const a = starAt(140, 40), wrong = starAt(150, 45), a2 = starAt(120, 35);
+  // 기준: a2 → a 두 개로 정렬한 상태
+  alignSeq(o, [a2, a], false); const pts = near(dirOf(a), 20); const ref = pts.map(t => { feed(t, o); return A.rays()[2]; });
+  // a2 → a → (경통은 a 근처를 보는데) wrong 터치 → 취소
+  alignSeq(o, [a2, a], false); A.set('global_expecting_select', function () { }); A.align();
+  feed(dirOf(a), o); A.selectAlign(wrong);
+  const vis1 = A.get("document.getElementById('align_undo_row')") !== null; // DOM 스텁이라 표시 여부는 플래그로 확인
+  const undoable = A.get('global_use_gyro && global_align_pose && global_align_obs.length > 0 && !global_align_undone');
+  A.undo();
+  const after = pts.map(t => { feed(t, o); return A.rays()[2]; });
+  const d = Math.max(...after.map((v, i) => sep(v, ref[i])));
+  const again = A.get('global_use_gyro && global_align_pose && global_align_obs.length > 0 && !global_align_undone');
+  console.log(`\n(c) 잘못 터치 → ↶ (${yaw}): 취소 전 버튼 ${undoable ? '보임' : '안 보임'}, 취소 후 이전 정렬과 차이 ${d.toFixed(3)}°, 취소 후 버튼 ${again ? '보임' : '숨김'}`);
+  if (!undoable || d > 0.01 || again) bad++;
+  A.undo(); // 두 번째 누름은 무시돼야 함 (한 단계만)
+  const after2 = pts.map(t => { feed(t, o); return A.rays()[2]; });
+  const d2 = Math.max(...after2.map((v, i) => sep(v, after[i]))); if (d2 > 1e-4) { bad++; console.log('  ✗ 두 번째 취소가 동작함', d2, A.get('global_align_obs.length'), A.get('global_align_undone')); }
+}
+// (d) 기록이 하나뿐일 때 취소 → 정렬 전 상태, 화면 튐 없음 (자이로 모드)
+{
+  const o = { yaw: 'gyro', mount: 'altaz', up: 3 * d2r, side: 2 * d2r, roll: 0, err: 0, gyroOff: 77 };
+  const a = starAt(200, 30); alignSeq(o, [a], false);
+  const t = near(dirOf(a), 10)[0]; feed(t, o); const before = A.rays()[2];
+  A.undo(); const after = A.rays()[2];
+  const st = A.get('global_use_gyro');
+  console.log(`(d) 하나뿐인 정렬 취소: 정렬 ${st ? '유지(✗)' : '해제'}, 화면 이동 ${sep(before, after).toFixed(2)}°`);
+  if (st || sep(before, after) > 1) bad++;
+}
+// (e) 기록 비우기(전체 초기화) 후에는 새로 1개부터
+{
+  const o = { yaw: 'gyro', mount: 'eq', up: 3 * d2r, side: 2 * d2r, roll: 0, err: 0, gyroOff: 10 };
+  alignSeq(o, [starAt(100, 30), starAt(130, 40)], false); A.clear();
+  const n0 = A.get('global_align_obs.length'); alignSeq(o, [starAt(160, 35)], false);
+  const n1 = A.get('global_align_obs.length');
+  console.log(`(e) 기록 비우기 후 ${n0}개 → 새 정렬 후 ${n1}개`); if (n0 !== 0 || n1 !== 1) bad++;
 }
 // 속도
 {

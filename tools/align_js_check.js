@@ -13,8 +13,8 @@ function grab(name) {
     else if (html[k] === '}' && --d === 0) return html.slice(i, k + 1);
   }
 }
-const src = ['rotZ', 'phoneAxes', 'solveAlignPose', 'alignedTube', 'mvec', 'sprod', 'normV', 'crossProd'].map(grab).join('\n');
-const consts = html.match(/var KR_ALIGN_SIG_SIDE[\s\S]*?var KR_ALIGN_MIN_FWD[^\n]*\n/)[0];
+const src = ['rotZ', 'phoneAxes', 'solveAlignStack', 'obsC', 'wrapPi', 'solveAlignPose', 'alignedTube', 'mvec', 'sprod', 'normV', 'crossProd'].map(grab).join('\n');
+const consts = html.match(/var KR_ALIGN_SIG_SIDE[\s\S]*?var KR_ALIGN_SIG_DRIFT[^\n]*\n/)[0];
 const env = new Function(consts + 'var global_last_fwd_hor=[0,1,0]; var global_align_pose=null;\n' + src +
   '\nreturn {solve:solveAlignPose, tube:function(M,p){global_align_pose=p;return alignedTube(M);}, rotZ:rotZ};')();
 
