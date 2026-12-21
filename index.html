@@ -103,6 +103,10 @@ button { border-radius:2mm; height:10mm; font-size:5mm ; text-align:center; vert
 #manual { padding-top: env(safe-area-inset-top, 0px); }
 #kr_safe_probe { position: fixed; left: 0; bottom: 0; width: 1px; height: env(safe-area-inset-bottom, 0px); visibility: hidden; pointer-events: none; }
 
+/* KR v42: 작은 화면 ◎ 버튼 — 별 선택을 기다리는 동안(정렬 중) 기호만 깜빡임 */
+#align_but_tiny.kr_waiting { animation: kr_align_blink 1s steps(1) infinite; }
+@keyframes kr_align_blink { 50% { color: transparent; } }
+
 .first_line_controls {
     padding:0;
     margin:1mm 1mm 1mm 1mm;
@@ -373,9 +377,9 @@ input[type=submit] { width:10mm;}
     <button id="search_field_main_ok" ></button>
 </div>
 <p class="first_line_controls" >
-	<span class="only_full"><button class="ui_but tr" onclick="align();">Align</button></span>
-	<span class="only_tiny"><button class="incdec_but" onclick="align();">&#x25ce;</button></span>
-    <span id="countdown"></span>
+	<!-- KR v42: 글자는 updateAlignButton()이 상태에 따라 바꿈 (정렬 → 정렬 중 → 정렬 확인) -->
+	<span class="only_full"><button class="ui_but" id="align_but" onclick="align();">Align</button></span>
+	<span class="only_tiny"><button class="incdec_but" id="align_but_tiny" onclick="align();">&#x25ce;</button></span>
     <span class="only_tiny" id="alignment_tiny"></span><span class="only_full" id="alignment"></span> 
 	<button class="comp_but nocompass_background" id="nocompass_button" style="display:none">&nbsp;</button>
 	<button class="comp_but manual_background" id="hand_button" style="display:none;" onclick="manualMode();">&nbsp;</button>
@@ -437,7 +441,7 @@ input[type=submit] { width:10mm;}
         <ol style="font-size:3.5mm;line-height:2;padding-left:6mm">
             <li><span class="tr">Point the telescope at a bright star near your target.</span></li>
             <li><span class="tr">Press the Align button at the top of the screen.</span></li>
-            <li><span class="tr">Tap that star on the map.</span></li>
+            <li><span class="tr">Tap that star on the map, then press Confirm.</span></li>
         </ol>
         <p style="margin-top:4mm">
             <button class="ui_but tr" onclick="qsShowHide(2,3)">&lt; Prev</button>
@@ -708,7 +712,7 @@ But if your compass fails to work properly, press the hand button <code>✋</cod
 <ol>
 <li>Align your telescope with an easily identifiable star or a planet near the object you want to observe</li>
 <li>Tap on <code>[Align]</code> button at top left of screen </li>
-<li>Tap on the star or the planet you selected. A 3 sec timer is started to make sure there is no shaking. After 3 seconds the application is aligned on the selected object. "Aligned" message is shown and a cross appears in the center of the screen showing the viewing direction your telescope on the map.</li>
+<li>Tap on the star or the planet you selected. The button changes to <code>[Confirm]</code>. If you tapped the wrong star, just tap another one. Press <code>[Confirm]</code> to align the application on the selected object. "Aligned" message is shown and a cross appears in the center of the screen showing the viewing direction your telescope on the map.</li>
 <li>Tap on an object you want to observe or type its name in the search box in the Settings Menu (accessed via the gear <code>⚙</code> button). You will see a line showing the direction you need to move the telescope and the changes in altitude and azimuth are shown at the right and bottom part of the screen</li>
 <li>Move the telescope till these numbers are close to zero - at this point your telescope should point to the requested object</li>
 <li>In order to move to next object - repeat the alignment process from the step 1 since the built-in cellphone gyros don't keep the accuracy for a long time or multiple movements</li>
@@ -851,7 +855,7 @@ You can adjust azimuth manually by swiping the screen till you get required azim
 <h2 id="controls-in-small-screen-mode">Controls in Small Screen Mode</h2>
 <p>On screen controls:</p>
 <ul>
-<li>Left Top: <code>◎</code> - Align button with status: <code>✓</code> - aligned, <code>✗</code> - not aligned, <code>?</code> - select alignment star</li>
+<li>Left Top: <code>◎</code> - Align button with status: <code>✓</code> - aligned, <code>✗</code> - not aligned. Blinking <code>◎</code> - select alignment star, <code>✓</code> on the button - press to confirm</li>
 <li>If watch list is selected, on the left <code>&lt;</code>,<code>&gt;</code> controls for browsing watch list object. Selected object name is shown below</li>
 <li>
 <p>Right:</p>
@@ -956,7 +960,7 @@ Tuttavia, se la bussola non funziona correttamente, premi il pulsante con l’ic
 <ol>
 <li>Allinea il telescopio con una stella o un pianeta facilmente identificabile, situato vicino all’oggetto che vuoi osservare</li>
 <li>Tocca il pulsante <code>[Allinea]</code> in alto a sinistra dello schermo </li>
-<li>Tocca la stella o il pianeta che hai selezionato. Verrà avviato un timer di 3 secondi per assicurarsi che non ci siano vibrazioni. Dopo 3 secondi, l’applicazione sarà allineata all’oggetto selezionato. Comparirà il messaggio “Allineato” e una croce al centro dello schermo indicherà sulla mappa la direzione di puntamento del telescopio.</li>
+<li>Tocca la stella o il pianeta che hai selezionato. Il pulsante diventa <code>[Conferma]</code>. Se hai toccato la stella sbagliata, toccane un’altra. Premi <code>[Conferma]</code> per allineare l’applicazione all’oggetto selezionato. Comparirà il messaggio “Allineato” e una croce al centro dello schermo indicherà sulla mappa la direzione di puntamento del telescopio.</li>
 <li>Tocca l’oggetto che vuoi osservare oppure digita il suo nome nel campo di ricerca presente nel menu Impostazioni (accessibile tramite il pulsante ingranaggio <code>⚙</code>). Verrà mostrata una linea di direzione che indica come muovere il telescopio; inoltre, le variazioni di altitudine e azimut saranno visibili rispettivamente sul lato destro e nella parte inferiore dello schermo</li>
 <li>Muovi il telescopio finché questi valori non si avvicinano allo zero — a questo punto il telescopio sarà puntato sull’oggetto desiderato</li>
 <li>Per osservare un nuovo oggetto, ripeti la procedura di allineamento dal punto 1, poiché i giroscopi integrati del telefono non mantengono la precisione a lungo o dopo più spostamenti</li>
@@ -1095,7 +1099,7 @@ Prova di nuovo. Se il problema persiste prova le seguenti soluzioni:</p>
 <h2 id="controlli-in-modalita-schermo-ridotto">Controlli in Modalità Schermo Ridotto</h2>
 <p>Controlli su schermo:</p>
 <ul>
-<li>In alto a sinistra: <code>◎</code> - pulsante di allineamento con stato: <code>✓</code> - allineato, <code>✗</code> - non allineato, <code>?</code> - seleziona la stella di allineamento</li>
+<li>In alto a sinistra: <code>◎</code> - pulsante di allineamento con stato: <code>✓</code> - allineato, <code>✗</code> - non allineato. <code>◎</code> lampeggiante - seleziona la stella di allineamento, <code>✓</code> sul pulsante - premi per confermare</li>
 <li>Se è selezionata una Watch List, a sinistra compaiono i controlli <code>&lt;</code>,<code>&gt;</code> per scorrere gli oggetti della lista; il nome dell’oggetto selezionato viene mostrato sotto.</li>
 <li>
 <p>Sul lato destro:</p>
@@ -1203,7 +1207,7 @@ Si consiglia l’uso con montature altazimutali (Alt-Az).</p>
 <ol>
 <li>יישר את הטלסקופ שלך עם כוכב או כוכב לכת שניתן לזהות בקלות ליד העצם שברצונך לצפות בו.</li>
 <li>הקש על כפתור <code>[אפס]</code> בפינה השמאלית העליונה של המסך.</li>
-<li>הקש על הכוכב או כוכב הלכת שבחרת. השהיה של 3 שניות תופעל כדי לוודא שיכוך רעידות. לאחר 3 שניות האפליקציה מאופסת על האוביקט שנבחר. ההודעה "מאופס" תוצגת וצלב מופיע במרכז המסך המציג את כיוון הצפייה של הטלסקופ שלך על המפה.</li>
+<li>הקש על הכוכב או כוכב הלכת שבחרת. הכפתור ישתנה ל-<code>[אישור]</code>. אם נבחר כוכב שגוי, הקש על כוכב אחר. לחץ על <code>[אישור]</code> כדי לאפס את האפליקציה על האוביקט שנבחר. ההודעה "מאופס" תוצגת וצלב מופיע במרכז המסך המציג את כיוון הצפייה של הטלסקופ שלך על המפה.</li>
 <li>הקש על עצם שברצונך לצפות בו או הקלד את שמו בתיבת החיפוש. תראו קו המציג את הכיוון שאתם צריכים להזיז את הטלסקופ והשינויים בגובה ובאזימוט מוצגים בחלק הימני והתחתון של המסך.</li>
 <li>הזיזו את הטלסקופ עד שמספרים אלה יהיו קרובים לאפס - בנקודה זו הטלסקופ שלכם אמור להצביע על האובייקט המבוקש.</li>
 <li>כדי לעבור לאובייקט הבא מומלץ לחזור על תהליך האיפוס משלב 1 מכיוון שהחיישנים המובנים בטלפון הסלולרי אינם שומרים על דיוק לאורך זמן או תנועות מרובות.</li>
@@ -1345,7 +1349,7 @@ Si consiglia l’uso con montature altazimutali (Alt-Az).</p>
 <h2 id="_5">שליטה במצב מסך קטן</h2>
 <p>על המסך:</p>
 <ul>
-<li>שמאל למעלה: <code>◎</code> - כפתור איפוס עם סטטוס: <code>✓</code> - מאופס, <code>✗</code> - לא מאופס, <code>?</code> - בחירת כוכב איפוס</li>
+<li>שמאל למעלה: <code>◎</code> - כפתור איפוס עם סטטוס: <code>✓</code> - מאופס, <code>✗</code> - לא מאופס. <code>◎</code> מהבהב - בחירת כוכב איפוס, <code>✓</code> על הכפתור - לחץ לאישור</li>
 <li>אם רשימת הצפייה נבחרה, משמאל <code>&lt;</code>,<code>&gt;</code> כפתורים למעבר ברשימה. שם האובייקט שנבחר מוצג למטה</li>
 <li>בצד ימין:<ul>
 <li>מצב ידני <code>✋</code> או "<em>מצפן</em>"</li>
@@ -7828,7 +7832,6 @@ var i18n_dicts = {
         "search": "пошук",
         "Aligned": "Вирівняно",
         "Not Aligned": "Не вирівняно",
-        "Select Star": "Вибрати зірку",
         "No Gyro": "Без гіроскопа",
         "[hide]": "[приховати]",
         "[edit]": "[редагувати]",
@@ -7873,6 +7876,8 @@ var i18n_dicts = {
         "Keep Screen On": "Залишати екран увімкненим",
         "It is recommended to repeat alignment for each new target you want to find": "Рекомендується повторювати вирівнювання для кожної нової цілі, яку ви хочете знайти",
         "Align": "Вирів.",
+        "Aligning": "Вирівн.",
+        "Confirm": "Підтв.",
         "In such a case tap on <button class=\"incdec_but manual_background\">&nbsp;</button> to switch to manual mode and scroll the map left\n           or right till you see the alignment star.": "У такому випадку натисніть на <button class=\"incdec_but manual_background\">&nbsp;</button>, щоб переключитися в ручний режим, і прокрутіть карту ліворуч або праворуч, доки не побачите зірку вирівнювання",
         "Lat:": "Широта:",
         "Pinch Zoom": "Масштабування щипком",
@@ -7887,7 +7892,6 @@ var i18n_dicts = {
         "search": "keresés",
         "Aligned": "Betanítva",
         "Not Aligned": "Nincs betanítva",
-        "Select Star": "Válassz csillagot",
         "No Gyro": "Nincs giroszkóp",
         "[hide]": "[elrejt]",
         "[edit]": "[szerkeszt]",
@@ -7932,6 +7936,8 @@ var i18n_dicts = {
         "Keep Screen On": "Képernyő mindig be",
         "It is recommended to repeat alignment for each new target you want to find": "Ajánlott megismételni a betanítást minden új megfigyelni kívánt célponthoz.",
         "Align": "Betanítás",
+        "Aligning": "Betanít…",
+        "Confirm": "Megerősít",
         "In such a case tap on <button class=\"incdec_but manual_background\">&nbsp;</button> to switch to manual mode and scroll the map left\n           or right till you see the alignment star.": "Ilyen esetben bökj a <button class=\"incdec_but manual_background\">&nbsp;</button> gombra a kézi görgetéshez és görgesd a csillagtérképet balra/jobbra amíg a referencia csillag meg nem jelenik.",
         "Lat:": "Szélesség:",
         "Pinch Zoom": "Kétujjas nagyítás",
@@ -7946,7 +7952,6 @@ var i18n_dicts = {
         "search": "chercher",
         "Aligned": "Aligné",
         "Not Aligned": "Non aligné",
-        "Select Star": "Choix étoile",
         "No Gyro": "Aucun Gyro",
         "[hide]": "[masquer]",
         "[edit]": "[éditer]",
@@ -7991,6 +7996,8 @@ var i18n_dicts = {
         "Keep Screen On": "Garder écran on",
         "It is recommended to repeat alignment for each new target you want to find": "Il est recommandé de répéter l'alignement pour chaque nouvelle cible à trouver",
         "Align": "Align",
+        "Aligning": "En cours",
+        "Confirm": "Valider",
         "In such a case tap on <button class=\"incdec_but manual_background\">&nbsp;</button> to switch to manual mode and scroll the map left\n           or right till you see the alignment star.": "Dans ce cas appuyer sur <button class=\"incdec_but manual_background\">&nbsp;</button> pour basculer en mode manuel et faire défiler la carte vers la gauche\n           ou droite jusqu'à voir l'étoile d'alignement.",
         "Lat:": "Lat:",
         "Pinch Zoom": "Zoom 2 doigts",
@@ -8005,7 +8012,6 @@ var i18n_dicts = {
         "search": "поиск",
         "Aligned": "Выровнено",
         "Not Aligned": "Не выровнено",
-        "Select Star": "Выбрать звезду",
         "No Gyro": "Нет гироскопа",
         "[hide]": "[скрыть]",
         "[edit]": "ред.",
@@ -8050,6 +8056,8 @@ var i18n_dicts = {
         "Keep Screen On": "Не выключать экран",
         "It is recommended to repeat alignment for each new target you want to find": "Рекомендуется повторять выравнивание для каждой новой цели, которую вы хотите найти",
         "Align": "Выров.",
+        "Aligning": "Выравн.",
+        "Confirm": "Подтв.",
         "In such a case tap on <button class=\"incdec_but manual_background\">&nbsp;</button> to switch to manual mode and scroll the map left\n           or right till you see the alignment star.": "В таком случае нажмите на <button class=\"incdec_but manual_background\">&nbsp;</button>, чтобы перейти в ручной режим, и прокрутите карту влевоили вправо, пока не увидите звезду выравнивания.",
         "Lat:": "Широта:",
         "Pinch Zoom": "Масштабирование щипком",
@@ -8064,7 +8072,6 @@ var i18n_dicts = {
         "search": "cerca",
         "Aligned": "Allineato",
         "Not Aligned": "Non Allineato",
-        "Select Star": "Seleziona Stella",
         "No Gyro": "Nessun Giroscopio",
         "[hide]": "[nascondi]",
         "[edit]": "[modifica]",
@@ -8109,6 +8116,8 @@ var i18n_dicts = {
         "Keep Screen On": "Mantieni Schermo Attivo",
         "It is recommended to repeat alignment for each new target you want to find": "Si consiglia di ripetere l’allineamento per ogni nuovo bersaglio che desideri trovare",
         "Align": "Allinea",
+        "Aligning": "Allineo",
+        "Confirm": "Conferma",
         "In such a case tap on <button class=\"incdec_but manual_background\">&nbsp;</button> to switch to manual mode and scroll the map left\n           or right till you see the alignment star.": "In questo caso, tocca il pulsante  <button class=\"incdec_but manual_background\">&nbsp;</button> per passare alla modalità manuale e scorri la mappa verso sinistra\n           o verso destra finché non vedi la stella di allineamento.",
         "Lat:": "Lat:",
         "Pinch Zoom": "Zoom con le Dita",
@@ -8123,7 +8132,6 @@ var i18n_dicts = {
         "search": "חיפוש",
         "Aligned": "מאופס",
         "Not Aligned": "לא מאופס",
-        "Select Star": "בחר כוכב",
         "No Gyro": "אין ג'ירו",
         "[hide]": "[הסתר]",
         "[edit]": "[ערוך]",
@@ -8167,6 +8175,8 @@ var i18n_dicts = {
         "None": "אין",
         "Day Only": "רק ביום",
         "Align": "אפס",
+        "Aligning": "מאפס",
+        "Confirm": "אישור",
         "DSO": "DSO",
         "Discard": "השלך",
         "Constellations": "קבוצות כוכבים",
@@ -8182,7 +8192,6 @@ var i18n_dicts = {
         "search": "검색",
         "Aligned": "정렬됨",
         "Not Aligned": "미정렬",
-        "Select Star": "별 선택",
         "No Gyro": "자이로 없음",
         "Sensor": "센서",
         "Compass": "나침반",
@@ -8238,6 +8247,8 @@ var i18n_dicts = {
         "Keep Screen On": "화면 켜짐 유지",
         "It is recommended to repeat alignment for each new target you want to find": "새로운 관측 대상마다 정렬을 반복하는 것을 권장합니다",
         "Align": "정렬",
+        "Aligning": "정렬 중",
+        "Confirm": "정렬 확인",
         "In such a case tap on <button class=\"incdec_but manual_background\">&nbsp;</button> to switch to manual mode and scroll the map left\n           or right till you see the alignment star.": "이 경우 <button class=\"incdec_but manual_background\">&nbsp;</button>을 탭하여 수동 모드로 전환하고 정렬 별이 보일 때까지 지도를 좌우로 스크롤하세요.",
         "Lat:": "위도:",
         "Pinch Zoom": "핀치 줌",
@@ -8292,7 +8303,7 @@ var i18n_dicts = {
         "Attach the smartphone parallel to the optical tube. The top of the phone must point in the direction the telescope is aimed.": "스마트폰을 경통과 나란하게 붙여주세요. 스마트폰의 위쪽이 망원경이 바라보는 방향을 향해야 합니다.",
         "Point the telescope at a bright star near your target.": "목표 천체 근처의 밝은 별로 망원경을 향하세요.",
         "Press the Align button at the top of the screen.": "화면 상단의 Align 버튼을 누르세요.",
-        "Tap that star on the map.": "지도에서 그 별을 탭하세요.",
+        "Tap that star on the map, then press Confirm.": "지도에서 그 별을 탭하고 정렬 확인을 누르세요.",
         "Find Your Target": "목표 천체 찾기",
         "Tap an object on the map, then follow the direction arrow to reach it.": "지도에서 천체를 탭하고 방향 화살표를 따라 이동하면 목표에 도달합니다.",
         "If the star is not on the map, switch to manual mode and scroll left or right.": "지도에서 별이 안 보이면 수동 모드로 전환 후 좌우로 스크롤하세요.",
@@ -9329,13 +9340,14 @@ function setUseGyro(val,message=null,message_tiny=null)
 	// KR v41: 정렬 해제해도 정렬 기록(global_align_obs)과 pose는 지우지 않음 — 다시 정렬할 때 쌓음.
 	// (pose는 global_use_gyro가 true일 때만 쓰임)
 	updateUndoButton();
-	if(message) {
+	updateAlignButton();
+	if(message !== null) {
 		var status = message;
 	}
 	else {
 		var status= global_use_gyro ? _tr("Aligned") : _tr("Not Aligned");
 	}
-	if(message_tiny) {
+	if(message_tiny !== null) {
 		var status_t = message_tiny;
 	}
 	else {
@@ -9358,12 +9370,36 @@ function resetAll()
 	clearAlignRecords(); // KR v41
 }
 
+// KR v42: 정렬 버튼 하나가 상태에 따라 바뀜 (docs/HANDOFF_v42.md 2절)
+//   정렬 → (누름) 정렬 중 → (별 탭) 정렬 확인 → (누름) 그 별로 정렬. 자동 입력(3초 카운트다운)은 없앰
+function updateAlignButton()
+{
+	var waiting = global_expecting_select == pickAlignStar;
+	var picked = waiting && global_align_index >= 0;
+	document.getElementById('align_but').innerHTML = _tr(picked ? 'Confirm' : waiting ? 'Aligning' : 'Align');
+	var tiny = document.getElementById('align_but_tiny');
+	tiny.innerHTML = picked ? '✓' : '◎';
+	tiny.className = 'incdec_but' + (waiting && !picked ? ' kr_waiting' : '');
+}
+
+// 별 선택 대기 중 지도 탭: 고르기만 함 (다시 탭하면 바뀜). 입력은 '정렬 확인'을 눌러야 됨
+function pickAlignStar(index)
+{
+	if(index < 0) // 화면에 고를 별이 없음
+		return;
+	global_align_index = index;
+	updateAlignButton();
+}
+
 function align()
 {
-	if(global_expecting_select == doNothing)
-		return;
 	if(typeof AHAR !== 'undefined' && AHAR.alignPress()) // KR: AR - 드래그로 맞춘 상태를 고정/해제
 		return;
+	if(global_expecting_select == pickAlignStar) {
+		if(global_align_index >= 0)
+			selectAlign(global_align_index);
+		return;
+	}
 	/// realign in manual mode
 	var shown = null;
 	if(global_use_gyro && !global_use_compass) {
@@ -9373,11 +9409,11 @@ function align()
 		// keep bearing
 		gdata.alpha_user_offset = gdata.alpha_gyro + gdata.alpha_diff - yawBase();
 	}
-	setUseGyro(false,_tr("Select Star"),"?");
+	global_align_index = -1;
+	global_expecting_select = pickAlignStar;
+	setUseGyro(false,"",""); // 상태는 버튼 글자가 알려 주므로 상태 칸은 비움
 	if(shown) // 자이로 모드에서 β가 크면 그대로 두면 화면이 수십 도 튀어 재정렬할 별을 찾기 어려웠음
 		keepViewAfterUnalign(shown);
-	global_align_index = -1;
-	global_expecting_select = selectAlignWithTimer;
 }
 
 function normV(v)
@@ -9408,29 +9444,6 @@ function matAdd(A,alpha,B,beta)
 function matEye()
 {
 	return [1,0,0, 0,1,0, 0,0,1];
-}
-
-function doNothing(index)
-{
-}
-
-function selectAlignWithTimer(index,start_val=3)
-{
-	var cd = document.getElementById("countdown");
-	global_align_index = index;
-	global_expecting_select = doNothing;
-	if(start_val <= 0) {
-		cd.innerHTML="";
-		selectAlign(index);
-	}
-	else {
-        document.getElementById("alignment").innerHTML = '';
-        document.getElementById("alignment_tiny").innerHTML = '';
-		cd.innerHTML = start_val.toFixed(1) + "s";
-		setTimeout(function() {
-			selectAlignWithTimer(index,start_val - 0.1);
-		},100);
-	}
 }
 
 // ===== KR v37: 1성 정렬 개선 — "자세 통째 기억 + 균형 추정" (docs/align_handoff.md 4-2절) =====
@@ -9672,6 +9685,7 @@ function selectAlign(index)
 		gdata.alpha_diff = currentYaw() - gdata.alpha_gyro;
 		global_align_index = index;
 		global_expecting_select = selectTarget;
+		updateAlignButton();
 		updateUndoButton();
 		return;
 	}
@@ -9700,6 +9714,7 @@ function selectAlign(index)
 	gdata.alpha_diff = currentYaw() - gdata.alpha_gyro;
 	global_align_index = index;
 	global_expecting_select = selectTarget;
+	updateAlignButton();
 }
 
 /// rotation matrix is 
@@ -10351,7 +10366,7 @@ function plotStars()
 		var  pos = plotStar(allstars[i],camRays,highlight);
 		// select only stars if not aligned
 		// if aligned select all but constellations
-		var waiting_for_align = global_expecting_select == selectAlignWithTimer;
+		var waiting_for_align = global_expecting_select == pickAlignStar;
 		if(pos && st!='Ca' && (validAlignType(st) || !waiting_for_align)) {
 			pos.index = i;
 			global_targets_list.push(pos);
@@ -11532,6 +11547,7 @@ function translateAll()
     for(var i=0;i<ltr.length;i++)
         ltr[i].dir='ltr';
     document.getElementById("search_field_main").value = _tr("search");
+    updateAlignButton();
     var mans = document.getElementsByClassName('manual_section');
     for(var i=0;i<mans.length;i++)
         mans[i].style.display = 'none';

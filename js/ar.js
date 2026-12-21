@@ -105,8 +105,7 @@ const AHAR = (() => {
         if (typeof selectTarget === 'function' && typeof global_expecting_select !== 'undefined'
             && global_expecting_select !== selectTarget) {
             global_expecting_select = selectTarget;
-            const cd = document.getElementById('countdown');
-            if (cd) cd.innerHTML = '';
+            if (typeof updateAlignButton === 'function') updateAlignButton(); // KR v42
         }
         if (typeof global_smooth_fwd !== 'undefined') global_smooth_fwd = null;
         smoothTop = null;

@@ -15,12 +15,12 @@ function grab(name) {
 }
 const FN = ['solveAlignStack', 'obsC', 'wrapPi', 'makeAlignObs', 'updateUndoButton', 'clearAlignRecords', 'keepViewAfterUnalign', 'undoAlign', 'getCameraRays', 'selectAlign', 'align', 'setUseGyro', 'currentYaw', 'yawBase', 'solveAlignPose', 'alignedTube',
   'phoneAxes', 'rotZ', 'mvec', 'sprod', 'normV', 'crossProd', 'matMul', 'matAdd', 'matEye', 'getRotationMatrix',
-  'smoothForward', 'applyAltOffset', 'rayFromPos', 'doNothing'];
+  'smoothForward', 'applyAltOffset', 'rayFromPos', 'pickAlignStar', 'updateAlignButton'];
 const consts = html.match(/var KR_ALIGN_SIG_SIDE[\s\S]*?var KR_ALIGN_SIG_DRIFT[^\n]*\n/)[0];
 const prelude = `
 var window = { performance: performance };
 var document = { getElementById: function(){ return { innerHTML:'', style:{} }; } };
-function _tr(x){ return x; } function selectTarget(){} function selectAlignWithTimer(){}
+function _tr(x){ return x; } function selectTarget(){}
 var degtorad = Math.PI/180;
 var gdata = { lat:37.57, lon:126.98, compass_alpha:0, alpha:0, alpha_user_offset:0, alt_user_offset:0, alpha_gyro:0, alpha_diff:0, beta:0, gamma:0, time:Date.UTC(2026,11,3,12,0,0) };
 var global_align_matrix = [1,0,0,0,1,0,0,0,1], global_use_gyro = false, global_use_compass = false, global_gyro_yaw_ok = false;
@@ -34,7 +34,7 @@ return {
   gd: gdata, stars: allstars,
   set: function(k,v){ eval(k+'=v'); }, get: function(k){ return eval(k); },
   rays: function(){ global_smooth_fwd = null; return getCameraRays(); },
-  selectAlign: selectAlign, align: align, rayFromPos: rayFromPos, undo: undoAlign, clear: clearAlignRecords,
+  selectAlign: selectAlign, align: align, pick: pickAlignStar, waiting: function(){ return global_expecting_select === pickAlignStar; }, rayFromPos: rayFromPos, undo: undoAlign, clear: clearAlignRecords,
   solve: solveAlignPose,
 };`;
 const A = new Function(prelude)();
@@ -295,6 +295,21 @@ for (const yaw of ['compass', 'gyro']) {
   const n0 = A.get('global_align_obs.length'); alignSeq(o, [starAt(160, 35)], false);
   const n1 = A.get('global_align_obs.length');
   console.log(`(e) 기록 비우기 후 ${n0}개 → 새 정렬 후 ${n1}개`); if (n0 !== 0 || n1 !== 1) bad++;
+}
+// (f) v42 정렬 확인 단계: 정렬 → 별 탭(선택만) → 다른 별 탭(바뀜) → 정렬 버튼(확인)으로 입력
+{
+  const o = { yaw: 'gyro', mount: 'altaz', up: 0, side: 0, roll: 0, err: 0, gyroOff: 0 };
+  const a = starAt(100, 30), b = starAt(110, 35);
+  setMode(o); A.set('global_expecting_select', function () { }); feed(dirOf(b), o);
+  A.align(); A.align();                               // 별을 고르기 전 다시 눌러도 입력 없음
+  const s0 = A.waiting() && !A.get('global_use_gyro');
+  A.pick(-1); const s1 = A.get('global_align_index') === -1;
+  A.pick(a); A.pick(b);                               // 탭만으로는 입력되지 않음
+  const s2 = A.waiting() && A.get('global_align_index') === b && A.get('global_align_obs.length') === 0;
+  A.align();                                          // 정렬 확인
+  const s3 = !A.waiting() && A.get('global_use_gyro') && A.get('global_align_obs.length') === 1 && A.get('global_align_obs[0].index') === b;
+  console.log(`(f) 정렬 확인 단계: ${s0 && s1 && s2 && s3 ? '정상' : '✗ ' + [s0, s1, s2, s3]}`);
+  if (!(s0 && s1 && s2 && s3)) bad++;
 }
 // 속도
 {
