@@ -230,7 +230,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
       <p>화면 한가운데가 <b>지금 망원경이 겨누는 곳</b>입니다. 망원경을 움직이면 별지도가 함께 움직입니다.</p>
       <ol class="callouts">
         <li><b>정렬</b> 버튼 — 밝은 별 하나로 휴대폰과 망원경 방향을 맞춥니다. <a href="#align">정렬하기</a></li>
-        <li><b>정렬 상태</b> — 미정렬 / 별 선택 / 정렬됨</li>
+        <li><b>정렬 상태</b> — 미정렬 / 정렬됨 (정렬하는 동안에는 <b>정렬</b> 버튼 이름이 바뀝니다)</li>
         <li><b>시야 −/+</b> — 지도를 넓게(−) 또는 좁게(+) 봅니다. 두 손가락으로 벌리거나 오므려도 됩니다.</li>
         <li><b>현재 시야</b> — 화면 세로 방향의 각도(7°~150°)</li>
         <li><b>검색</b> — 천체 이름으로 찾기. <a href="#search">검색</a></li>
@@ -283,19 +283,28 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
   <p>정렬은 "지금 망원경이 이 별을 보고 있다"고 앱에 알려 주는 과정입니다. 이렇게 하면 휴대폰을 붙인 각도와 나침반 오차가 한 번에 보정됩니다.</p>
   <div class="trio">
     <figure><img class="phone" src="img/align_1.jpg" alt="정렬 버튼을 누르고 별을 고르는 화면" loading="lazy"><figcaption>① 정렬 → ② 별 탭</figcaption></figure>
-    <figure><img class="phone" src="img/align_2.jpg" alt="별을 고른 뒤 3초 카운트다운 화면" loading="lazy"><figcaption>3초 동안 그대로</figcaption></figure>
+    <figure><img class="phone" src="img/align_2.jpg" alt="지도에서 별을 고른 화면" loading="lazy"><figcaption>정렬 확인 누르기</figcaption></figure>
     <figure><img class="phone" src="img/align_3.jpg" alt="정렬 완료 화면" loading="lazy"><figcaption>정렬됨</figcaption></figure>
   </div>
   <ol class="steps">
     <li>대상 근처의 <b>밝은 별</b>(예: 베텔게우스)을 망원경 <b>파인더나 저배율 접안렌즈 가운데</b>에 넣습니다.</li>
-    <li>화면 왼쪽 위 <span class="key">정렬</span>을 누릅니다. 상태가 <b>별 선택</b>으로 바뀝니다.</li>
-    <li>지도에서 <b>그 별을 탭</b>합니다. 정확히 누르지 않아도 가장 가까운 천체가 골라집니다.</li>
-    <li><b>3초 카운트다운</b>이 끝날 때까지 망원경을 건드리지 마세요. 손이 화면에서 떨어진 뒤 흔들림이 가라앉을 시간을 주는 것입니다.</li>
+    <li>화면 왼쪽 위 <span class="key">정렬</span>을 누릅니다. 버튼이 <b>정렬 중</b>으로 바뀝니다.</li>
+    <li>지도에서 <b>그 별을 탭</b>합니다. 정확히 누르지 않아도 가장 가까운 천체가 골라지고, 버튼이 <b>정렬 확인</b>으로 바뀝니다. 다른 별이 골라졌으면 맞는 별을 다시 탭하세요.</li>
+    <li>망원경 가운데에 별이 그대로 있는지 보고 <span class="key">정렬 확인</span>을 누릅니다. 누르기 전에는 입력되지 않습니다.</li>
     <li>상태가 <b>정렬됨</b>으로 바뀌면 끝입니다. 이제 화면 가운데가 망원경이 보는 곳과 맞습니다.</li>
   </ol>
+  <p>작은 화면 모드에서는 글자 대신 ◎ 버튼이 깜빡이면 <b>정렬 중</b>, ✓로 바뀌면 <b>정렬 확인</b>입니다.</p>
+  <p><b>정렬 취소 · 전체 리셋 (↶)</b> — 정렬하면 톱니바퀴 아래에 나타납니다.</p>
+  <ul>
+    <li><b>짧게 누르기</b>: 마지막 정렬 하나만 취소합니다. 연속으로는 한 번만 됩니다.</li>
+    <li><b>3초 꾹 누르기</b>: 버튼 테두리가 한 바퀴 차오르면 정렬이 전부 리셋됩니다. 선택한 대상은 그대로 남습니다. 중간에 손을 떼면 아무 일도 없습니다.</li>
+    <li>설정의 <b>↻</b> 는 정렬과 함께 <b>선택한 대상까지</b> 지우는 전체 초기화입니다.</li>
+  </ul>
   <div class="tip"><b>정확도를 높이는 요령</b>
     <ul>
       <li>찾으려는 대상에 <b>가까운 별</b>로 정렬할수록 정확합니다. 대상을 바꿀 때 근처 별로 다시 정렬하면 좋습니다.</li>
+      <li>정렬은 쌓입니다. 다른 별로 다시 정렬할수록 더 정확해집니다.</li>
+      <li><b>적도의</b>에서는 자오선 동쪽과 서쪽에서 별을 하나씩 정렬하면 정확해집니다.</li>
       <li>망원경을 크게 돌렸는데 어긋나 보이면 그냥 다시 정렬하세요. 몇 초면 됩니다.</li>
       <li>별 대신 성단이나 성운으로 정렬하려면 설정에서 <b>DSO로 정렬</b>을 켜세요.</li>
     </ul>
@@ -410,7 +419,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
       <table>
         <tr><th>항목</th><th>설명</th></tr>
         <tr><td>설정 (KR v○○)</td><td>제목 옆 숫자가 지금 앱 버전입니다. 아래 작은 글씨는 바탕이 된 원본 버전입니다.</td></tr>
-        <tr><td>↻</td><td>정렬과 선택한 대상을 모두 처음 상태로 되돌립니다.</td></tr>
+        <tr><td>↻</td><td>정렬과 선택한 대상을 모두 처음 상태로 되돌립니다. 정렬만 지우려면 지도 화면의 ↶ 를 3초 누르세요.</td></tr>
         <tr><td>야간</td><td>빨간색 화면(<a href="#night">야간 모드</a>)</td></tr>
         <tr><td>전체화면</td><td>브라우저 주소창을 숨깁니다. 홈 화면 앱에서는 이미 전체 화면이라 보이지 않습니다.</td></tr>
         <tr><td>화면 켜짐 유지</td><td>관측 중 화면이 꺼지지 않게 합니다.</td></tr>
