@@ -13,7 +13,7 @@ function grab(name) {
     else if (html[k] === '}' && --d === 0) return html.slice(i, k + 1);
   }
 }
-const FN = ['solveAlignStack', 'obsC', 'wrapPi', 'makeAlignObs', 'updateUndoButton', 'clearAlignRecords', 'keepViewAfterUnalign', 'undoAlign', 'getCameraRays', 'selectAlign', 'align', 'setUseGyro', 'currentYaw', 'yawBase', 'solveAlignPose', 'alignedTube',
+const FN = ['solveAlignStack', 'obsC', 'wrapPi', 'makeAlignObs', 'updateUndoButton', 'clearAlignRecords', 'keepViewAfterUnalign', 'undoAlign', 'resetAlign', 'getCameraRays', 'selectAlign', 'align', 'setUseGyro', 'currentYaw', 'yawBase', 'solveAlignPose', 'alignedTube',
   'phoneAxes', 'rotZ', 'mvec', 'sprod', 'normV', 'crossProd', 'matMul', 'matAdd', 'matEye', 'getRotationMatrix',
   'smoothForward', 'applyAltOffset', 'rayFromPos', 'pickAlignStar', 'updateAlignButton'];
 const consts = html.match(/var KR_ALIGN_SIG_SIDE[\s\S]*?var KR_ALIGN_SIG_DRIFT[^\n]*\n/)[0];
@@ -34,7 +34,7 @@ return {
   gd: gdata, stars: allstars,
   set: function(k,v){ eval(k+'=v'); }, get: function(k){ return eval(k); },
   rays: function(){ global_smooth_fwd = null; return getCameraRays(); },
-  selectAlign: selectAlign, align: align, pick: pickAlignStar, waiting: function(){ return global_expecting_select === pickAlignStar; }, rayFromPos: rayFromPos, undo: undoAlign, clear: clearAlignRecords,
+  selectAlign: selectAlign, align: align, pick: pickAlignStar, waiting: function(){ return global_expecting_select === pickAlignStar; }, rayFromPos: rayFromPos, undo: undoAlign, reset: resetAlign, clear: clearAlignRecords,
   solve: solveAlignPose,
 };`;
 const A = new Function(prelude)();
@@ -272,7 +272,7 @@ for (const yaw of ['compass', 'gyro']) {
   const after = pts.map(t => { feed(t, o); return A.rays()[2]; });
   const d = Math.max(...after.map((v, i) => sep(v, ref[i])));
   const again = A.get('global_use_gyro && global_align_pose && global_align_obs.length > 0 && !global_align_undone');
-  console.log(`\n(c) 잘못 터치 → ↶ (${yaw}): 취소 전 버튼 ${undoable ? '보임' : '안 보임'}, 취소 후 이전 정렬과 차이 ${d.toFixed(3)}°, 취소 후 버튼 ${again ? '보임' : '숨김'}`);
+  console.log(`\n(c) 잘못 터치 → ↶ (${yaw}): 취소 ${undoable ? '가능' : '불가'}, 취소 후 이전 정렬과 차이 ${d.toFixed(3)}°, 연속 취소 ${again ? '가능(✗)' : '안 됨'}`);
   if (!undoable || d > 0.01 || again) bad++;
   A.undo(); // 두 번째 누름은 무시돼야 함 (한 단계만)
   const after2 = pts.map(t => { feed(t, o); return A.rays()[2]; });
@@ -310,6 +310,15 @@ for (const yaw of ['compass', 'gyro']) {
   const s3 = !A.waiting() && A.get('global_use_gyro') && A.get('global_align_obs.length') === 1 && A.get('global_align_obs[0].index') === b;
   console.log(`(f) 정렬 확인 단계: ${s0 && s1 && s2 && s3 ? '정상' : '✗ ' + [s0, s1, s2, s3]}`);
   if (!(s0 && s1 && s2 && s3)) bad++;
+}
+// (g) v42 ↶ 3초 전체 리셋: 기록 3개 → 짧게 취소 1번 → 리셋. 정렬 해제, 기록 비움, 대상 유지, 화면 안 튐
+{
+  const o = { yaw: 'gyro', mount: 'eq', up: 3 * d2r, side: 2 * d2r, roll: 0.4, err: 0, gyroOff: 140 };
+  alignSeq(o, [starAt(120, 35), starAt(150, 45), starAt(210, 40)], false); A.set('global_target_index', 1);
+  const t = near(dirOf(1), 10)[0]; feed(t, o); A.undo();
+  const n = A.get('global_align_obs.length'), before = A.rays()[2]; A.reset(); const mv = sep(before, A.rays()[2]);
+  const ok = n === 2 && !A.get('global_use_gyro') && A.get('global_align_pose') === null && A.get('global_align_obs.length') === 0 && A.get('global_target_index') === 1 && mv < 1;
+  console.log(`(g) 전체 리셋: ${ok ? '정상' : '✗'}, 화면 이동 ${mv.toFixed(2)}°`); if (!ok) bad++;
 }
 // 속도
 {

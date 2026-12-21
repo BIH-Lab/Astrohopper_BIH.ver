@@ -107,6 +107,15 @@ button { border-radius:2mm; height:10mm; font-size:5mm ; text-align:center; vert
 #align_but_tiny.kr_waiting { animation: kr_align_blink 1s steps(1) infinite; }
 @keyframes kr_align_blink { 50% { color: transparent; } }
 
+/* KR v42: ↶ 길게 누르기 게이지 — 누르는 동안 테두리를 어둡게 하고 그 위를 밝은 빨강이 3초에 한 바퀴 채움 */
+#align_undo_but { clear: right; position: relative; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#align_undo_but svg { display: none; position: absolute; left: -2px; top: -2px; width: calc(100% + 4px); height: calc(100% + 4px); pointer-events: none; }
+#align_undo_but path { fill: none; stroke: #ff4444; stroke-width: 9; stroke-dasharray: 100; stroke-dashoffset: 100; }
+#align_undo_but.kr_holding { border-color: #550000; }
+#align_undo_but.kr_holding svg { display: block; }
+#align_undo_but.kr_holding path { animation: kr_hold_gauge 3s linear forwards; } /* KR_RESET_HOLD_MS와 같게 */
+@keyframes kr_hold_gauge { to { stroke-dashoffset: 0; } }
+
 .first_line_controls {
     padding:0;
     margin:1mm 1mm 1mm 1mm;
@@ -393,8 +402,8 @@ input[type=submit] { width:10mm;}
 </p>
 <p class="only_tiny_b first_line_controls"><button class="comp_but settings_background" onclick="showConfig('inline');">&nbsp;</button>
 </p>
-<!-- KR v41: 정렬 취소 (직전 정렬 하나만). 톱니바퀴 바로 아래 줄, 큰/작은 화면 같은 자리 -->
-<p class="first_line_controls" id="align_undo_row" style="display:none"><button class="comp_but" style="clear:right" onclick="undoAlign();">&#x21b6;</button>
+<!-- KR v41~42: ↶ 짧게 = 직전 정렬 하나만 취소, 3초 꾹 = 정렬 기록 전체 리셋(테두리 게이지). 톱니바퀴 바로 아래 줄, 큰/작은 화면 같은 자리 -->
+<p class="first_line_controls" id="align_undo_row" style="display:none"><button class="comp_but" id="align_undo_but">&#x21b6;<svg viewBox="0 0 100 100" aria-hidden="true"><path pathLength="100" d="M50 4H80A16 16 0 0 1 96 20V80A16 16 0 0 1 80 96H20A16 16 0 0 1 4 80V20A16 16 0 0 1 20 4Z"/></svg></button>
 </p>
 <p class="first_line_controls" style="display:none" id="wl_ctl"><button  class="incdec_but" onclick="watchListItemUpdate(-1);">&lt;</button> <button class="incdec_but" onclick="watchListItemUpdate(1);">&gt;</button><br/><i><span id="wl_target_name"></span></i></p>
 <p class="first_line_controls" style="display:none" id="show_info">
@@ -720,7 +729,7 @@ But if your compass fails to work properly, press the hand button <code>✋</cod
 <!-- KR v41: 정렬 쌓기·정렬 취소 안내 -->
 <ul>
 <li><span class="tr">Each alignment is kept and combined, so accuracy improves as you go. When you change targets, align again on a star near the new target.</span></li>
-<li><span class="tr">If you tapped the wrong star, the ↶ button below the gear button undoes just that last alignment.</span></li>
+<li><span class="tr">If you tapped the wrong star, the ↶ button below the gear button undoes just that last alignment. Hold it for 3 seconds to clear all alignments; your target stays selected.</span></li>
 <li><span class="tr">If you detached and re-attached the phone to the mount, restart the app.</span></li>
 <li><span class="tr">On iPhone, or when using a browser tab, turn on your phone's screen rotation lock.</span></li>
 </ul>
@@ -8211,7 +8220,7 @@ var i18n_dicts = {
         "Next &gt;": "다음 &gt;",
         "No Geolocation": "위치 정보 없음",
         "Each alignment is kept and combined, so accuracy improves as you go. When you change targets, align again on a star near the new target.": "정렬할 때마다 기록이 쌓여 점점 정확해져요. 목표를 바꿀 때 근처 별로 다시 정렬하세요.",
-        "If you tapped the wrong star, the ↶ button below the gear button undoes just that last alignment.": "별을 잘못 눌렀으면 톱니바퀴 아래 ↶ 버튼으로 방금 정렬만 취소할 수 있어요.",
+        "If you tapped the wrong star, the ↶ button below the gear button undoes just that last alignment. Hold it for 3 seconds to clear all alignments; your target stays selected.": "별을 잘못 눌렀으면 톱니바퀴 아래 ↶ 버튼으로 방금 정렬만 취소할 수 있어요. 3초 꾹 누르면 정렬이 전부 리셋되고, 선택한 대상은 그대로 남아요.",
         "If you detached and re-attached the phone to the mount, restart the app.": "폰을 거치대에서 떼었다 다시 붙였으면 앱을 다시 켜 주세요.",
         "On iPhone, or when using a browser tab, turn on your phone's screen rotation lock.": "아이폰이나 브라우저 탭으로 쓰실 땐 폰의 화면 회전 잠금을 켜 주세요.",
         "No location: using default (Seoul). Enter it in settings": "위치를 못 받음: 기본 위치(서울) 사용 중. 설정에서 입력하세요",
@@ -9608,12 +9617,12 @@ function clearAlignRecords()
 	updateUndoButton();
 }
 
-// '정렬 취소'(↶) 버튼: 정렬돼 있고 방금 정렬을 아직 취소하지 않았을 때만 보임
+// ↶ 버튼: 정렬돼 있고 기록이 있으면 보임 (v42: 짧게 한 번 취소한 뒤에도 길게 눌러 리셋할 수 있게 계속 보임)
 function updateUndoButton()
 {
 	var el = document.getElementById('align_undo_row');
 	if(!el) return;
-	var show = global_use_gyro && global_align_pose && global_align_obs.length > 0 && !global_align_undone &&
+	var show = global_use_gyro && global_align_pose && global_align_obs.length > 0 &&
 		!(typeof AHAR !== 'undefined' && AHAR.active());
 	el.style.display = show ? '' : 'none';
 }
@@ -9636,7 +9645,6 @@ function undoAlign()
 {
 	if(!global_use_gyro || !global_align_pose || global_align_obs.length == 0 || global_align_undone)
 		return;
-	var shown = getCameraRays()[2];
 	global_align_obs.pop();
 	global_align_undone = true;
 	if(global_align_obs.length > 0) {
@@ -9647,16 +9655,63 @@ function undoAlign()
 			updateUndoButton();
 			return;
 		}
-		global_align_obs = [];
 	}
+	resetAlign();
+}
+
+// KR v42: 정렬 기록 전체 삭제 → 정렬 안 된 상태로 (↶ 3초). 선택한 대상은 그대로 — resetAll()과 다른 점
+function resetAlign()
+{
+	if(!global_use_gyro || !global_align_pose)
+		return;
+	var shown = getCameraRays()[2];
 	var manual = !global_use_compass;
 	if(manual)
 		gdata.alpha_user_offset = gdata.alpha_gyro + gdata.alpha_diff - yawBase(); // keep bearing
 	global_align_pose = null;
 	global_align_index = -1;
 	setUseGyro(false);
+	clearAlignRecords();
 	if(manual)
 		keepViewAfterUnalign(shown);
+}
+
+// KR v42: ↶ 버튼 누르기 (docs/HANDOFF_v42.md 3절)
+var KR_RESET_HOLD_MS = 3000;  // 이만큼 누르면 전체 리셋 (CSS kr_hold_gauge와 같게)
+var KR_UNDO_TAP_MS = 500;     // 이보다 짧으면 직전 정렬 취소, 그 사이에 떼면 아무 일 없음
+function setupUndoButton()
+{
+	var b = document.getElementById('align_undo_but');
+	var timer = null, start = 0;
+	function stop() {
+		clearTimeout(timer);
+		timer = null;
+		b.classList.remove('kr_holding');
+	}
+	b.addEventListener('pointerdown',function(e) {
+		if(timer !== null || e.button != 0)
+			return;
+		if(b.hasPointerCapture(e.pointerId))
+			b.releasePointerCapture(e.pointerId); // 터치도 손가락이 버튼 밖으로 나가면 pointerleave가 오게
+		start = performance.now();
+		b.classList.add('kr_holding');
+		timer = setTimeout(function() {
+			stop();
+			resetAlign();
+			try { navigator.vibrate(50); } catch(err) {} // iOS 등 미지원은 무시
+		},KR_RESET_HOLD_MS);
+	});
+	b.addEventListener('pointerup',function() {
+		if(timer === null) // 이미 리셋됐거나 취소됨
+			return;
+		stop();
+		if(performance.now() - start < KR_UNDO_TAP_MS)
+			undoAlign();
+	});
+	b.addEventListener('pointercancel',stop);
+	b.addEventListener('pointerleave',stop);
+	b.addEventListener('contextmenu',function(e) { e.preventDefault(); });
+	b.addEventListener('touchstart',function(e) { e.preventDefault(); },{ passive: false }); // 텍스트 선택·확대 방지
 }
 
 // (v39~40: 정렬 경고·재정렬 안내 문구는 사용자 결정으로 제거)
@@ -11638,6 +11693,7 @@ document.body.addEventListener('touchcancel',manualUp);
 document.body.addEventListener('touchmove',manualMove);
 dontPropMouseDown(["ui_but","incdec_but","config_div","comp_but","search_field"],["click","touchstart","touchend","touchmove","touchcancel"]);
 global_expecting_select = selectTarget;
+setupUndoButton();
 
 setupFullscreenOption();
 setInterval(updateDiagInfo, 1000);
