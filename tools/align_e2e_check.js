@@ -15,7 +15,7 @@ function grab(name) {
 }
 const FN = ['solveAlignStack', 'obsC', 'wrapPi', 'makeAlignObs', 'updateUndoButton', 'clearAlignRecords', 'keepViewAfterUnalign', 'undoAlign', 'resetAlign', 'getCameraRays', 'selectAlign', 'align', 'setUseGyro', 'currentYaw', 'yawBase', 'solveAlignPose', 'alignedTube',
   'phoneAxes', 'rotZ', 'mvec', 'sprod', 'normV', 'crossProd', 'matMul', 'matAdd', 'matEye', 'getRotationMatrix',
-  'smoothForward', 'applyAltOffset', 'rayFromPos', 'pickAlignStar', 'updateAlignButton'];
+  'smoothForward', 'applyAltOffset', 'rayFromPos', 'pickAlignStar', 'updateAlignButton', 'confirmAlign', 'cancelAlignConfirm'];
 const consts = html.match(/var KR_ALIGN_SIG_SIDE[\s\S]*?var KR_ALIGN_SIG_DRIFT[^\n]*\n/)[0];
 const prelude = `
 var window = { performance: performance };
@@ -27,6 +27,7 @@ var global_align_matrix = [1,0,0,0,1,0,0,0,1], global_use_gyro = false, global_u
 var global_align_index = -1, global_target_index = -1, global_expecting_select = selectTarget;
 var global_smooth_fwd = null, global_smooth_ts = 0, global_smooth_tau_ms = 70, global_last_fwd_hor = [0,1,0];
 var global_align_pose = null;
+var KR_ALIGN_CONFIRM_MS = 0, global_align_confirm = null; // 게이지 없이 바로 입력
 var allstars = [];
 ${consts}
 ${FN.map(grab).join('\n')}
