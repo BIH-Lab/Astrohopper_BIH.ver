@@ -9695,12 +9695,13 @@ function clearAlignRecords()
 	updateUndoButton();
 }
 
-// ↶ 버튼: 정렬돼 있고 기록이 있으면 보임 (v42: 짧게 한 번 취소한 뒤에도 길게 눌러 리셋할 수 있게 계속 보임)
+// ↶ 버튼: 정렬돼 있으면 항상 보임 (AR 제외)
+// v45: 기록이 없는 정렬(별이 20° 넘게 어긋난 원본 방식, 정렬 뒤 위치가 잡힘)에서도 보이고 정렬 해제가 됨
 function updateUndoButton()
 {
 	var el = document.getElementById('align_undo_row');
 	if(!el) return;
-	var show = global_use_gyro && global_align_pose && global_align_obs.length > 0 &&
+	var show = global_use_gyro &&
 		!(typeof AHAR !== 'undefined' && AHAR.active());
 	el.style.display = show ? '' : 'none';
 }
@@ -9721,7 +9722,7 @@ function keepViewAfterUnalign(shown)
 // 직전 정렬(별 하나)만 기록에서 빼고 나머지로 다시 계산. 하나뿐이면 정렬 전 상태로. 확인 창 없음
 function undoAlign()
 {
-	if(!global_use_gyro || !global_align_pose || global_align_obs.length == 0 || global_align_undone)
+	if(!global_use_gyro || (global_align_obs.length > 0 && global_align_undone))
 		return false;
 	global_align_obs.pop();
 	global_align_undone = true;
@@ -9741,7 +9742,7 @@ function undoAlign()
 // KR v42: 정렬 기록 전체 삭제 → 정렬 안 된 상태로 (↶ 3초). 선택한 대상은 그대로 — resetAll()과 다른 점
 function resetAlign()
 {
-	if(!global_use_gyro || !global_align_pose)
+	if(!global_use_gyro)
 		return;
 	var shown = getCameraRays()[2];
 	var manual = !global_use_compass;
@@ -11070,7 +11071,7 @@ function getBrowserName()
 	return 'Other';
 }
 
-var KR_BUILD = 'v44'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
+var KR_BUILD = 'v45'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
 (function(){ var el = document.getElementById('kr_version'); if(el) el.textContent = 'KR ' + KR_BUILD; })(); // KR: 설정 창 제목에 이 버전 표시
 function updateDiagInfo()
 {

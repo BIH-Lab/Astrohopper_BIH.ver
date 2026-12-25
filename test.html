@@ -7250,6 +7250,12 @@ var i18n_dicts = {
         "No image": "이미지 없음",
         "FOV": "시야",
         "User Manual": "사용 설명서",
+        "Sensors, camera and install may not work inside this app.": "이 앱 안에서는 센서·카메라·설치가 안 될 수 있습니다.",
+        "Sensors, camera and install may not work inside this app. Copy the link and open it in Safari.": "이 앱 안에서는 센서·카메라·설치가 안 될 수 있습니다. 주소를 복사해 Safari에서 열어 주세요.",
+        "Open in browser": "브라우저로 열기",
+        "Copy link": "주소 복사",
+        "Link copied": "복사됨",
+        "Close": "닫기",
         "📷 AR Mode (Beta)": "📷 AR 모드 (베타)",
         "Drag to match, then Align": "드래그로 맞춘 뒤 정렬",
         "based on original": "원본",
@@ -8635,7 +8641,8 @@ function clearAlignRecords()
 	updateUndoButton();
 }
 
-// ↶ 버튼: 정렬돼 있고 기록이 있으면 보임 (v42: 짧게 한 번 취소한 뒤에도 길게 눌러 리셋할 수 있게 계속 보임)
+// ↶ 버튼: 정렬돼 있으면 항상 보임 (AR 제외)
+// v45: 기록이 없는 정렬(별이 20° 넘게 어긋난 원본 방식, 정렬 뒤 위치가 잡힘)에서도 보이고 정렬 해제가 됨
 function updateUndoButton()
 {
 	var el = document.getElementById('align_undo_row');
