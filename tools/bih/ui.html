@@ -1,0 +1,75 @@
+<div id="app"><div class="grid">
+ <div class="sky">
+  <div class="chart" id="chart"><canvas id="myCanvas" role="img" aria-label="Star map"></canvas></div>
+  <div class="top">
+   <div class="state"><b id="state">NOT ALIGNED</b><span><span id="azalt"></span> ∠<span id="fov" class="fov_val">60°</span></span></div>
+   <button class="icon" id="zout" onclick="incFOV()" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+   <button class="icon" id="zin" onclick="decFOV()" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+   <button class="icon" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
+  </div>
+  <div class="side l">
+   <span id="align_undo_row" style="display:none"><button class="icon" id="align_undo_but" aria-label="Undo last alignment. Hold 3 seconds to clear all"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a6 6 0 010 12h-3"/></svg></button></span>
+   <p id="gps">Finding your location.</p>
+  </div>
+  <div class="side r">
+   <button class="icon" id="hand_button" style="display:none" onclick="manualMode()" aria-label="Compass on. Tap to move the map by hand"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/></svg></button>
+   <button class="icon" id="compass_button" style="display:none" onclick="compassMode()" aria-label="Moving by hand. Tap to use the compass"><svg viewBox="0 0 24 24"><path d="M8 13V5.500a1.500 1.500 0 013 0V11m0-1V4a1.500 1.500 0 013 0v7m0-5a1.500 1.500 0 013 0v6m0-3a1.500 1.500 0 013 0v5.500c0 4-2.500 6.500-6.500 6.500-3 0-4.500-1.300-6-4l-2.300-4c-.8-1.500 1.100-2.700 2.200-1.400L8 14"/></svg></button>
+   <button class="icon" id="nocompass_button" style="display:none" onclick="compassMode()" aria-label="No compass signal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="3.500 3.500"/><path d="M5 19L19 5"/></svg></button>
+   <button class="icon" id="wk" aria-label="Read on Wikipedia" hidden><span aria-hidden="true">W</span></button>
+  </div>
+  <div class="ud" id="ud"></div>
+  <div id="wl_ctl"><div><button onclick="watchListItemUpdate(-1)" aria-label="Previous in list">&lt;</button><span id="wl_target_name"></span><button onclick="watchListItemUpdate(1)" aria-label="Next in list">&gt;</button></div></div>
+  <div class="bar"><button id="align" onclick="align()">ALIGN</button><div class="mid" id="mid"><div id="tn"></div><div id="lr"></div></div><button id="find">FIND</button></div>
+ </div>
+ <div class="wkw" id="ww" role="dialog" aria-label="Wikipedia article" hidden>
+  <div class="wh"><span>Wikipedia</span><a id="wg" target="_blank" rel="noopener">OPEN IN TAB ↗</a><button class="icon" id="wx" aria-label="Close Wikipedia"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="wkf"><iframe id="wiki_iframe" title="Wikipedia article"></iframe></div>
+ </div>
+ <aside class="panel" id="list" aria-label="Observing guide">
+  <div class="ph"><h2>Observing guide</h2><button id="gt" aria-pressed="false">TELRAD</button><button class="x" id="lx">MAP</button></div>
+  <div class="srch"><input type="search" id="qs" placeholder="Search: Rosette, Vega, M42" aria-label="Search objects by name or number" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
+  <div class="gf" id="gf"><div class="sl"><label for="gr">Radius <b id="grv">10°</b><input type="range" id="gr" min="5" max="30" value="10"></label><label for="gm">Limiting mag <b id="gmv">9.0</b><input type="range" id="gm" min="40" max="140" value="90"></label></div>
+  <div class="chips" id="chips"></div></div>
+  <div class="gh"><span id="gc"></span><button id="gs">DIST ↕</button></div>
+  <div class="items" id="items"></div>
+ </aside>
+ <aside class="panel" id="set" aria-label="Settings">
+  <div class="ph"><button id="back" hidden>← BACK</button><h2 id="st">Settings</h2><button id="sx">CLOSE</button></div>
+  <div class="pg" data-p="main">
+   <fieldset><legend>Screen color</legend><div class="seg" id="modes2"><button data-v="paper">Day</button><button data-v="dusk">Dusk</button><button data-v="night">Night</button></div></fieldset>
+   <fieldset><legend>Brightness limit</legend>
+    <div class="lim"><span>Stars <b><i class="en">to mag </i><span id="mag_val">5</span><i class="ko">등급까지</i></b></span><button onclick="starMagUpdate(-1)" aria-label="Show fewer stars">−</button><button onclick="starMagUpdate(1)" aria-label="Show fainter stars">+</button></div>
+    <div class="lim"><span>Objects <b><i class="en">to mag </i><span id="dso_level_val">8</span><i class="ko">등급까지</i></b></span><button onclick="dsoMagUpdate(-1)" aria-label="Show fewer objects">−</button><button onclick="dsoMagUpdate(1)" aria-label="Show fainter objects">+</button></div></fieldset>
+   <fieldset><legend>Show on map</legend><div class="wrapc" id="show"><button data-c="Ca_checked">Constellations</button><button data-c="show_star_names_checked">Star names</button><button data-c="bih_telrad">Telrad rings</button><button data-c="Oc_checked">Open clusters</button><button data-c="Gc_checked">Globular clusters</button><button data-c="Ne_checked">Nebulae</button><button data-c="Ga_checked">Galaxies</button><button data-c="P_checked">Planets</button></div>
+   <div class="lim"><span>Text size <b id="fsv">Normal</b></span><button data-f="-1" aria-label="Smaller text">−</button><button data-f="1" aria-label="Larger text">+</button></div></fieldset>
+   <fieldset><legend>Language</legend><div class="seg" id="langs"><button data-v="en">English</button><button data-v="ko" lang="ko">한국어</button></div></fieldset>
+   <nav><button data-go="obs"><b>Observing</b><span>Alignment, lists, my objects, AR</span></button><button data-go="dev"><b>Device setup</b><span>Manual location, screen, zoom</span></button><button data-go="help"><b>Help and about</b><span>Manual, version, sensor status</span></button></nav>
+  </div>
+  <div class="pg" data-p="obs" data-n="Observing" hidden>
+   <fieldset><label for="align_dso_checked">Align on deep-sky objects<input type="checkbox" id="align_dso_checked"></label><label for="AR_checked">AR mode (beta)<input type="checkbox" id="AR_checked" onchange="AHAR.toggle(this.checked)"></label></fieldset>
+   <fieldset><legend>Wikipedia button</legend><div class="seg" id="wo" role="group" aria-label="When to show the Wikipedia button"><button data-v="no">Off</button><button data-v="day">Hide at night</button><button data-v="always">Always</button></div></fieldset>
+   <fieldset><legend>Observing list</legend><div class="lim"><span id="wl_sel">None</span><button onclick="prevWatchList()" aria-label="Previous list">&lt;</button><button onclick="nextWatchList()" aria-label="Next list">&gt;</button></div><div class="row"><span>Edit lists</span><a id="list_edit_toggle" href="javascript:toggleEditWL()">[edit]</a></div>
+    <div class="ed" id="wl_edit" style="display:none"><p>List name: M31, M42, NGC2264</p><textarea id="user_wl" rows="5"></textarea><button onclick="saveWL()">SAVE</button><button onclick="discardWL()">CANCEL</button><p id="wl_errors"></p></div></fieldset>
+   <fieldset><legend>My objects</legend><label for="U_checked">Show on map<input type="checkbox" id="U_checked"></label><div class="row"><span>Add or edit objects</span><a id="edit_user_dso" href="javascript:toggleEditDSO()">[edit]</a></div>
+    <div class="ed" id="dso_edit" style="display:none"><p>Name,RA(hh:mm:ss),Dec(±dd:mm:ss)</p><textarea id="user_dso" rows="5"></textarea><button onclick="saveUserDSO()">SAVE</button><button onclick="discardUserDSO()">CANCEL</button><p id="dso_errors"></p></div></fieldset>
+  </div>
+  <div class="pg" data-p="dev" data-n="Device setup" hidden>
+   <fieldset><legend>Location</legend><div class="row"><span><span id="lat">-</span><br><span id="lon">-</span></span><button onclick="requestGeolocation()">Locate again</button></div><div class="ed"><p>Enter manually (leave empty to use GPS)</p><label for="manual_lat">Latitude</label><input type="number" id="manual_lat" min="-90" max="90" step="any" inputmode="decimal" oninput="updateManualLatLon()"><label for="manual_lon">Longitude</label><input type="number" id="manual_lon" min="-180" max="180" step="any" inputmode="decimal" oninput="updateManualLatLon()"></div></fieldset>
+   <fieldset><label for="SWL_checked">Keep screen on<input type="checkbox" id="SWL_checked"></label><label for="FS_checked">Full screen<input type="checkbox" id="FS_checked" onchange="toggleFS(this.checked)"></label><label for="pinch_zoom">Pinch to zoom<input type="checkbox" id="pinch_zoom"></label><label for="bih_vib">Vibration<input type="checkbox" id="bih_vib"></label></fieldset>
+  </div>
+  <div class="pg" data-p="help" data-n="Help and about" hidden>
+   <fieldset><div class="row"><span>User manual (in Korean)</span><a href="manual/" target="_blank" rel="noopener">Open</a></div><div class="row"><span>Reload app</span><button onclick="location.reload()">Run</button></div><div class="row"><span>Clear target and alignment</span><button onclick="resetAll()">Run</button></div></fieldset>
+   <fieldset><legend>Sensor status</legend><div class="ed"><div id="diag_info"></div><p>α <span id="ang_a"></span> β <span id="ang_b"></span> γ <span id="ang_g"></span> C <span id="ang_c"></span><br>UTC <span id="utc_time"></span></p><p id="orient"></p></div></fieldset>
+   <div class="cr"><b>ASTROHOPPER_BIH <span id="kr_version"></span></b><br>Based on <a href="https://github.com/artyom-beilis/skyhopper" target="_blank" rel="noopener">AstroHopper</a> by Artyom Beilis. Modified by BIH Lab.<br>GPL-3.0. <a href="https://github.com/BIH-Lab/Astrohopper_BIH.ver" target="_blank" rel="noopener">Source code</a><br><br>Constellation lines: IAU and Sky &amp; Telescope figures, from Stellarium modern_iau (CC BY-SA 4.0)<br>Star letters and colors: HYG Database (CC BY-SA 4.0)<br>Sky photos: DSS2, STScI/NASA, served by CDS</div>
+  </div>
+ </aside>
+ <div id="allow_orientation" style="display:none"><div><p>To let the star map follow your phone,<br>please allow the motion sensors.</p><button onclick="iOSOrientation()">ENABLE SENSORS</button></div></div>
+</div></div>
+<!-- 원본 코드가 찾는 요소 중 새 화면에 없는 것들 (보이지 않음) -->
+<div id="legacy" hidden>
+ <input type="checkbox" id="small_screen"><input type="checkbox" id="NM_checked"><input type="checkbox" id="show_star_names_checked"><input type="checkbox" id="Oc_checked"><input type="checkbox" id="Gc_checked"><input type="checkbox" id="Ne_checked"><input type="checkbox" id="Ga_checked"><input type="checkbox" id="P_checked"><input type="checkbox" id="Ca_checked"><input type="checkbox" id="bih_telrad"><input type="checkbox" id="qs_hide_1"><input type="checkbox" id="qs_hide_2">
+ <select id="lang_select"><option value="en">English</option><option value="ko">한국어</option></select><select id="wiki_info_opt"><option value="no"></option><option value="day" selected></option><option value="always"></option></select>
+ <input id="search_field"><input id="search_field_main"><button id="search_field_main_ok"></button><button id="main_search_button"></button><label for="FS_checked"></label>
+ <button id="align_but"></button><button id="align_but_tiny"></button><span id="alignment"></span><span id="alignment_tiny"></span>
+ <span id="find_status"></span><span id="lf_val"></span><span id="status"></span><div id="show_info"></div><div id="wiki_info"></div><div id="manual"><div id="manual_tr_en"></div></div><div id="config"></div><div id="quick_start"></div><div id="object_log"></div>
+</div>
