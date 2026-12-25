@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dusk">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>별길 디자인 방향 비교</title>
+<meta name="claude:search" content="망원경 길잡이 앱의 세 가지 디자인 방향(인쇄 성도, 관측 장비, 글자 중심)을 나란히 놓고 직접 눌러 보며 비교하는 페이지. 낮, 초저녁, 암적응 색을 한꺼번에 바꿀 수 있고 각 방향을 크게 열 수 있다. star map telescope app design directions comparison.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2b2c2e;--ink:#f3f3f0;--sub:#c3c4c2;--rule:#6b6d6f}
+:root[data-mode=paper]{color-scheme:light;--bg:#d9dad7;--ink:#161616;--sub:#464745;--rule:#8b8c88}
+:root[data-mode=night]{--bg:#0b0302;--ink:#dc5842;--sub:#cf4f3c;--rule:#5e2119}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Gothic A1",sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;padding:14px max(16px,2.5vw) 6px}
+h1{font-size:22px;line-height:1.2;font-weight:800;margin:0}
+nav{display:flex;gap:4px 18px}
+button{font:inherit;color:var(--sub);background:none;border:0;border-bottom:3px solid transparent;min-height:44px;padding:0 2px;cursor:pointer}
+button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}
+:is(button,a,iframe):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#jump{display:none;padding:0 16px}
+#row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,32px);padding:8px max(16px,2.5vw) 32px;max-width:1420px;margin:auto}
+section{max-width:430px;width:100%;margin-inline:auto}
+h2{font-size:19px;font-weight:800;margin:0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+a{color:var(--sub);font-size:15px;font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+section p{margin:0 0 10px;color:var(--sub);font-size:15px}
+iframe{display:block;width:100%;height:clamp(520px,calc(100vh - 172px),860px);border:1px solid var(--rule);background:#000}
+@media(max-width:1050px){#jump{display:flex}#row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding-inline:16px;scroll-padding-inline:16px}section{flex:0 0 min(390px,calc(100vw - 44px));scroll-snap-align:start;margin:0}iframe{height:clamp(480px,calc(100vh - 212px),860px)}}
+@media(max-width:600px){section p{display:none}#row{padding-bottom:12px}}
+footer{padding:0 max(16px,2.5vw) 24px;font-size:14px;color:var(--sub)}footer a{display:inline;font-size:inherit}
+</style></head>
+<body>
+<header><h1>별길 디자인 방향 비교</h1><nav id="modes" aria-label="화면 색"><button data-v="paper" aria-pressed="false">낮</button><button data-v="dusk" aria-pressed="true">초저녁</button><button data-v="night" aria-pressed="false">암적응</button></nav></header>
+<nav id="jump" aria-label="방향 고르기"><button data-i="0" aria-pressed="true">A 인쇄 성도</button><button data-i="1" aria-pressed="false">B 관측 장비</button><button data-i="2" aria-pressed="false">C 글자 중심</button></nav>
+<main id="row">
+<section><h2>A. 인쇄 성도 <a href="a.html">크게 보기</a></h2><p>성도책의 한 페이지. 테두리에 적경과 적위 눈금이 있습니다.</p><iframe name="cmp" src="a.html" title="방향 A 시안"></iframe></section>
+<section><h2>B. 관측 장비 <a href="b.html">크게 보기</a></h2><p>망원경 눈금판. 남은 각도가 가장자리 띠로 줄어듭니다.</p><iframe name="cmp" src="b.html" title="방향 B 시안"></iframe></section>
+<section><h2>C. 글자 중심 <a href="c.html">크게 보기</a></h2><p>상자 없는 화면. 대상 이름과 각도가 가장 크게 보입니다.</p><iframe name="cmp" src="c.html" title="방향 C 시안"></iframe></section>
+</main>
+<footer>별자리 선: IAU와 Sky &amp; Telescope 성도의 연결, <a href="https://github.com/Stellarium/stellarium/tree/master/skycultures/modern_iau">Stellarium modern_iau</a>(CC BY-SA 4.0)에서 이 범위만 골라 씀. 별 위치: <a href="https://github.com/astronexus/HYG-Database">HYG Database</a>.</footer>
+<script>
+{const F=[...document.querySelectorAll('iframe')],row=document.getElementById('row'),J=[...document.querySelectorAll('#jump button')],M=[...document.querySelectorAll('#modes button')];let m='dusk';
+const send=f=>f.contentWindow.postMessage(m,'*');
+for(const f of F){f.addEventListener('load',()=>send(f));send(f)}
+for(const b of M)b.onclick=()=>{m=b.dataset.v;document.documentElement.dataset.mode=m;for(const x of M)x.setAttribute('aria-pressed',x===b);F.forEach(send)};
+for(const b of J)b.onclick=()=>{const s=row.children[b.dataset.i];row.scrollTo({left:s.offsetLeft-16-row.offsetLeft})};
+row.addEventListener('scroll',()=>{const w=row.children[0].offsetWidth+16,i=row.scrollLeft+row.clientWidth>=row.scrollWidth-4?2:Math.round(row.scrollLeft/w);J.forEach((x,k)=>x.setAttribute('aria-pressed',k===i))},{passive:true})}
+</script>
+</body></html>

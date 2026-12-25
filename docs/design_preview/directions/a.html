@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dusk">
+<head>
+<meta charset="UTF-8">
+<title>별길 디자인 시안</title>
+<meta name="claude:search" content="망원경에 붙인 휴대폰으로 천체를 찾아가는 앱의 반응형 디자인 시안. 별지도를 끌어 망원경을 움직이고, 대상을 고르고, 정렬 버튼 흐름을 눌러 볼 수 있다. 폰·태블릿·PC 크기와 낮·초저녁·암적응 색을 바꿔 보며, 아래에 성도 기호·색·글자·버튼 규칙이 있다. 인쇄 성도처럼 밝기별 크기의 별과 종류별 기호로 그린 화면, star map telescope push-to app mockup.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700&family=Hahmlet:wght@300;400;500;700&family=STIX+Two+Text:ital,wght@0,500;0,700;1,500&display=swap">
+<style>
+/* 방향 A. 인쇄 성도: 화면은 도엽 한 장. 지도는 도곽 안에, 조작은 여백의 조판 글자로 */
+:root{color-scheme:dark;--bg:#050101;--panel:#080201;--line:#3a1510;--edge:#74291f;--ink:#dc5842;--sub:#cf4f3c;--star:#dc6049;--con:#6a261d;--go:#e0523a;--on:#080201;--sky:#040101;--mw:#150504;--grid:#280d09;--rule:#6e281d;--oc:#cf4f3c;--gc:#cf4f3c;--ga:#cf4f3c;--ne:#cf4f3c;--ocf:#2a0c08;--gaf:#2a0c08;--nef:#2a0c08;--cn:#cc4d3a;--sel:#210a06;--tab:#210a06;--tabi:#e0523a;
+ --nm:"Hahmlet","Noto Serif KR",serif;--tx:"Gothic A1","Noto Sans KR",sans-serif;--no:"STIX Two Text","Times New Roman","Hahmlet",serif}
+:root[data-mode=dusk]{--bg:#1a2230;--panel:#1a2230;--line:#3c4859;--edge:#7f8b9e;--ink:#f1eee5;--sub:#bcc4cf;--star:#fffdf6;--con:#538c86;--go:#ff93c2;--on:#2b0618;--sky:#101722;--mw:#1f3045;--grid:#2b3c51;--rule:#a4adba;--oc:#f0cf5a;--gc:#f0cf5a;--ga:#f3a0a4;--ne:#7fd197;--ocf:#6b5817;--gaf:#6d303b;--nef:#23573a;--cn:#93c4bd;--sel:#253044;--tab:#f1eee5;--tabi:#141a25}
+:root[data-mode=paper]{color-scheme:light;--bg:#fdfdfc;--panel:#fdfdfc;--line:#bcc2c9;--edge:#737a85;--ink:#14161a;--sub:#494e57;--star:#0b0b0d;--con:#63a585;--go:#b0066a;--on:#fff;--sky:#fff;--mw:#cfe6f3;--grid:#b5d0df;--rule:#14161a;--oc:#7a5a00;--gc:#7a5a00;--ga:#a82038;--ne:#1c6f39;--ocf:#f8d54a;--gaf:#eb9aa4;--nef:#93d3a4;--cn:#2b6a49;--sel:#eef4f7;--tab:#14161a;--tabi:#fff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--tx);overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;background:none;border:0;border-radius:0;padding:0 12px;cursor:pointer;white-space:nowrap}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--go);outline-offset:-3px}
+h1,h2,h3{font-family:var(--nm);margin:0}
+b{font-weight:700}
+.wrap{max-width:1240px;margin:auto;padding-inline:16px}
+header.wrap{display:flex;gap:4px 24px;align-items:center;justify-content:space-between;min-height:52px}
+h1{font-size:16px;font-weight:500;color:var(--sub);white-space:nowrap}
+.tools{display:flex;gap:0 28px}
+.tools button{font-size:14px;padding:0 8px;color:var(--sub)}
+/* 고르는 글자: 상자 대신 굵기와 밑줄 */
+.seg{display:flex}
+.seg button[aria-pressed],.tg{position:relative;color:var(--sub)}
+.seg button[aria-pressed=true],.tg[aria-pressed=true]{color:var(--ink);font-weight:700}
+.seg button[aria-pressed=true]::after,.tg[aria-pressed=true]::after{content:"";position:absolute;left:8px;right:8px;bottom:7px;height:3px;background:currentColor}
+
+#stage{max-width:1240px;margin:auto}
+#app{container-type:size;margin:auto;height:clamp(560px,calc(100vh - 52px),900px);background:var(--bg);overflow:hidden}
+.seg button,#gear{min-width:44px}
+#app[data-w=phone]{max-width:390px;border-inline:1px solid var(--line)}#app[data-w=tablet]{max-width:820px;border-inline:1px solid var(--line)}
+.grid{height:100%;position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.sky{display:grid;grid-template-rows:50px minmax(0,1fr) 74px}
+.chart{position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+/* 위 여백 */
+.top{display:flex;align-items:center;padding:0 10px 0 16px}
+.state{margin-right:auto;line-height:1.2;white-space:nowrap}
+.state b{display:block;font:700 15px/1.2 var(--no)}.state span{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.sign{width:44px;height:48px;padding:0;font:500 32px/1 var(--no)}
+#fov{font:500 16px/1 var(--no);color:var(--sub);min-width:28px;text-align:center}
+#gear{font:500 16px/1 var(--nm);padding:0 6px 0 10px;height:48px}
+#undo{position:relative;width:44px;height:48px;padding:0;display:grid;place-items:center;touch-action:none;user-select:none}
+#undo svg{width:26px;height:26px}
+#undo::after{content:"";position:absolute;left:0;bottom:2px;height:5px;width:0;background:var(--go)}
+#undo.hold::after{width:100%;transition:width 3s linear}
+/* 지도 위 */
+#wk{position:absolute;right:22px;top:22px;width:46px;height:46px;padding:0;background:var(--bg);border:solid var(--rule);border-width:0 0 1px 1px;font:500 26px/1 var(--no)}
+.lr,.ud{position:absolute;color:var(--go);pointer-events:none;font:700 17px/1.1 var(--nm);text-shadow:0 0 2px var(--sky),0 0 2px var(--sky),0 0 3px var(--sky),0 0 5px var(--sky),0 0 5px var(--sky)}
+.lr strong,.ud strong{font:700 42px/1 var(--no);font-variant-numeric:tabular-nums lining-nums}
+.lr{left:0;right:0;bottom:30px;display:flex;justify-content:center;align-items:baseline;gap:8px}
+.ud{right:32px;top:50%;transform:translateY(-50%);text-align:right}.ud strong{display:block}
+.arr{font-family:var(--nm)!important;font-size:34px!important}
+/* 아래 여백 */
+.bar{display:grid;grid-template-columns:136px minmax(0,1fr) 84px;align-items:stretch}
+.bar button{font:700 23px/1 var(--no);padding:0}
+#tn{align-self:center;text-align:center;color:var(--go);font:700 17px/1.25 var(--nm);padding:0 8px;word-break:keep-all;overflow-wrap:anywhere}
+#align{position:relative;background:var(--tab);color:var(--tabi)}
+#align.wait{font-size:21px;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 4px var(--ink)}
+#align.ready{background:var(--go);color:var(--on)}
+#align::after{content:"";position:absolute;left:0;bottom:0;height:12px;width:0;background:var(--on)}
+#align.fill::after{width:100%;transition:width 1.5s linear}
+:root[data-mode=night] #align{box-shadow:inset 0 0 0 2px var(--go)}
+:root[data-mode=night] #align.wait{box-shadow:inset 0 0 0 4px var(--ink)}
+:root[data-mode=night] #align.ready{background:var(--sel);color:var(--go);box-shadow:inset 0 0 0 5px var(--go)}
+:root[data-mode=night] #align::after{background:var(--go)}
+
+/* 색인 쪽 */
+.panel{position:absolute;inset:0;background:var(--panel);display:none;flex-direction:column;z-index:3}
+.panel.open{display:flex}
+.ph{display:flex;align-items:center;padding:0 4px 0 16px;min-height:58px;border-bottom:3px solid var(--rule)}
+.ph h2{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-right:auto;white-space:nowrap}
+.ph button{font:700 17px/1 var(--no);height:52px}
+.ph .tg{font-weight:500}
+#back{padding:0 14px 0 0;margin-right:6px}
+.srch{padding:0 16px;border-bottom:1px solid var(--line)}
+.srch input{width:100%;height:50px;border:0;border-radius:0;background:none;padding:0;font:500 17px var(--nm);appearance:none}
+.srch input::placeholder{color:var(--sub);opacity:1;font-weight:400;font-size:16px}
+.sl{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:9px 16px 0;font-size:14px;color:var(--sub)}
+.sl label{display:block}.sl b{font:700 18px/1 var(--no);color:var(--ink);float:right}
+.sl input{display:block;width:100%;height:44px;margin:-4px 0 0;appearance:none;cursor:pointer;background:linear-gradient(var(--edge),var(--edge)) 0 30px/100% 1px no-repeat,repeating-linear-gradient(90deg,var(--edge) 0 1px,transparent 1px calc((100% - 1px)/10)) 0 22px/100% 8px no-repeat}
+.sl input::-webkit-slider-thumb{appearance:none;width:28px;height:44px;background:linear-gradient(var(--ink),var(--ink)) center 10px/5px 26px no-repeat}
+.sl input::-moz-range-thumb{border:0;border-radius:0;width:28px;height:44px;background:linear-gradient(var(--ink),var(--ink)) center 10px/5px 26px no-repeat}
+.sy{width:24px;height:24px;display:block;overflow:visible}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);padding:0 8px;border-bottom:1px solid var(--line)}
+.chips button{padding:5px 0 9px;font-size:14px;line-height:1.3;display:grid;justify-items:center;gap:1px}
+.chips button[aria-pressed=false] .sy{opacity:.4}
+.chips .tg[aria-pressed=true]::after{bottom:0;left:6px;right:6px}
+.gh{display:flex;justify-content:space-between;align-items:center;padding:0 4px 0 16px;font-size:14px;color:var(--sub);min-height:44px;font-variant-numeric:tabular-nums}
+.gh button{font:700 16px/1 var(--no);color:var(--ink)}
+.items{overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.go2,.th{display:grid;grid-template-columns:24px minmax(0,1fr) 38px 54px;gap:0 9px}.th{grid-template-columns:24px minmax(0,1fr) 38px 54px 60px}.th :last-child{text-align:center;margin-left:-9px}
+.th{position:sticky;top:0;z-index:1;background:var(--panel);border-block:1px solid var(--rule);font-size:13px;color:var(--sub);padding:3px 0 3px 16px;text-align:right}.th :first-child{grid-column:1/3;text-align:left}
+.it{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.go2{flex:1;align-items:center;text-align:left;padding:7px 0 8px 16px;white-space:normal}
+.go2 b{font:700 17px/1.3 var(--nm)}.go2 span{display:block;font-size:13px;color:var(--sub);line-height:1.35}
+.go2 i{font:500 19px/1 var(--no);text-align:right;font-variant-numeric:tabular-nums}
+.it.dim b{font-weight:400;color:var(--sub)}.it.dim i{color:var(--sub)}
+.it.on{background:var(--sel);box-shadow:inset 5px 0 var(--go)}.it.on :is(b,i){color:var(--go)}.it.on i{font-weight:700}.it.on span{color:var(--ink)}
+.ph2{width:60px;padding:0;display:grid;place-items:center;flex:none;color:var(--sub)}.ph2 svg{width:20px;height:20px}
+.ph2[aria-expanded=true]{color:var(--go)}
+.pv{padding:14px 16px 10px 49px;border-bottom:1px solid var(--line)}
+.pv svg.fr{display:block;width:min(260px,100%);aspect-ratio:1;border:1px solid var(--rule);outline:3px solid var(--edge);outline-offset:3px;margin:6px;background:var(--sky)}
+.pv p{margin:14px 0 4px;font-size:14px;color:var(--sub)}.pv .seg{margin-left:-8px}.pv .seg button{font:500 17px var(--no)}.pv .seg button[aria-pressed=true]{font-weight:700}
+
+/* 설정: 왼쪽 여백에 소제목, 오른쪽에 항목 */
+#set{z-index:4}.pg{overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#set fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:8px 16px;display:grid;grid-template-columns:70px minmax(0,1fr);column-gap:14px}
+#set fieldset>*{grid-column:2}
+#set legend{float:left;grid-column:1;grid-row:1/9;font:700 15px/1.35 var(--nm);padding:11px 0 0;word-break:keep-all}
+#set fieldset:not(:has(legend)){display:block}
+#set .seg{margin-left:-8px}#set .seg button{padding:0 8px;font-size:15px}
+.lim{display:flex;align-items:center}.lim span{margin-right:auto}.lim b{font-weight:500;color:var(--sub);font-size:15px;margin-left:4px}
+.lim button{width:46px;height:46px;padding:0;font:500 30px/1 var(--no)}
+.wrapc{display:grid;grid-template-columns:1fr 1fr}
+.wrapc button{display:flex;align-items:center;gap:9px;padding:0;color:var(--sub)}.wrapc button[aria-pressed=true]{color:var(--ink)}
+.wrapc button::before,#set input{content:"";flex:none;appearance:none;width:20px;height:20px;margin:0;border:1.5px solid var(--ink);border-radius:0;background:none}
+.wrapc button[aria-pressed=false]::before{border-color:var(--sub)}
+#set .wrapc button[aria-pressed=true]::before,#set input:checked{background:linear-gradient(var(--ink),var(--ink)) center/10px 10px no-repeat}
+#set input{width:24px;height:24px;cursor:pointer}#set input:checked{background-size:14px 14px}
+#set label,.row{display:flex;align-items:center;min-height:48px;cursor:pointer;font-size:16px;gap:10px}
+.row::before,#set label::before{content:"";order:1;flex:1;min-width:16px;border-bottom:2px dotted var(--edge);height:6px}
+#set label input,.row .val{order:2}.val{color:var(--sub);font-size:15px}
+nav button{display:block;width:100%;border-bottom:1px solid var(--line);text-align:left;padding:12px 16px 13px;white-space:normal}
+nav b{font:700 19px/1.3 var(--nm);display:flex;align-items:center;gap:10px}
+nav b::before{content:"";order:1;flex:1;border-bottom:2px dotted var(--edge);height:6px}
+nav b::after{content:"";order:2;border:solid transparent;border-width:6px 0 6px 10px;border-left-color:currentColor}
+nav span{display:block;font-size:14px;color:var(--sub)}
+
+/* 위키 */
+.wkw{position:absolute;inset:6px;z-index:5;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--rule);outline:4px solid var(--bg);box-shadow:0 0 0 5px var(--rule)}
+.wh{display:flex;align-items:center;border-bottom:1px solid var(--rule);padding-left:18px}.wh>span{margin-right:auto;font:italic 500 17px var(--no);color:var(--sub)}
+.wh :is(a,button){min-height:50px;display:inline-flex;align-items:center;padding:0 12px;color:var(--ink);font:700 16px/1 var(--no);text-decoration:none}
+.wb{flex:1;overflow:auto;padding:22px 18px}.wb h3{font:700 30px/1.15 var(--no)}.wb p{margin:0 0 12px;max-width:36em}.wb hr{border:0;border-top:1px solid var(--line);margin:14px 0}.wb .u{font-size:14px;color:var(--sub);margin-top:4px}
+
+@container (max-width:374px){#align.wait{font-size:19px}.bar{grid-template-columns:128px minmax(0,1fr) 74px}.bar button{font-size:21px}.top{padding:0 6px 0 12px}#gear{padding-left:4px}}
+@container (min-width:620px){
+ .grid{grid-template-columns:minmax(0,1fr) 320px}
+ #list{position:static;display:flex;border-left:1px solid var(--line)}
+ #list .x,#find{display:none}
+ #set{left:auto;width:320px;border-left:1px solid var(--line)}
+ .bar{grid-template-columns:168px minmax(0,1fr) 168px}.bar button{font-size:26px}#tn{font-size:22px}
+ .lr strong,.ud strong{font-size:52px}.lr,.ud{font-size:19px}
+ .wkw{inset:26px 346px 26px 26px}
+}
+@container (min-width:1000px){.grid{grid-template-columns:minmax(0,1fr) 372px}#set{width:372px}.wkw{right:398px}}
+.hint,footer{color:var(--sub);font-size:14px;max-width:60em;margin:14px auto 0;padding-inline:16px}
+footer{padding-block:0 32px}
+@media(max-width:640px){#sizes{display:none}}
+@media(prefers-reduced-motion:reduce){#undo.hold::after,#align.fill::after{transition:none}}
+</style>
+</head>
+<body>
+<header class="wrap">
+ <h1>방향 A. 인쇄 성도</h1>
+ <div class="tools">
+  <div class="seg" id="modes" role="group" aria-label="화면 색"><button data-v="paper" aria-pressed="false">낮</button><button data-v="dusk" aria-pressed="true">초저녁</button><button data-v="night" aria-pressed="false">암적응</button></div>
+  <div class="seg" id="sizes" role="group" aria-label="화면 크기"><button data-v="full" aria-pressed="true">창에 맞춤</button><button data-v="tablet" aria-pressed="false">태블릿</button><button data-v="phone" aria-pressed="false">폰</button></div>
+ </div>
+</header>
+
+<div id="stage"><div id="app"><div class="grid">
+ <div class="sky">
+  <div class="top">
+   <div class="state"><b id="state">NOT ALIGNED</b><span id="azalt"></span></div>
+   <button id="undo" aria-label="마지막 정렬 취소, 3초 누르면 전체 리셋" hidden><svg viewBox="0 0 26 26"><path d="M2 10L12 3.5v13z" fill="currentColor"/><path d="M11 10h5.5a5.5 5.5 0 010 11H8" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></button>
+   <button class="sign" id="zout" aria-label="넓게 보기">−</button><span id="fov"></span><button class="sign" id="zin" aria-label="크게 보기">+</button>
+   <button id="gear">설정</button>
+  </div>
+  <div class="chart">
+   <canvas id="cv" role="img" aria-label="오리온자리 부근 별지도"></canvas>
+   <button id="wk" aria-label="위키백과에서 보기">W</button>
+   <div class="ud" id="ud"></div>
+   <div class="lr" id="lr"></div>
+  </div>
+  <div class="bar"><button id="align">ALIGN</button><div id="tn"></div><button id="find">FIND</button></div>
+ </div>
+ <div class="wkw" id="ww" role="dialog" aria-label="위키백과" hidden>
+  <div class="wh"><span id="wl"></span><a id="wg" target="_blank" rel="noopener">TRANSLATE ↗</a><button id="wx" aria-label="위키 닫기">CLOSE</button></div>
+  <div class="wb" id="wb"></div>
+ </div>
+ <aside class="panel" id="list" aria-label="관측 가이드">
+  <div class="ph"><h2>관측 가이드</h2><button id="gt" class="tg" aria-pressed="false">TELRAD</button><button class="x" id="lx">MAP</button></div>
+  <div class="srch"><input type="search" id="qs" placeholder="이름 검색: 장미성운, Rosette, M42" aria-label="한국어나 영어로 천체 검색" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  <div class="gf" id="gf"><div class="sl"><label for="gr">반경 <b id="grv">10°</b><input type="range" id="gr" min="5" max="30" value="10"></label><label for="gm">한계등급 <b id="gmv">9.0</b><input type="range" id="gm" min="40" max="140" value="90"></label></div>
+  <div class="chips" id="chips"></div></div>
+  <div class="gh"><span id="gc"></span><button id="gs">DIST ↕</button></div>
+  <div class="items" id="items"></div>
+ </aside>
+ <aside class="panel" id="set" aria-label="설정">
+  <div class="ph"><button id="back" hidden>← BACK</button><h2 id="st">설정</h2><button id="sx">CLOSE</button></div>
+  <div class="pg" data-p="main">
+   <fieldset><legend>화면 색</legend><div class="seg" id="modes2"><button data-v="paper">낮</button><button data-v="dusk">초저녁</button><button data-v="night">암적응</button></div></fieldset>
+   <fieldset><legend>밝기</legend><div class="lim"><span>별 <b data-lim="s"></b></span><button data-d="-.5" data-k="s" aria-label="어두운 별 줄이기">−</button><button data-d=".5" data-k="s" aria-label="어두운 별 더 보기">+</button></div><div class="lim"><span>대상 <b data-lim="d"></b></span><button data-d="-.5" data-k="d" aria-label="어두운 대상 줄이기">−</button><button data-d=".5" data-k="d" aria-label="어두운 대상 더 보기">+</button></div></fieldset>
+   <fieldset><legend>지도에 표시</legend><div class="wrapc" id="show"><button data-o="o1" aria-pressed="true">별자리</button><button data-o="o2" aria-pressed="true">별 이름</button><button data-o="o3" aria-pressed="false">텔라드 링</button><button data-t="oc" aria-pressed="true">산개성단</button><button data-t="gc" aria-pressed="true">구상성단</button><button data-t="ne" aria-pressed="true">성운</button><button data-t="ga" aria-pressed="true">은하</button><button data-t="pl" aria-pressed="true">행성</button></div>
+   <div class="lim"><span>글자 크기 <b id="fsv">보통</b></span><button data-f="-1" aria-label="글자 작게">−</button><button data-f="1" aria-label="글자 크게">+</button></div></fieldset>
+   <nav><button data-go="obs"><b>관측</b><span>정렬 대상, 관측 목록, 내 천체, AR</span></button><button data-go="dev"><b>위치와 기기</b><span>위치 직접 입력, 화면 켜짐, 확대</span></button><button data-go="help"><b>도움말과 언어</b><span>설명서, 언어, 버전과 진단</span></button></nav>
+  </div>
+  <div class="pg" data-p="obs" data-n="관측" hidden><fieldset><label for="s1">DSO로 정렬 (성운·성단·은하)<input type="checkbox" id="s1" checked></label><label for="s2">AR 모드 (베타)<input type="checkbox" id="s2"></label><div class="row"><span>관측 목록</span><span class="val">없음</span></div><div class="row"><span>내 천체</span><span class="val">편집</span></div></fieldset><fieldset><legend>위키 버튼</legend><div class="seg" id="wo" role="group" aria-label="위키 버튼을 보일 때"><button data-v="no" aria-pressed="false">끔</button><button data-v="day" aria-pressed="true">암적응 때 숨김</button><button data-v="always" aria-pressed="false">항상</button></div></fieldset></div>
+  <div class="pg" data-p="dev" data-n="위치와 기기" hidden><fieldset><div class="row"><span>위치</span><span class="val">자동 (GPS)</span></div><div class="row"><span>위도·경도 직접 입력</span><span class="val">꺼짐</span></div><label for="s3">화면 켜짐 유지<input type="checkbox" id="s3" checked></label><label for="s4">전체 화면<input type="checkbox" id="s4"></label><label for="s5">두 손가락 확대<input type="checkbox" id="s5" checked></label><label for="s6">진동<input type="checkbox" id="s6" checked></label></fieldset></div>
+  <div class="pg" data-p="help" data-n="도움말과 언어" hidden><fieldset><div class="row"><span>사용 설명서</span><span class="val">열기</span></div><div class="row"><span>빠른 시작 다시 보기</span><span class="val">열기</span></div><label for="s7">시작할 때 안내 보기<input type="checkbox" id="s7" checked></label><div class="row"><span>언어</span><span class="val">한국어</span></div><div class="row"><span>앱 새로고침</span><span class="val">실행</span></div><div class="row"><span>버전</span><span class="val">KR v43</span></div><div class="row"><span>진단</span><span class="val">센서·화면 상태</span></div></fieldset></div>
+ </aside>
+</div></div>
+<p class="hint">시안이라 센서 대신 손가락이나 마우스로 움직입니다. 설정의 아래 세 묶음은 모양만 있고, 방위·고도는 서울의 한 시각을 가정한 값입니다.</p></div>
+
+<div hidden><div id="key"></div><div id="sw"></div></div>
+<footer class="wrap">별 위치와 등급은 AstroHopper KR의 목록에서 가져왔습니다. 성운·성단 자료: OpenNGC(CC BY-SA 4.0). 별자리 선은 이 시안을 위해 새로 그렸습니다. 은하수는 위치만 계산했고 폭은 단순하게 그렸습니다.</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),R=Math.PI/180;
+// [적경°, 적위°, 등급, 이름]
+const S=[[48,-29,3.8],[51.2,9,3.6],[51.8,9.7,3.7],[53.2,-9.5,3.7],[55.8,-9.8,3.5],[56.1,32.3,3.8],[56.9,24.1,2.9],[58.5,31.9,2.8],[59.5,40,2.9],[59.5,-13.5,3],[60.2,12.5,3.4],[64.9,15.6,3.7],[65.7,17.5,3.8],[67.2,19.2,3.5],[67.2,15.9,3.4],[69,16.5,.9,'알데바란'],[69.5,-14.3,3.9],[72.5,7,3.2],[72.8,5.6,3.7],[73.6,2.4,3.7],[74.2,33.2,2.7],[75.5,43.8,3],[75.6,41.1,3.7],[76.4,-22.4,3.2],[76.6,41.2,3.2],[77,-5.1,2.8],[78.2,-16.2,3.3],[78.6,-8.2,.2,'리겔'],[79.2,46,.1,'카펠라'],[79.4,-6.8,3.6],[81.1,-2.4,3.4],[81.3,6.3,1.6,'벨라트릭스'],[81.6,28.6,1.7,'엘나스'],[82.1,-20.8,2.8],[83,-.3,2.3,'민타카'],[83.2,-17.8,2.6],[83.8,9.9,3.4],[83.9,-5.9,2.8],[84.1,-1.2,1.7,'알닐람'],[84.4,21.1,3],[84.7,-2.6,3.8],[85.2,-1.9,1.7,'알니타크'],[86.1,-22.4,3.6],[86.7,-14.8,3.6],[86.9,-9.7,2.1,'사이프'],[87.8,-20.9,3.8],[88.8,7.4,.5,'베텔게우스'],[89.1,-14.2,3.7],[89.9,44.9,1.9,'멘칼리난'],[89.9,37.2,2.7],[93.7,22.5,3.3],[95.1,-30.1,3],[95.7,-18,2,'미르잠'],[95.7,22.5,2.9],[97.2,-7,3.8],[99.4,16.4,1.9,'알헤나'],[101,25.1,3.1],[101.3,-16.7,-1.4,'시리우스'],[101.3,12.9,3.4],[103.2,34,3.6],[104.7,-29,1.5,'아다라'],[105.8,-23.8,3],[107.1,-26.4,1.8],[109.5,16.5,3.6],[110,22,3.5],[111,-29.3,2.5],[111.4,27.8,3.8],[111.8,8.3,2.9],[113.6,31.9,1.6,'카스토르'],[114.8,5.2,.4,'프로키온'],[116.1,24.4,3.6],[116.3,28,1.2,'폴룩스'],[117.3,-24.9,3.3],[121.9,-24.3,2.8],[124.1,9.2,3.5]];
+// 별자리 선: 국제천문연맹(IAU)과 Sky & Telescope 성도(위키백과 별자리 그림)와 같은 연결.
+// 출처: Stellarium modern_iau (CC BY-SA 4.0), 별 위치는 HYG 목록
+const L=[
+ [[88.8,7.4],[85.2,-1.9],[86.9,-9.7]],[[85.2,-1.9],[84.1,-1.2],[83,-.3],[81.3,6.3]],[[83,-.3],[81.1,-2.4],[78.6,-8.2]],[[88.8,7.4],[81.3,6.3],[83.8,9.9]],[[83.8,9.9],[88.8,7.4]],[[76.1,15.4],[74.1,13.5],[73.7,10.2],[72.7,8.9],[72.5,7],[81.3,6.3]],[[72.5,7],[72.8,5.6],[73.6,2.4],[74.6,1.7]],[[88.8,7.4],[90.6,9.6],[91.9,14.8]],[[93.0,14.2],[91.0,20.1],[88.6,20.3],[91.9,14.8]], // Ori
+ [[84.4,21.1],[69,16.5],[67.2,15.9],[64.9,15.6],[65.7,17.5],[67.2,19.2],[81.6,28.6]],[[51.8,9.7],[60.8,6.0]],[[51.2,9],[54.2,0.4]],[[64.9,15.6],[60.2,12.5],[51.8,9.7]], // Tau
+ [[81.6,28.6],[74.2,33.2],[76.6,41.2],[79.2,46],[89.9,44.9],[89.9,37.2],[81.6,28.6]],[[76.6,41.2],[75.6,41.1],[75.5,43.8],[79.2,46],[89.9,54.3],[89.9,44.9]], // Aur
+ [[101.3,12.9],[109.5,16.5],[110,22],[106.0,20.6],[99.4,16.4]],[[110,22],[114.0,26.9],[116.1,24.4]],[[114.0,26.9],[116.3,28]],[[114.0,26.9],[111.4,27.8],[107.8,30.2],[113.6,31.9]],[[107.8,30.2],[103.2,34]],[[107.8,30.2],[101,25.1],[97.2,20.2]],[[101,25.1],[95.7,22.5],[93.7,22.5],[91.0,23.3]], // Gem
+ [[95.7,-18],[101.3,-16.7],[107.1,-26.4],[104.7,-29]],[[107.1,-26.4],[111,-29.3]],[[95.7,-18],[99.2,-19.3],[103.5,-24.2],[104.7,-29]],[[101.3,-16.7],[104.0,-17.1],[105.9,-15.6],[103.5,-12.0],[104.0,-17.1]], // CMa
+ [[76.4,-22.4],[78.2,-16.2],[83.2,-17.8],[82.1,-20.8],[76.4,-22.4]],[[79.9,-13.2],[78.2,-16.2],[78.3,-12.9]],[[82.1,-20.8],[86.1,-22.4],[87.8,-20.9],[91.5,-14.9],[89.1,-14.2],[86.7,-14.8],[83.2,-17.8]], // Lep
+ [[114.8,5.2],[111.8,8.3]], // CMi
+ [[100.2,9.9],[98.2,7.3],[95.9,4.6]],[[95.9,4.6],[102.0,2.4],[98.2,7.3]],[[102.0,2.4],[108.0,-0.5],[97.2,-7],[93.7,-6.3]],[[108.0,-0.5],[122.1,-3.0],[115.3,-9.6]], // Mon
+ [[134.6,11.9],[131.2,18.2],[124.1,9.2]],[[131.2,18.2],[130.8,21.5],[131.7,28.8]], // Cnc
+ [[56.1,32.3],[58.5,31.9],[59.7,35.8],[59.5,40],[55.7,47.8],[51.1,49.9],[46.2,53.5],[42.7,55.9],[43.6,52.8],[46.2,53.5]],[[43.6,52.8],[47.3,49.6],[51.1,49.9]],[[47.3,49.6],[47.4,44.9],[47.0,41.0],[59.5,40]],[[47.0,41.0],[46.3,38.8]],[[55.7,47.8],[62.2,47.7],[63.7,48.4],[64.6,50.3],[61.6,50.4]], // Per
+ [[77,-5.1],[71.4,-3.3],[69.1,-3.4],[63.0,-6.8],[59.5,-13.5],[56.5,-12.1],[55.8,-9.8],[53.2,-9.5],[44.1,-8.9]],[[45.6,-23.6],[49.9,-21.8],[53.4,-21.6],[56.7,-23.2],[58.4,-24.6],[60.0,-24.0],[68.4,-29.8],[68.9,-30.6],[66.0,-34.0],[64.5,-33.8],[57.4,-36.2]],[[57.4,-36.2],[54.3,-40.3],[50.0,-43.1],[44.6,-40.3]], // Eri
+ [[84.9,-34.1],[87.7,-35.8]],[[82.8,-35.5],[84.9,-34.1]],[[89.8,-42.8],[87.7,-35.8],[89.4,-35.3],[95.5,-33.4]], // Col
+ [[120.9,-40.0],[121.9,-24.3],[117.3,-24.9],[114.7,-26.8],[113.8,-28.4],[109.3,-37.1],[99.4,-43.2]],[[113.8,-28.4],[116.0,-29.0],[117.0,-25.9],[117.3,-24.9]], // Pup
+ [[139.7,36.8],[136.6,38.5],[135.2,41.8],[125.7,43.2],[111.7,49.2],[104.3,58.4],[94.9,59.0]], // Lyn
+];
+const C=[['오리온자리',86,3.5],['황소자리',73.5,20.5],['마차부자리',82.5,40.5],['쌍둥이자리',106,25],['큰개자리',109,-20],['토끼자리',82,-15],['작은개자리',112,3.5],['외뿔소자리',106,-4],['게자리',129,18],['페르세우스자리',54,41],['에리다누스자리',60,-10],['비둘기자리',87,-36],['고물자리',117,-30],['살쾡이자리',118,49]];
+const T=[
+ {id:'M42',n:'오리온대성운',k:'성운',m:4.0,p:[83.8,-5.4],d:'작은 망원경에서도 날개를 편 듯한 뿌연 빛이 보입니다.'},
+ {id:'M45',n:'플레이아데스',k:'성단',m:1.6,p:[56.8,24.1],d:'맨눈으로도 보이는 푸른 별 무리. 낮은 배율이 좋습니다.'},
+ {id:'M35',n:'쌍둥이자리 성단',k:'성단',m:5.1,p:[92.3,24.3],d:'보름달만 한 넓이에 별이 고르게 흩어져 있습니다.'},
+ {id:'M41',n:'큰개자리 성단',k:'성단',m:4.5,p:[101.5,-20.8],d:'시리우스 바로 아래에 있어 찾기 쉽습니다.'},
+ {id:'M37',n:'마차부자리 성단',k:'성단',m:5.6,p:[88.1,32.6],d:'잔별이 촘촘하게 모인 성단입니다.'},
+ {id:'M36',n:'마차부자리 바람개비 성단',k:'성단',m:6.0,p:[84.1,34.1],d:'작고 밝은 별이 듬성듬성 모여 있습니다.'},
+ {id:'M38',n:'마차부자리 불가사리 성단',k:'성단',m:6.4,p:[82.2,35.9],d:'M36과 가까워 이어서 보기 좋습니다.'},
+ {id:'M78',n:'오리온자리 반사성운',k:'성운',m:8.0,p:[86.7,.1],d:'어두운 하늘에서 희미한 빛 조각으로 보입니다.'},
+ {id:'M1',n:'게성운',k:'성운',m:8.4,p:[83.6,22],d:'초신성이 남긴 잔해. 흐린 타원으로 보입니다.'},
+ {id:'M79',g:1,n:'토끼자리 구상성단',k:'성단',m:8.2,p:[81,-24.5],d:'작고 둥근 솜뭉치처럼 보입니다.'}];
+const GK={베텔게우스:'α',리겔:'β',벨라트릭스:'γ',민타카:'δ',알닐람:'ε',알니타크:'ζ',사이프:'κ',알데바란:'α',카펠라:'α',엘나스:'β',멘칼리난:'β',미르잠:'β',알헤나:'γ',시리우스:'α',아다라:'ε',카스토르:'α',프로키온:'α',폴룩스:'β'};
+const TINT={베텔게우스:'#ffb98a',알데바란:'#ffc08f',폴룩스:'#ffd9a8',카펠라:'#ffeab8',리겔:'#cfe0ff',벨라트릭스:'#c4d8ff',시리우스:'#dce8ff'}; // 초저녁 화면에서만
+const key=p=>p[0]+','+p[1],LV=new Set(L.flat().map(key)),MG=new Map(S.map(s=>[key(s),s[2]])),mg=p=>{if(!MG.has(key(p))){const e=E.find(e=>e[0]===p[0]&&e[1]===p[1]);MG.set(key(p),e?e[2]:3)}return MG.get(key(p))};
+const rad=m=>[8,6.6,5.3,4.1,3,2.1,1.4][Math.max(0,Math.min(6,Math.round(m)+1))]; // 등급 한 칸마다 한 단계
+// 은하 적도(은경 l)를 적경·적위로
+const gal=(l,b)=>{const s=Math.sin,c=Math.cos,u=(122.932-l)*R,n=27.128*R;b*=R;return[(192.859+Math.atan2(c(b)*s(u),s(b)*c(n)-c(b)*s(n)*c(u))/R+360)%360,Math.asin(s(b)*s(n)+c(b)*c(n)*c(u))/R]};
+// 인쇄본처럼 가장자리가 또렷한 단계별 색면. 폭은 완만하게 들쭉날쭉
+const MWP=[9.5,6.2,3].map((w,i)=>{const up=[],lo=[];for(let l=112;l<=282;l+=1.5){const s=Math.sin,a=l*R;up.push(gal(l,w*(1+.2*s(a*7+i)+.13*s(a*17+i*2)+.07*s(a*39+i))));lo.unshift(gal(l,-w*(1+.2*s(a*6+2+i)+.14*s(a*19+i)+.07*s(a*43))))}return[...up,...lo]});
+// 성도 기호: 산개성단 점선 원, 구상성단 원+십자, 성운 네모, 은하 타원
+function sym(c,t,x,y,v,q=1){c.lineWidth=1.3*q;c.setLineDash([]);c.beginPath();
+ if(t.k==='성운'){c.strokeStyle=v('--ne');c.fillStyle=v('--nef');c.rect(x-6.5*q,y-6.5*q,13*q,13*q)}
+ else if(t.k==='은하'){c.strokeStyle=v('--ga');c.fillStyle=v('--gaf');c.ellipse(x,y,9.5*q,4.3*q,-.5,0,7)}
+ else{c.strokeStyle=v(t.g?'--gc':'--oc');c.fillStyle=v('--ocf');c.arc(x,y,7.5*q,0,7)}
+ c.fill();if(t.g){c.moveTo(x-7.5*q,y);c.lineTo(x+7.5*q,y);c.moveTo(x,y-7.5*q);c.lineTo(x,y+7.5*q)}
+ else if(t.k==='성단')c.setLineDash([2.4*q,2.1*q]);
+ c.stroke();c.setLineDash([])}
+// 목록·필터에도 지도와 같은 기호
+const SV={성운:'<rect x="5.5" y="5.5" width="13" height="13" fill="var(--nef)" stroke="var(--ne)"/>',은하:'<ellipse cx="12" cy="12" rx="9.5" ry="4.3" transform="rotate(-29 12 12)" fill="var(--gaf)" stroke="var(--ga)"/>',산개성단:'<circle cx="12" cy="12" r="7.5" fill="var(--ocf)" stroke="var(--oc)" stroke-dasharray="2.4 2.1"/>',구상성단:'<circle cx="12" cy="12" r="7.5" fill="var(--ocf)" stroke="var(--gc)"/><path d="M4.5 12h15M12 4.5v15" stroke="var(--gc)"/>',이중성:'<circle cx="12" cy="12" r="4.6" fill="var(--star)"/><path d="M3 12h18" stroke="var(--star)" stroke-width="1.6"/>',별:'<circle cx="12" cy="12" r="5" fill="var(--star)"/>',별자리:'<path d="M5 18L12 7l7 6" fill="none" stroke="var(--con)" stroke-width="1.6"/><g fill="var(--star)"><circle cx="5" cy="18" r="2.6"/><circle cx="12" cy="7" r="2.6"/><circle cx="19" cy="13" r="2.6"/></g>'},sv=k=>`<svg class="sy" viewBox="0 0 24 24" stroke-width="1.3" aria-hidden="true">${SV[k]}</svg>`;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const E=[[60.8,6.0,3.9],[126.4,-3.9,3.9],[69.1,-3.4,3.9],[115.3,-9.6,3.9],[116.0,-29.0,3.9],[99.2,-19.3,4.0],[62.2,47.7,4.0],[66.0,-34.0,4.0],[87.9,39.1,4.0],[59.7,35.8,4.0],[93.7,-6.3,4.0],[71.4,-3.3,4.0],[106.0,20.6,4.0],[108.7,-26.8,4.0],[63.0,-6.8,4.0],[47.3,49.6,4.0],[74.1,13.5,4.1],[114.0,26.9,4.1],[45.6,-23.6,4.1],[103.5,-12.0,4.1],[84.2,9.3,4.1],[105.9,-15.6,4.1],[63.7,48.4,4.1],[90.6,9.6,4.1],[81.0,-7.8,4.1],[97.2,20.2,4.1],[52.7,12.9,4.1],[56.6,23.9,4.1],[108.0,-0.5,4.2],[91.0,23.3,4.2],[112.3,31.8,4.2],[82.7,5.9,4.2],[119.2,-22.9,4.2],[66.3,22.3,4.2],[56.7,-23.2,4.2],[115.8,28.9,4.2],[61.6,50.4,4.2],[68.9,10.2,4.2],[69.2,41.3,4.2],[77.3,-8.8,4.2],[125.7,43.2,4.2],[53.4,-21.6,4.3],[63.9,8.9,4.3],[69.5,12.5,4.3],[70.6,23.0,4.3],[66.6,22.8,4.3],[54.2,0.4,4.3],[79.9,-13.2,4.3],[56.3,24.5,4.3],[66.4,17.9,4.3],[90.0,45.9,4.3],[54.1,48.2,4.3],[70.1,-19.7,4.3],[83.1,18.6,4.3],[93.8,29.5,4.3],[112.0,8.9,4.3],[98.0,-23.4,4.3],[47.9,19.7,4.3],[72.7,8.9,4.3],[52.6,48.0,4.4],[61.2,22.1,4.4],[73.2,-5.5,4.4],[78.3,-12.9,4.4],[89.4,-35.3,4.4],[104.0,-17.1,4.4],[122.1,-3.0,4.4],[94.1,-35.1,4.4],[109.7,-25.0,4.4],[83.7,9.5,4.4],[88.6,20.3,4.4],[95.9,4.6,4.4],[120.6,2.3,4.4],[117.0,-25.9,4.4],[122.3,-19.2,4.4],[107.8,30.2,4.4],[91.9,14.8,4.4],[99.5,-18.2,4.4],[108.6,-26.4,4.4],[56.5,-12.1,4.4],[63.8,-7.7,4.4],[113.5,-22.3,4.4],[78.1,-11.9,4.5],[93.0,14.2,4.5],[58.6,-3.0,4.5],[78.3,2.9,4.5],[50.1,29.0,4.5],[74.6,1.7,4.5],[97.0,-32.6,4.5],[98.2,7.3,4.5],[66.6,15.6,4.5],[102.0,2.4,4.5],[68.4,-29.8,4.5],[101.0,13.2,4.5],[84.8,4.1,4.5],[87.3,39.2,4.5],[90.0,-3.1,4.5],[114.3,-35.0,4.5],[79.5,33.4,4.5],[98.8,-23.0,4.5],[76.1,-35.5,4.5],[112.4,12.0,4.5],[88.3,27.6,4.6],[83.8,-4.8,4.6],[81.7,3.1,4.6],[64.6,50.3,4.6],[47.8,39.6,4.6],[111.7,49.2,4.6],[120.0,-18.4,4.6],[60.0,-24.0,4.6],[75.8,21.6,4.6],[83.0,-7.3,4.6],[44.8,21.3,4.6],[115.9,-28.4,4.6],[58.4,-24.6,4.6],[73.7,10.2,4.6],[91.0,20.1,4.6],[68.5,14.8,4.7],[76.1,15.4,4.7],[112.7,-31.0,4.7],[113.8,-28.4,4.7],[100.2,9.9,4.7],[103.9,-20.1,4.7],[109.1,-27.9,4.7],[52.3,49.5,4.7],[63.7,40.5,4.7],[69.8,15.9,4.7],[91.5,-14.9,4.7],[123.1,17.6,4.7],[44.7,39.7,4.7],[66.7,14.7,4.7],[79.8,40.1,4.7],[114.6,-25.4,4.7],[120.3,-1.4,4.7],[80.1,-21.2,4.7],[44.9,8.9,4.7],[73.1,14.3,4.7],[82.4,-1.1,4.7],[83.2,32.2,4.7],[80.4,-0.4,4.7],[87.8,37.3,4.7],[122.8,-12.9,4.7],[103.7,13.2,4.7],[52.7,-5.1,4.7],[88.1,1.9,4.8],[119.4,-30.3,4.8],[84.7,-7.2,4.8],[101.8,8.0,4.8],[67.6,16.2,4.8],[75.0,-12.5,4.8],[83.8,-6.0,4.8],[122.1,51.5,4.8],[123.4,-35.9,4.8],[73.2,36.7,4.8],[49.0,-8.8,4.8],[65.4,46.5,4.8],[66.0,17.4,4.8],[75.4,-7.2,4.8],[99.8,42.5,4.8],[77.4,15.6,4.8],[79.4,-34.9,4.8],[89.5,26.0,4.8],[78.4,38.5,4.8],[99.8,-14.1,4.8],[103.4,-20.2,4.8],[113.4,-14.5,4.8],[109.2,-23.3,4.8],[125.3,-33.1,4.8],[49.8,3.4,4.8],[63.5,9.3,4.8],[85.3,16.5,4.8],[49.7,34.2,4.8],[112.5,-23.0,4.8],[49.6,-22.5,4.9],[48.7,21.0,4.9],[63.6,-10.3,4.9],[81.9,21.9,4.9],[87.3,24.6,4.9],[88.3,-33.8,4.9],[109.7,-24.6,4.9],[72.5,37.5,4.9],[81.2,1.8,4.9],[87.4,12.7,4.9],[114.8,34.6,4.9],[116.5,18.5,4.9],[85.6,1.5,4.9],[104.4,45.1,4.9],[68.0,-0.0,4.9],[75.4,-20.1,4.9],[76.9,18.6,4.9],[95.0,-2.9,4.9],[107.6,-4.2,4.9],[107.9,39.3,4.9],[90.5,-10.6,4.9],[91.2,-16.5,4.9],[96.2,49.3,4.9],[64.3,20.6,4.9],[65.1,34.6,4.9],[74.8,37.9,4.9],[119.9,-3.7,4.9],[44.8,35.2,4.9],[110.6,-19.0,4.9],[120.9,27.8,4.9],[85.2,-1.1,5.0],[93.0,16.1,5.0],[50.4,43.3,5.0],[67.1,16.4,5.0],[79.8,22.1,5.0],[55.6,34.0,5.0],[65.1,27.4,5.0],[118.4,26.8,5.0],[76.7,51.6,5.0],[83.8,-5.4,5.0],[83.8,-5.4,5.0],[115.1,-15.3,5.0],[52.0,49.1,5.0],[55.6,-31.9,5.0],[69.7,-12.1,5.0],[80.7,3.5,5.0],[102.7,41.8,5.0],[102.7,-34.4,5.0],[105.7,-4.2,5.0],[111.4,9.3,5.0],[123.3,-15.8,5.0],[81.1,17.4,5],[93.9,-13.7,5],[104.0,-14.0,5],[109.6,49.5,5],[75.5,-26.3,5.0],[78.9,32.7,5.0],[112.5,27.9,5.0],[118.1,-34.7,5.0],[67.2,13.0,5.0],[81.2,37.4,5.0],[72.5,-16.2,5.0],[90.8,-26.3,5.0],[116.5,-14.6,5.0],[49.1,50.9,5.0],[89.8,-9.6,5.0],[94.1,12.3,5.0],[100.8,44.5,5.0],[110.9,25.1,5.0],[114.9,17.7,5.0],[49.8,50.1,5.0],[57.3,24.1,5.0],[80.0,34.0,5.0],[78.9,-26.9,5.1],[80.4,-24.8,5.1],[93.0,-6.6,5.1],[97.0,-4.8,5.1],[113.6,-23.5,5.1],[48.2,-1.2,5.1],[81.1,-0.9,5.1],[104.6,-34.1,5.1],[108.3,16.2,5.1],[112.3,28.1,5.1],[57.1,11.1,5.1],[69.8,15.8,5.1],[72.8,18.8,5.1],[81.9,34.5,5.1],[101.9,-9.0,5.1],[98.4,-1.2,5.1],[110.5,20.4,5.1],[119.8,-23.3,5.1],[44.3,31.9,5.1],[50.7,20.7,5.1],[66.0,9.5,5.1],[58.4,-34.7,5.1],[77.2,-4.5,5.1],[76.7,-4.7,5.1],[110.5,36.8,5.1],[117.9,1.8,5.1],[83.8,-5.4,5.1],[125.0,27.2,5.1],[126.5,7.6,5.1],[52.6,11.3,5.1],[57.4,33.1,5.1],[90.9,19.7,5.1],[105.9,11.0,5.1],[114.3,-4.1,5.1],[116.9,33.4,5.1],[121.3,13.1,5.1],[94.4,-16.8,5.2],[116.7,37.5,5.2],[44.2,-3.7,5.2],[49.7,50.2,5.2],[97.8,-12.4,5.2],[117.9,-13.9,5.2],[65.9,-3.7,5.2],[117.4,-17.2,5.2],[61.7,27.6,5.2],[73.7,11.4,5.2],[77.9,16.0,5.2],[84.9,25.9,5.2],[86.5,-32.3,5.2],[111.2,-16.2,5.2],[91.1,-6.7,5.2],[96.8,0.3,5.2],[68.5,-8.2,5.2],[93.7,19.2,5.2],[100.6,17.6,5.2],[105.6,24.2,5.2],[111.9,21.4,5.2],[61.8,29.0,5.2],[89.7,0.6,5.2],[96.0,-11.5,5.2],[100.5,-9.2,5.2],[44.7,-2.8,5.2],[63.7,10.0,5.2],[69.4,-2.5,5.2],[80.5,41.8,5.2],[98.0,11.5,5.2],[101.9,48.8,5.2],[105.5,-5.7,5.2],[112.0,6.9,5.2],[46.6,-6.1,5.2],[101.1,-31.1,5.2],[111.0,40.7,5.2],[54.1,-17.5,5.2],[56.1,-1.2,5.2],[56.9,-23.9,5.2],[57.6,25.6,5.2],[68.5,-9.0,5.2],[83.9,-4.9,5.2],[101.7,43.6,5.2],[113.0,1.9,5.2],[80.9,-13.9,5.2],[99.4,-32.3,5.2],[116.6,10.8,5.2],[121.1,-32.7,5.2],[46.1,-7.6,5.3],[65.2,15.1,5.3],[87.0,6.5,5.3],[98.8,28.0,5.3],[50.3,21.1,5.3],[66.4,22.2,5.3],[94.9,-7.8,5.3],[113.4,15.8,5.3],[59.2,50.7,5.3],[60.4,-1.5,5.3],[77.0,20.4,5.3],[84.4,-28.7,5.3],[86.9,13.9,5.3],[91.9,-19.2,5.3],[101.7,-14.4,5.3],[102.9,21.8,5.3],[63.4,7.7,5.3],[66.5,31.4,5.3],[80.0,-12.3,5.3],[85.6,-34.7,5.3],[103.9,-22.9,5.3],[109.7,-26.6,5.3],[53.1,46.1,5.3],[70.7,43.4,5.3],[101.5,-14.8,5.3],[116.0,25.8,5.3],[119.6,2.2,5.3],[121.9,21.6,5.3],[116.0,50.4,5.3],[45.7,-7.7,5.3],[50.8,49.2,5.3],[60.9,5.4,5.3],[69.3,1.0,5.3],[83.6,3.8,5.3],[117.3,-24.9,5.3],[126.3,-24.0,5.3],[73.3,2.5,5.3],[73.7,7.8,5.3],[77.0,8.5,5.3],[121.8,-20.6,5.3],[127.9,18.1,5.3],[56.4,6.0,5.3],[64.9,21.8,5.3],[79.8,2.6,5.3],[83.2,-1.6,5.3],[93.9,16.1,5.3],[99.7,39.9,5.3],[113.8,31.0,5.3],[71.5,11.7,5.3],[91.6,38.5,5.3],[111.2,-31.8,5.3],[112.5,49.7,5.3],[61.0,2.8,5.4],[83.4,-1.2,5.4],[87.8,-7.5,5.4],[94.7,-9.4,5.4],[108.6,3.1,5.4],[108.8,-30.7,5.4],[116.4,-34.2,5.4],[122.9,-7.8,5.4],[83.9,24.0,5.4],[91.7,-4.2,5.4],[110.9,-27.8,5.4],[111.2,11.7,5.4],[60.7,-0.3,5.4],[65.2,-20.6,5.4],[65.6,25.6,5.4],[69.8,7.9,5.4],[79.8,33.7,5.4],[118.9,19.9,5.4],[59.0,47.9,5.4],[62.7,26.5,5.4],[71.1,11.1,5.4],[75.0,-10.3,5.4],[94.3,9.9,5.4],[102.2,-15.1,5.4],[67.7,13.7,5.4],[81.8,18.0,5.4],[84.7,30.5,5.4],[99.1,38.4,5.4],[110.8,-31.9,5.4],[106.7,-11.3,5.4],[110.9,-32.2,5.4],[101.2,29.0,5.4],[127.9,-19.6,5.4],[77.3,9.8,5.4],[98.0,-8.2,5.4],[44.3,-23.9,5.4],[57.1,23.4,5.4],[62.6,-6.9,5.4],[85.0,-32.6,5.4],[93.9,12.6,5.4],[103.6,-1.1,5.4],[107.8,-0.3,5.4],[46.4,25.3,5.5],[56.2,24.3,5.5],[61.0,8.2,5.5],[62.3,-16.4,5.5],[70.0,12.2,5.5],[104.4,-24.6,5.5],[113.0,17.1,5.5],[61.1,24.1,5.5],[64.8,50.0,5.5],[69.8,-14.4,5.5],[80.1,41.1,5.5],[82.8,3.3,5.5],[86.5,49.8,5.5],[91.6,-23.1,5.5],[107.6,-27.5,5.5],[108.3,51.4,5.5],[109.1,-15.6,5.5],[45.0,47.2,5.5],[53.0,48.0,5.5],[67.7,15.7,5.5],[82.3,25.2,5.5],[86.9,17.7,5.5],[107.1,15.9,5.5],[118.7,47.6,5.5],[58.2,-5.4,5.5],[79.4,-13.5,5.5],[95.4,-11.8,5.5],[117.0,-12.2,5.5],[118.5,-35.9,5.5],[49.4,44.0,5.5],[59.1,35.1,5.5],[71.9,-16.9,5.5],[87.4,-14.5,5.5],[92.2,-22.4,5.5],[116.5,-6.8,5.5],[50.4,-23.6,5.5],[51.1,24.7,5.5],[64.9,21.1,5.5],[74.1,-5.2,5.5],[77.0,24.3,5.5],[78.7,5.2,5.5],[83.1,17.1,5.5],[89.9,54.3,3.7],[103.5,-24.2,3.9],[134.6,11.9,4.3],[131.2,18.2,3.9],[130.8,21.5,4.7],[131.7,28.8,4.0],[55.7,47.8,3.0],[51.1,49.9,1.8],[46.2,53.5,2.9],[42.7,55.9,3.8],[43.6,52.8,3.9],[47.4,44.9,3.8],[47.0,41.0,2.1],[46.3,38.8,3.3],[44.1,-8.9,3.9],[49.9,-21.8,3.7],[68.9,-30.6,3.8],[64.5,-33.8,3.5],[57.4,-36.2,4.2],[54.3,-40.3,4.6],[50.0,-43.1,4.3],[44.6,-40.3,2.9],[84.9,-34.1,2.6],[87.7,-35.8,3.1],[82.8,-35.5,3.9],[89.8,-42.8,4.0],[95.5,-33.4,3.9],[120.9,-40.0,2.2],[114.7,-26.8,3.8],[109.3,-37.1,2.7],[99.4,-43.2,3.2],[139.7,36.8,3.8],[136.6,38.5,4.6],[135.2,41.8,4.0],[104.3,58.4,4.3],[94.9,59.0,4.4]]; // 4~5.5등급 별
+const SZ={M42:90,M45:110,M35:24,M41:12,M37:11.4,M36:7.2,M38:9.6,M78:4.5,M1:8,M79:7.2}; // 겉보기 크기(분)
+// [번호, 종류, 등급, 적경, 적위, 구상성단, 크기(분)]
+for(const x of [["NGC2232","성단",3.9,97.0,-4.85,0,9.9],["NGC2362","성단",4.1,109.67,-24.95,0,7.2],["M47","성단",4.4,114.15,-14.48,0,19.8],["NGC2281","성단",5.4,102.07,41.08,0,10.8],["M48","성단",5.8,123.43,-5.75,0,28.2],["NGC2169","성단",5.9,92.1,13.96,0,7.2],["M50","성단",5.9,105.67,-8.36,0,14.1],["NGC2301","성단",6,102.94,0.46,0,10.8],["NGC1746","성단",6.1,75.96,23.77,0,18],["M46","성단",6.1,115.45,-14.81,0,21],["NGC1545","성단",6.2,65.23,50.26,0,4.2],["M93","성단",6.2,116.12,-23.85,0,15],["NGC1528","성단",6.4,63.83,51.21,0,9.6],["NGC1647","성단",6.4,71.48,19.1,0,27],["NGC1662","성단",6.4,72.12,10.93,0,13.8],["NGC2354","성단",6.5,108.52,-25.69,0,4.8],["NGC2520","성단",6.5,121.24,-28.15,0,9.3],["NGC2539","성단",6.5,122.65,-12.82,0,12.3],["NGC1342","성단",6.7,52.92,37.38,0,6.3],["NGC2129","성단",6.7,90.28,23.32,0,3.9],["NGC2343","성단",6.7,107.03,-10.62,0,7.5],["NGC2423","성단",6.7,114.28,-13.87,0,11.7],["NGC2439","성단",6.9,115.19,-31.69,0,8.7],["NGC1582","성단",7,67.94,43.78,0,7.8],["NGC1807","성단",7,77.69,16.51,0,5.4],["NGC1857","성단",7,80.02,39.34,0,4.5],["NGC2571","성단",7,124.73,-29.75,0,7.2],["NGC2353","성단",7.1,108.63,-10.27,0,6.6],["NGC2335","성단",7.2,106.71,-10.03,0,8.7],["NGC2360","성단",7.2,109.43,-15.64,0,9],["NGC2251","성단",7.3,98.66,8.37,0,5.7],["NGC2409","성단",7.3,112.9,-17.19,0,0.1],["NGC2482","성단",7.3,118.79,-24.25,0,6.6],["NGC2384","성단",7.4,111.29,-21.02,0,4.8],["NGC2396","성단",7.4,112.01,-11.72,0,6.6],["NGC2567","성단",7.4,124.65,-30.64,0,6],["NGC1893","성단",7.5,80.68,33.41,0,6],["NGC2286","성단",7.5,101.92,-3.15,0,5.4],["NGC1664","성단",7.6,72.77,43.68,0,11.4],["NGC2483","성단",7.6,118.91,-27.89,0,3.3],["NGC2506","성단",7.6,120.01,-10.77,0,10.8],["NGC2533","성단",7.6,121.77,-29.88,0,5.0],["NGC1778","성단",7.7,77.02,37.02,0,4.5],["NGC1817","성단",7.7,78.11,16.68,0,9.3],["NGC2252","성단",7.7,98.68,5.37,0,6.6],["NGC2345","성단",7.7,107.08,-13.19,0,6.9],["NGC2367","성단",7.9,110.02,-21.88,0,5.4],["NGC2414","성단",7.9,113.3,-15.45,0,5.4],["NGC2489","성단",7.9,119.06,-30.06,0,4.2],["NGC2374","성단",8,110.98,-13.26,0,9],["NGC2395","성단",8,111.8,13.61,0,4.6],["NGC1907","성단",8.2,82.02,35.33,0,5.4],["NGC2420","성단",8.3,114.6,21.57,0,7.5],["NGC2421","성단",8.3,114.05,-20.61,0,5.1],["NGC2453","성단",8.3,116.89,-27.19,0,3],["IC2157","성단",8.4,91.2,24.07,0,2.7],["NGC1245","성단",8.4,48.67,47.24,0,11.4],["NGC1513","성단",8.4,62.48,49.52,0,5.1],["NGC2324","성단",8.4,106.03,1.04,0,8.7],["NGC2383","성단",8.4,111.17,-20.95,0,4.2],["NGC2215","성단",8.4,95.21,-7.28,0,8.4],["NGC2194","성단",8.5,93.44,12.81,0,8.7],["NGC2236","성단",8.5,97.42,6.83,0,5.4],["NGC2331","성단",8.5,106.75,27.26,0,4.8],["NGC2158","성단",8.6,91.86,24.1,0,8.4],["NGC2204","성단",8.6,93.88,-18.67,0,6.3],["NGC2186","성단",8.7,93.03,5.46,0,4.2],["NGC2250","성단",8.9,98.46,-5.08,0,5.1],["NGC2299","성단",8.9,102.97,-7.08,0,4.8],["NGC2180","성단",9,92.4,4.71,0,4.2],["NGC2112","성단",9.1,88.44,0.41,0,21],["NGC2254","성단",9.1,98.96,7.67,0,4.2],["NGC2587","성단",9.2,125.85,-29.51,0,6],["NGC2509","성단",9.3,120.2,-19.05,0,4.8],["NGC2141","성단",9.4,90.73,10.45,0,5.4],["NGC2243","성단",9.4,97.39,-31.28,0,5.1],["NGC2266","성단",9.5,100.83,26.97,0,4.2],["NGC2311","성단",9.6,104.45,-4.61,0,6],["NGC2479","성단",9.6,118.78,-17.71,0,6.3],["NGC2355","성단",9.7,109.25,13.75,0,6],["NGC2580","성단",9.7,125.37,-30.29,0,3],["NGC2269","성단",10,100.82,4.62,0,4.8],["NGC2304","성단",10,103.8,17.99,0,4.8],["NGC2432","성단",10.2,115.22,-19.07,0,5.4],["NGC2455","성단",10.2,117.24,-21.3,0,4.5],["NGC2309","성단",10.5,104.02,-7.17,0,5.4],["NGC1605","성단",10.7,68.72,45.27,0,3.3],["NGC2259","성단",10.8,99.59,10.88,0,6],["NGC2192","성단",10.9,93.82,39.86,0,5.4],["NGC2262","성단",11.3,99.91,1.14,0,3.9],["NGC2368","성단",11.8,110.28,-10.37,0,4.5],["NGC2588","성단",11.8,125.79,-32.98,0,3.9],["NGC2319","성단",11.8,105.13,3.04,0,6],["NGC1883","성단",12,81.48,46.49,0,5.7],["NGC1193","성단",12.6,46.48,44.38,0,2.4],["NGC2401","성단",12.6,112.35,-13.97,0,2.7],["NGC1600","은하",8.9,67.92,-5.09,0,3.3],["NGC1399","은하",9.6,54.62,-35.45,0,8.5],["NGC1407","은하",9.7,55.05,-18.58,0,5.7],["NGC1232","은하",9.9,47.44,-20.58,0,6.8],["NGC1380","은하",9.9,54.12,-34.98,0,4.6],["NGC1404","은하",10,54.72,-35.59,0,5.0],["NGC1340","은하",10.3,52.08,-31.07,0,5.1],["NGC1398","은하",10.4,54.72,-26.34,0,7.0],["NGC1300","은하",10.4,49.92,-19.41,0,6.0],["NGC1350","은하",10.5,52.78,-33.63,0,5.2],["NGC1201","은하",10.6,46.03,-26.07,0,3.4],["NGC1532","은하",10.7,63.02,-32.87,0,11.3],["NGC2207","은하",10.7,94.09,-21.37,0,4.9],["NGC1387","은하",10.7,54.24,-35.51,0,3.0],["NGC1395","은하",10.7,54.62,-23.03,0,4.7],["NGC1964","은하",10.8,83.34,-21.95,0,5.2],["NGC1379","은하",10.9,54.02,-35.44,0,2.7],["NGC1385","은하",10.9,54.37,-24.5,0,3.4],["NGC1400","은하",11.0,54.88,-18.69,0,2.8],["NGC1374","은하",11.1,53.82,-35.23,0,2.9],["NGC2280","은하",11.1,101.2,-27.64,0,6.5],["NGC2090","은하",11.2,86.76,-34.25,0,4.5],["NGC1386","은하",11.2,54.19,-36.0,0,3.6],["NGC1353","은하",11.3,53.01,-20.82,0,3.6],["NGC1637","은하",11.4,70.37,-2.86,0,3.2],["NGC1784","은하",11.4,76.36,-11.87,0,4],["NGC1187","은하",11.4,45.66,-22.87,0,4.1],["NGC1744","은하",11.4,74.99,-26.02,0,5.3],["NGC1302","은하",11.4,49.96,-26.06,0,4.3],["NGC1426","은하",11.4,55.7,-22.11,0,2.9],["NGC1332","은하",11.4,51.57,-21.34,0,5.3],["NGC1367","은하",11.5,53.76,-24.93,0,4.9],["NGC1381","은하",11.5,54.13,-35.3,0,2.5],["NGC1389","은하",11.5,54.3,-35.75,0,2.6],["NGC1537","은하",11.5,63.42,-31.65,0,4.3],["NGC1325","은하",11.6,51.11,-21.54,0,4.3],["NGC1425","은하",11.6,55.55,-29.89,0,4.9],["NGC2500","은하",11.6,120.47,50.74,0,2.5],["NGC2537","은하",11.7,123.31,45.99,0,2.1],["NGC2293","은하",11.7,101.93,-26.75,0,4.4],["NGC2139","은하",11.7,90.28,-23.67,0,2.9],["NGC2559","은하",11.7,124.28,-27.46,0,2.8],["NGC1640","은하",11.7,70.56,-20.43,0,2.7],["NGC1156","은하",11.7,44.93,25.24,0,3.0],["NGC1253","은하",11.8,48.54,-2.82,0,4.6],["NGC1255","은하",11.8,48.38,-25.73,0,4.0],["NGC2525","은하",11.8,121.41,-11.43,0,3.1],["NGC2541","은하",11.8,123.67,49.06,0,3.0],["NGC2566","은하",11.8,124.69,-25.5,0,4.0],["NGC2188","은하",11.8,92.54,-34.11,0,5.4],["NGC2292","은하",11.8,101.92,-26.75,0,4.3],["NGC1518","은하",11.8,61.71,-21.17,0,3.5],["NGC2272","은하",11.9,100.67,-27.46,0,2.2],["NGC1427","은하",11.9,55.58,-35.39,0,4.3],["NGC2217","은하",11.9,95.42,-27.23,0,4.6],["NGC2196","은하",12.0,93.04,-21.81,0,2.8],["NGC1241","은하",12.0,47.81,-8.92,0,2.7],["NGC1209","은하",12,46.51,-15.61,0,2.2],["NGC1679","은하",12,72.48,-31.96,0,3.1],["NGC1700","은하",12,74.23,-4.87,0,3.1],["NGC1393","은하",12.0,54.66,-18.43,0,1.9],["NGC1161","은하",12.1,45.31,44.9,0,2.7],["NGC1309","은하",12.1,50.53,-15.4,0,2.4],["NGC1288","은하",12.1,49.3,-32.58,0,2.3],["NGC2344","은하",12.1,108.12,47.17,0,2.1],["NGC1482","은하",12.2,58.66,-20.5,0,2.5],["NGC2342","은하",12.2,107.33,20.64,0,1.2],["NGC2325","은하",12.2,105.67,-28.7,0,4.0],["NGC1832","은하",12.2,78.01,-15.69,0,2.5],["NGC1439","은하",12.2,56.21,-21.92,0,3.0],["NGC2487","은하",12.2,119.59,25.15,0,1.7],["NGC1351","은하",12.3,52.65,-34.85,0,3.4],["NGC2339","은하",12.3,107.09,18.78,0,2.4],["NGC1521","은하",12.3,62.08,-21.05,0,3.2],["NGC1421","은하",12.4,55.62,-13.49,0,3.5],["IC2006","은하",12.4,58.62,-35.97,0,2.4],["NGC2563","은하",12.4,125.15,21.07,0,2.0],["IC2367","은하",12.4,126.04,-18.78,0,2.5],["NGC1375","은하",12.4,53.82,-35.27,0,2.3],["IC1953","은하",12.4,53.42,-21.48,0,2.3],["NGC1380A","은하",12.4,54.2,-34.74,0,2.8],["NGC1406","은하",12.4,54.85,-31.32,0,4.5],["NGC1357","은하",12.4,53.32,-13.66,0,3.4],["NGC2179","은하",12.4,92.01,-21.75,0,2.0],["NGC2223","은하",12.5,96.15,-22.84,0,2.8],["NGC1383","은하",12.5,54.41,-18.34,0,2],["NGC1415","은하",12.5,55.24,-22.56,0,3.7],["NGC1275","은하",12.5,49.95,41.51,0,2.2],["NGC1440","은하",12.5,56.26,-18.27,0,2.6],["IC2311","은하",12.5,124.69,-25.37,0,2.1],["NGC1436","은하",12.5,55.9,-35.85,0,3.0],["IC1993","은하",12.5,56.77,-33.71,0,2.8],["NGC1174","은하",12.5,46.38,42.84,0,3.6],["NGC1620","은하",12.5,69.16,0.14,0,3.5],["NGC1723","은하",12.5,74.86,-10.98,0,3.0],["NGC1954","은하",12.5,83.2,-14.06,0,3.6],["NGC2415","은하",12.5,114.24,35.24,0,0.8],["NGC2380","은하",12.5,110.98,-27.53,0,2.5],["NGC1337","은하",12.5,52.02,-8.39,0,4.9],["IC2163","은하",12.6,94.12,-21.38,0,3.4],["NGC2552","은하",12.6,124.84,50.01,0,3.0],["IC421","은하",12.6,83.04,-7.92,0,3.0],["NGC1638","은하",12.6,70.4,-1.81,0,2.1],["NGC1889","은하",12.6,80.65,-11.5,0,0.6],["NGC2535","은하",12.6,122.81,25.21,0,1.9],["NGC1179","은하",12.6,45.66,-18.9,0,3.7],["NGC1359","은하",12.6,53.45,-19.49,0,1.5],["NGC2208","은하",12.6,95.64,51.91,0,1.7],["IC2233","은하",12.6,123.5,45.74,0,2.9],["NGC1339","은하",12.6,52.03,-32.29,0,2.0],["IC1870","은하",12.7,44.47,-2.35,0,1.6],["NGC1800","은하",12.7,76.61,-31.95,0,1.6],["NGC2076","은하",12.7,86.7,-16.78,0,2.5],["NGC2543","은하",12.7,123.24,36.25,0,2.4],["IC438","은하",12.8,88.25,-17.88,0,2.8],["NGC1292","은하",12.8,49.56,-27.61,0,2.9],["NGC1167","은하",12.8,45.43,35.21,0,1.8],["NGC1507","은하",12.8,61.11,-2.19,0,3.8],["NGC1843","은하",12.8,78.53,-10.63,0,1.8],["NGC1394","은하",12.8,54.78,-18.29,0,1.5],["NGC1325A","은하",12.8,51.2,-21.34,0,1.9],["NGC1218","은하",12.8,47.11,4.11,0,1.4],["NGC1461","은하",12.8,57.11,-16.39,0,2.9],["NGC1979","은하",12.8,83.5,-23.31,0,1.9],["NGC1667","은하",12.9,72.15,-6.32,0,1.9],["NGC2263","은하",12.9,99.62,-24.85,0,2.9],["NGC1172","은하",12.9,45.4,-14.84,0,2.3],["NGC2341","은하",12.9,107.3,20.6,0,0.8],["IC335","은하",12.9,53.88,-34.45,0,2.6],["IC2158","은하",12.9,91.32,-27.86,0,1.4],["NGC1376","은하",12.9,54.27,-5.04,0,1.9],["NGC1417","은하",12.9,55.49,-4.7,0,2.5],["NGC1642","은하",12.9,70.73,0.62,0,1.7],["NGC1653","은하",12.9,71.45,-2.39,0,1.8],["NGC2501","은하",12.9,119.63,-14.35,0,1.7],["NGC2532","은하",12.9,122.56,33.96,0,1.7],["NGC2206","은하",12.9,94.0,-26.77,0,2.5],["NGC1382","은하",12.9,54.29,-35.2,0,2.0],["NGC2089","은하",12.9,86.96,-17.6,0,2.2],["NGC1366","은하",12.9,53.47,-31.19,0,2.0],["NGC2283","은하",12.9,101.47,-18.21,0,2.8],["IC456","은하",13.0,105.07,-30.16,0,2.3],["NGC1199","은하",13.0,45.91,-15.61,0,2.8],["NGC1452","은하",13.0,56.34,-18.63,0,2.4],["IC302","은하",13,48.21,4.71,0,1.8],["IC382","은하",13,69.48,-9.52,0,2.0],["IC402","은하",13,76.56,-9.11,0,1.3],["NGC1160","은하",13,45.31,44.96,0,2.4],["NGC1162","은하",13,44.73,-12.4,0,1.6],["NGC1200","은하",13,45.98,-11.99,0,2.9],["NGC1247","은하",13,48.06,-10.48,0,3.5],["NGC1453","은하",13,56.61,-3.97,0,2.5],["NGC1575","은하",13,66.59,-10.1,0,1.5],["NGC1622","은하",13,69.15,-3.19,0,2.9],["NGC1625","은하",13,69.28,-3.3,0,2.6],["NGC1659","은하",13,71.62,-4.79,0,1.5],["NGC1684","은하",13,73.13,-3.11,0,2.5],["NGC1720","은하",13,74.84,-7.86,0,2.0],["NGC1721","은하",13,74.82,-11.12,0,1.6],["NGC1725","은하",13,74.85,-11.13,0,1.4],["NGC1726","은하",13,74.92,-7.76,0,2.9],["NGC1728","은하",13,74.87,-11.12,0,1.2],["NGC1730","은하",13,74.88,-15.82,0,2.3],["NGC1752","은하",13,75.54,-8.24,0,3.0],["NGC1888","은하",13,80.64,-11.5,0,3.3],["NGC1924","은하",13,82.01,-5.31,0,1.6],["NGC2578","은하",13.0,125.35,-13.32,0,2.2],["NGC1358","은하",13.1,53.42,-5.09,0,2.1],["NGC2330","은하",13.1,107.37,50.15,0,0.7],["NGC2337","은하",13.1,107.56,44.46,0,2.2],["NGC2444","은하",13.1,116.72,39.03,0,1.1],["NGC2445","은하",13.1,116.73,39.02,0,1.9],["NGC2493","은하",13.1,120.1,39.83,0,1.9],["NGC1531","은하",13.1,63.0,-32.85,0,1.5],["NGC1336","은하",13.1,51.63,-35.71,0,2.0],["NGC2106","은하",13.1,87.69,-21.57,0,2.4],["NGC1412","은하",13.1,55.12,-26.86,0,1.1],["NGC1879","은하",13.1,79.95,-32.14,0,2.4],["NGC2271","은하",13.2,100.72,-23.48,0,1.8],["NGC1779","은하",13.2,76.33,-9.15,0,2.7],["IC343","은하",13.2,55.03,-18.44,0,1.5],["NGC1169","은하",13.2,45.89,46.39,0,3.3],["NGC1691","은하",13.2,73.66,3.27,0,1.5],["NGC1729","은하",13.2,75.07,-3.35,0,1.8],["NGC2545","은하",13.2,123.56,21.36,0,1.9],["NGC2574","은하",13.2,125.2,-8.92,0,2.2],["NGC2267","은하",13.2,100.22,-32.48,0,1.7],["NGC1373","은하",13.3,53.75,-35.17,0,1.2],["NGC2486","은하",13.3,119.49,25.16,0,1.5],["NGC1354","은하",13.3,53.12,-15.22,0,2.6],["NGC1438","은하",13.3,56.32,-23.0,0,2.0],["NGC1211","은하",13.3,46.72,0.79,0,1.5],["NGC1222","은하",13.3,47.24,-2.96,0,1.6],["NGC1285","은하",13.3,49.47,-7.3,0,1.6],["NGC1587","은하",13.3,67.67,0.66,0,2.1],["NGC1594","은하",13.3,67.72,-5.8,0,1.7],["NGC2485","은하",13.3,119.2,7.48,0,1.6],["NGC1401","은하",13.3,54.84,-22.72,0,2.5],["NGC1391","은하",13.3,54.72,-18.35,0,1.2],["NGC1329","은하",13.4,51.51,-17.59,0,1.6],["NGC1377","은하",13.4,54.16,-20.9,0,2.1],["NGC1314","은하",13.4,50.67,-4.19,0,1.5],["NGC1627","은하",13.4,69.41,-4.89,0,1.6],["NGC1681","은하",13.4,72.96,-5.8,0,1.2],["NGC2227","은하",13.4,96.49,-22.0,0,2.3],["NGC2476","은하",13.4,119.19,39.93,0,1.3],["NGC2481","은하",13.4,119.31,23.77,0,1.4],["IC2143","은하",13.4,86.72,-18.73,0,1.9],["NGC1993","은하",13.4,83.86,-17.82,0,1.6],["IC2152","은하",13.4,89.47,-23.18,0,1.6],["NGC1370","은하",13.4,53.81,-20.37,0,1.5],["NGC1427A","은하",13.4,55.04,-35.62,0,2.3],["NGC2073","은하",13.4,86.47,-22.0,0,1.4],["NGC2124","은하",13.4,89.47,-20.08,0,2.8],["NGC1315","은하",13.5,50.78,-21.38,0,1.6],["NGC2538","은하",13.5,122.85,3.63,0,1.6],["IC347","은하",13.5,55.64,-4.3,0,1.4],["NGC1153","은하",13.5,44.54,3.36,0,1.2],["NGC1219","은하",13.5,47.12,2.11,0,1.2],["NGC1248","은하",13.5,48.2,-5.22,0,1.2],["NGC1586","은하",13.5,67.66,0.3,0,1.7],["NGC1618","은하",13.5,69.03,-3.15,0,2.1],["NGC1635","은하",13.5,70.03,0.55,0,1.5],["NGC1666","은하",13.5,72.14,-6.57,0,1.4],["NGC1678","은하",13.5,72.9,-2.62,0,1.3],["NGC1762","은하",13.5,75.9,1.57,0,1.8],["NGC2389","은하",13.5,112.27,33.86,0,1.6],["NGC2435","은하",13.5,116.06,31.65,0,2.2],["NGC2528","은하",13.5,121.85,39.19,0,1.4],["NGC2554","은하",13.5,124.47,23.47,0,2.0],["NGC2555","은하",13.5,124.48,0.75,0,1.9],["NGC2110","은하",13.5,88.05,-7.46,0,1.8],["IC346","은하",13.5,55.44,-18.27,0,1.9],["NGC1362","은하",13.5,53.47,-20.28,0,1.3],["IC1952","은하",13.6,53.36,-23.71,0,2.6],["IC1898","은하",13.6,47.58,-22.4,0,3.7],["NGC2295","은하",13.6,101.85,-26.74,0,2.3],["IC2040","은하",13.6,63.25,-32.55,0,1.4],["IC401","은하",13.6,76.08,-10.08,0,1.8],["IC2104","은하",13.6,74.08,-15.8,0,2.1],["IC2199","은하",13.6,113.73,31.28,0,1.0],["NGC1171","은하",13.6,46.0,43.4,0,1.8],["NGC2274","은하",13.6,101.82,33.57,0,1.8],["NGC2296","은하",13.6,102.16,-16.9,0,1.2],["NGC2592","은하",13.6,126.78,25.97,0,1.5],["IC2147","은하",13.6,85.87,-30.5,0,1.6],["NGC1306","은하",13.6,50.26,-25.51,0,1.1],["NGC1459","은하",13.6,56.74,-25.52,0,1.8],["NGC1886","은하",13.6,80.45,-23.81,0,3.2],["NGC1701","은하",13.6,73.96,-29.88,0,1.2],["NGC1812","은하",13.6,77.22,-29.25,0,1.3],["NGC1165","은하",13.7,44.7,-32.1,0,2.3],["NGC1272","은하",13.7,49.84,41.49,0,2.5],["NGC1345","은하",13.7,52.38,-17.78,0,1.3],["NGC2049","은하",13.7,85.81,-30.08,0,2.1],["IC2007","은하",13.7,58.84,-28.16,0,1.3],["NGC1207","은하",13.7,47.06,38.38,0,1.7],["NGC1210","은하",13.7,46.69,-25.72,0,1.2],["NGC1253A","은하",13.7,48.6,-2.8,0,1.0],["NGC1738","은하",13.7,75.44,-18.16,0,1.4],["NGC1741","은하",13.7,75.41,-4.26,0,1.2],["NGC1819","은하",13.7,77.94,5.2,0,1.5],["NGC2211","은하",13.7,94.63,-18.54,0,1.4],["NGC2216","은하",13.7,95.38,-22.09,0,1.4],["NGC2418","은하",13.7,114.16,17.88,0,1.6],["NGC2513","은하",13.7,120.6,9.41,0,1.9],["NGC2524","은하",13.7,122.04,39.16,0,1.5],["NGC1242","은하",13.7,47.83,-8.9,0,1.1],["NGC1781","은하",13.7,76.98,-18.19,0,1.3],["NGC1338","은하",13.7,52.23,-12.15,0,1.3],["NGC1519","은하",13.7,62.03,-17.19,0,2.5],["NGC1347 NED1","은하",13.7,52.42,-22.28,0,1.0],["NGC1474","은하",13.8,58.63,10.71,0,1.0],["NGC1428","은하",13.8,55.59,-35.15,0,1.5],["NGC1591","은하",13.8,67.38,-26.71,0,1.4],["IC1919","은하",13.8,51.51,-32.89,0,1.7],["IC2106","은하",13.8,74.14,-28.5,0,1.8],["NGC1361","은하",13.8,53.57,-6.26,0,1.2],["IC284","은하",13.8,46.54,42.37,0,4.3],["IC1892 NED1","은하",13.8,47.11,-23.06,0,1.8],["NGC1175","은하",13.8,46.13,42.34,0,1.8],["NGC1189","은하",13.8,45.85,-15.62,0,1.4],["NGC1289","은하",13.8,49.71,-1.97,0,1.8],["NGC1589","은하",13.8,67.69,0.86,0,3.1],["NGC2365","은하",13.8,110.59,22.08,0,2.8],["NGC2565","은하",13.8,124.95,22.03,0,1.7],["NGC2577","은하",13.8,125.68,22.55,0,1.6],["IC2121","은하",13.8,79.94,-25.06,0,1.9],["IC2129","은하",13.8,82.96,-23.15,0,1.8],["NGC1636","은하",13.8,70.17,-8.61,0,1.2],["IC387","은하",13.8,70.43,-7.09,0,1.6],["NGC1299","은하",13.8,50.04,-6.26,0,1.2],["IC1900","은하",13.9,48.98,37.15,0,0.8],["NGC1403","은하",13.9,54.8,-22.39,0,1.5],["IC2059","은하",13.9,65.11,-31.72,0,1.3],["NGC1319","은하",13.9,50.99,-21.53,0,1.5],["NGC1713","은하",13.9,74.73,0.49,0,1.3],["NGC1542","은하",13.9,64.31,4.78,0,1.2],["IC416","은하",13.9,80.98,-17.26,0,1.4],["IC2327","은하",13.9,125.37,3.17,0,1.2],["NGC1233","은하",13.9,48.14,39.32,0,1.5],["NGC1280","은하",13.9,49.49,0.17,0,0.9],["NGC1671","은하",13.9,72.39,0.25,0,1.3],["NGC1821","은하",13.9,77.94,-15.13,0,1.3],["NGC2303","은하",13.9,104.07,45.49,0,1.5],["NGC2320","은하",13.9,106.43,50.58,0,1.5],["NGC2340","은하",13.9,107.8,50.17,0,3.2],["NGC2424","은하",13.9,115.16,39.23,0,3.4],["NGC2595","은하",13.9,126.93,21.48,0,1.7],["IC2137","은하",13.9,83.59,-23.53,0,1.3],["NGC1128 NED2","은하",13.9,44.42,6.03,0,0.8],["NGC1716","은하",13.9,74.56,-20.36,0,1.3],["NGC2536","은하",13.9,122.82,25.18,0,0.7],["IC1895","은하",13.9,47.4,-25.25,0,1.4],["NGC1416","은하",13.9,55.26,-22.72,0,1.5],["NGC1363","은하",14.0,53.71,-9.84,0,0.9],["NGC1402","은하",14.0,54.88,-18.53,0,0.9],["NGC2581","은하",14.0,126.13,18.6,0,1.0],["NGC1258","은하",14.0,48.52,-21.77,0,1.4],["NGC1297","은하",14.0,49.81,-19.1,0,2.4],["NGC1422","은하",14.0,55.38,-21.68,0,2.5],["NGC1614","은하",14.0,68.5,-8.58,0,1.3],["NGC2329","은하",14.0,107.28,48.62,0,1.4],["IC441","은하",14,90.68,-12.5,0,1.2],["IC503","은하",14,125.54,3.27,0,1.3],["IC2196","은하",14,113.54,31.41,0,1.7],["NGC1195","은하",14,45.89,-12.04,0,0.6],["NGC1196","은하",14,45.9,-12.08,0,1.5],["NGC1198","은하",14,46.56,41.85,0,2.0],["NGC1208","은하",14,46.55,-9.54,0,2.2],["NGC1215","은하",14,46.79,-9.59,0,1.7],["NGC1238","은하",14,47.72,-10.75,0,1.5],["NGC1262","은하",14,48.89,-15.88,0,0.9],["NGC1266","은하",14,49.0,-2.43,0,1.5],["NGC1284","은하",14,49.44,-10.29,0,1.9],["NGC1320","은하",14,51.2,-3.04,0,1.9],["NGC1324","은하",14,51.26,-5.75,0,2.4],["NGC1441","은하",14,56.43,-4.09,0,1.9],["NGC1550","은하",14,64.91,2.41,0,1.7],["NGC1628","은하",14,69.4,-4.71,0,1.9],["NGC1645","은하",14,71.03,-5.47,0,2.2],["NGC1646","은하",14,71.1,-8.53,0,1.5],["NGC1650","은하",14,71.3,-15.87,0,2.4],["NGC1656","은하",14,71.47,-5.14,0,1.7],["NGC1665","은하",14,72.07,-5.43,0,1.8],["NGC1682","은하",14,73.08,-3.11,0,1.0],["NGC1686","은하",14,73.23,-15.35,0,1.9],["NGC1692","은하",14,73.85,-20.57,0,1.4],["NGC1710","은하",14,74.32,-15.29,0,1.6],["NGC2332","은하",14,107.39,50.18,0,1.7],["NGC2507","은하",14,120.41,15.71,0,1.5],["NGC2517","은하",14,120.7,-12.32,0,1.7],["NGC2561","은하",14,124.9,4.66,0,1.1],["NGC2562","은하",14,125.1,21.13,0,1.0],["NGC2590","은하",14,126.26,0.59,0,2.1],["NGC1980","성운",2.5,83.86,-5.91,0,9.3],["NGC2264","성운",3.9,100.24,9.9,0,11.4],["NGC1981","성운",4.2,83.79,-4.43,0,9],["NGC2239","성운",4.8,97.98,4.94,0,9.3],["NGC1499","성운",5,60.81,36.37,0,160],["NGC1788","성운",5.8,76.72,-3.34,0,2],["NGC2238","성운",6,97.67,5.01,0,80],["NGC2175","성운",6.8,92.41,20.49,0,5.4],["NGC1973","성운",7,83.77,-4.73,0,5],["NGC1975","성운",7,83.82,-4.69,0,10],["IC444","성운",7.0,94.64,23.31,0,8],["IC447","성운",7.7,97.75,9.9,0,25],["NGC2071","성운",8,86.78,0.29,0,7],["NGC2247","성운",8.5,98.27,10.32,0,2],["M43","성운",9,83.88,-5.27,0,20],["NGC2182","성운",9,92.38,-6.33,0,3],["NGC1360","성운",9.4,53.31,-25.87,0,6.4],["NGC2440","성운",9.4,115.48,-18.21,0,0.3],["IC418","성운",9.4,81.87,-12.7,0,0.2],["NGC1999","성운",9.5,84.11,-6.72,0,2],["NGC1535","성운",9.6,63.57,-12.74,0,0.3],["NGC2392","성운",9.6,112.29,20.91,0,0.3],["NGC1555","성운",10.0,65.5,19.54,0,1.8],["IC405","성운",10,79.12,34.36,0,50],["NGC2282","성운",10,101.71,1.32,0,3],["NGC1931","성운",10.1,82.86,34.25,0,4.8],["NGC1514","성운",10.2,62.32,30.78,0,2.2],["IC2165","성운",10.5,95.43,-12.99,0,0.1],["IC2149","성운",10.8,89.1,46.1,0,0.1],["NGC2438","성운",10.8,115.46,-14.74,0,1.1],["NGC1333","성운",10.9,52.23,31.37,0,19.5],["IC434","성운",11,85.25,-2.45,0,90],["NGC2245","성운",11,98.17,10.16,0,2],["NGC2371","성운",11.2,111.39,29.49,0,0.7],["IC2003","성운",11.4,59.09,33.87,0,0.1],["IC2067","성운",11.5,67.71,35.45,0,0],["NGC2022","성운",11.6,85.53,9.09,0,0.3],["NGC2346","성운",11.6,107.35,0.81,0,0.9],["NGC1624","성운",11.8,70.15,50.46,0,3],["NGC2261","성운",11.8,99.79,8.74,0,2],["IC351","성운",11.9,56.89,35.05,0,0.1],["IC443","성운",12,94.16,22.53,0,50],["NGC2452","성운",12,116.86,-27.33,0,0.3],["IC466","성운",12.1,107.16,-4.32,0,1],["NGC1985","성운",12.7,84.45,31.99,0,0.7],["NGC2185","성운",12.9,92.75,-6.23,0,2],["NGC2419","성단",10.1,114.53,38.88,1,4.5]])T.push({id:x[0],n:x[0],k:x[1],m:x[2],p:[x[3],x[4]],g:x[5],z:x[6],d:''});
+const KO={"NGC2301":["큰새 성단","Great Bird Cluster"],"NGC2360":["캐롤라인 성단","Caroline's Cluster"],"NGC2264":["크리스마스트리 성단","Christmas Tree Cluster"],"NGC1499":["캘리포니아성운","California Nebula"],"NGC2238":["장미성운","Rosette Nebula"],"M43":["드 메랑 성운","De Mairan's Nebula"],"NGC2392":["에스키모성운","Eskimo Nebula"],"NGC1555":["하인드 변광성운","Hind's Variable Nebula"],"IC405":["불꽃별성운","Flaming Star Nebula"],"NGC2261":["허블 변광성운","Hubble's Variable Nebula"],"IC434":["말머리성운 부근","Horsehead Nebula"],"NGC2537":["곰발바닥 은하","Bear Paw Galaxy"],"NGC1275":["페르세우스 A","Perseus A"],"NGC1980":["오리온 칼 아래쪽","Lower Sword"],"NGC1981":["오리온 칼 위쪽","Upper Sword"],"IC443":["해파리성운","Jellyfish Nebula"],"M42":["","Orion Nebula"],"M45":["","Pleiades"],"M1":["","Crab Nebula"],"M36":["","Pinwheel Cluster"],"M38":["","Starfish Cluster"]},SE={"베텔게우스":"Betelgeuse","리겔":"Rigel","벨라트릭스":"Bellatrix","민타카":"Mintaka","알닐람":"Alnilam","알니타크":"Alnitak","사이프":"Saiph","알데바란":"Aldebaran","카펠라":"Capella","엘나스":"Elnath","멘칼리난":"Menkalinan","미르잠":"Mirzam","알헤나":"Alhena","시리우스":"Sirius","아다라":"Adhara","카스토르":"Castor","프로키온":"Procyon","폴룩스":"Pollux"},CE={"오리온자리":"Orion","황소자리":"Taurus","마차부자리":"Auriga","쌍둥이자리":"Gemini","큰개자리":"Canis Major","토끼자리":"Lepus","작은개자리":"Canis Minor","외뿔소자리":"Monoceros","게자리":"Cancer","페르세우스자리":"Perseus","에리다누스자리":"Eridanus","비둘기자리":"Columba","고물자리":"Puppis","살쾡이자리":"Lynx"};
+for(const t of T){t.z=SZ[t.id]||t.z;const a=KO[t.id];if(a){t.n=a[0]||t.n;t.e=a[1]}}
+// 이름 규칙: 별은 영어, 별자리는 한글, 성운·성단·은하는 번호 + 한글 이름. 별의 한글 이름은 검색에만 쓴다
+const ALT={베텔게우스:'베텔기우스',카스토르:'캐스터'},no=t=>t.id.replace(/^(NGC|IC)(\d)/,'$1 $2'),full=t=>t.k.startsWith('별')?t.n:t.n===t.id?no(t):no(t)+' '+t.n;
+const X=[...S.filter(s=>s[3]).map(s=>({id:SE[s[3]],n:SE[s[3]],al:[s[3],ALT[s[3]]],k:'별',m:s[2],p:[s[0],s[1]]})),...C.map(c=>({id:CE[c[0]],n:c[0],e:CE[c[0]],k:'별자리',p:[c[1],c[2]]}))];
+const OPT={o1:true,o2:true,o3:false,oc:true,gc:true,ne:true,ga:true,pl:true},ty=t=>t.k==='성운'?'ne':t.k==='은하'?'ga':t.g?'gc':'oc',FS=['작게','보통','크게','아주 크게'],lim={s:4,d:6},LR={s:[2,5.5],d:[4,10]},vis=t=>t===tg||t.m<=lim.d&&OPT[ty(t)];
+let fs=1;
+const cv=$('cv'),g=cv.getContext('2d');
+let ra=92,de=9,fov=52,tg=T[0],gk=new Set(['산개성단','구상성단','성운','은하']),gR=10,gM=9,near1=true,pv=null,pf=1,st='idle',pick=null,recs=[],undone=false,slew=0,hits=[],W=0,H=0;
+
+function proj(a,d){ // 평사도법, 동쪽이 왼쪽
+ const x=(a-ra)*R,s=Math.sin,c=Math.cos,q=2/(1+s(de*R)*s(d*R)+c(de*R)*c(d*R)*c(x)),k=Math.min(W,H)/(fov*R);
+ return [W/2-k*q*c(d*R)*s(x),cy()-k*q*(c(de*R)*s(d*R)-s(de*R)*c(d*R)*c(x))]}
+function cy(){return H/2}
+function off(p){const c=Math.cos,s=Math.sin,x=(p[0]-ra)*R,a=-c(p[1]*R)*s(x),b=c(de*R)*s(p[1]*R)-s(de*R)*c(p[1]*R)*c(x);
+ const z=s(de*R)*s(p[1]*R)+c(de*R)*c(p[1]*R)*c(x),h=Math.hypot(a,b)||1e-9,dist=Math.atan2(h,z)/R;return{x:a/h*dist,y:b/h*dist,dist}}
+
+// 도곽: 바깥 글자 자리 + 눈금띠. 지도는 F만큼 안쪽에 그린다
+const F=22,BAR=5,inn=q=>q[0]>F&&q[0]<W-F&&q[1]>F&&q[1]<H-F;
+function inv(sx,sy){const s=Math.sin,c=Math.cos,k=Math.min(W,H)/(fov*R),X=W/2-sx,Y=cy()-sy,p=Math.hypot(X,Y)||1e-9,a=2*Math.atan(p/2/k);
+ return[ra+Math.atan2(X*s(a),p*c(de*R)*c(a)-Y*s(de*R)*s(a))/R,Math.asin(c(a)*s(de*R)+Y*s(a)*c(de*R)/p)/R]}
+function frame(v){
+ const x0=F,y0=F,x1=W-F,y1=H-F,rule=v('--rule'),wide=fov>32,sD=fov>45?5:fov>22?2:1,sA=fov>45?5:fov>22?2.5:1.25,gD=wide?10:5,gA=wide?15:7.5;
+ g.fillStyle=v('--bg');g.fillRect(0,0,W,F);g.fillRect(0,y1,W,F);g.fillRect(0,0,F,H);g.fillRect(x1,0,F,H);
+ g.strokeStyle=rule;g.lineWidth=1;g.strokeRect(x0-.5,y0-.5,x1-x0+1,y1-y0+1);g.strokeRect(x0-BAR-.5,y0-BAR-.5,x1-x0+2*BAR+1,y1-y0+2*BAR+1);
+ g.font='500 13px "STIX Two Text",serif';g.textAlign='center';
+ const run=(n,at,i,st,gr,box,text)=>{let a=Math.floor(at(0)[i]/st),b=Math.floor(at(0)[i]/gr),from=0,last=-99;
+  for(let t=1;t<=n;t++){const q=at(t)[i],A=Math.floor(q/st),B=Math.floor(q/gr);
+   if(A!==a||t===n){g.fillStyle=rule;if(a&1)box(from,t-from);from=t;a=A}
+   if(B!==b){if(t>16&&t<n-16&&t-last>44){g.fillStyle=v('--sub');text(t,Math.max(B,b)*gr);last=t}b=B}}};
+ const hr=a=>{a=(a+360)%360;const m=Math.round(a*4);return Math.floor(m/60)+'h'+(m%60?m%60+'m':'')},dg=d=>(d>0?'+':d<0?'−':'')+Math.abs(d)+'°';
+ run(x1-x0,t=>inv(x0+t,y0),0,sA,gA,(a,w)=>g.fillRect(x0+a,y0-BAR,w,BAR),(t,a)=>g.fillText(hr(a),x0+t,y0-BAR-4));
+ run(x1-x0,t=>inv(x0+t,y1),0,sA,gA,(a,w)=>g.fillRect(x0+a,y1,w,BAR),(t,a)=>g.fillText(hr(a),x0+t,y1+BAR+13));
+ const side=(x,y,d,r)=>{g.save();g.translate(x,y);g.rotate(r);g.fillText(dg(d),0,0);g.restore()};
+ run(y1-y0,t=>inv(x0,y0+t),1,sD,gD,(a,w)=>g.fillRect(x0-BAR,y0+a,BAR,w),(t,d)=>side(x0-BAR-4,y0+t,d,-Math.PI/2));
+ run(y1-y0,t=>inv(x1,y0+t),1,sD,gD,(a,w)=>g.fillRect(x1,y0+a,BAR,w),(t,d)=>side(x1+BAR+4,y0+t,d,Math.PI/2));
+ g.textAlign='left'}
+function draw(){
+ if(!W)return;
+ const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim(),dusk=document.documentElement.dataset.mode==='dusk',ink=v('--ink'),star=v('--star'),con=v('--con'),go=v('--go'),sky=v('--sky');
+ g.clearRect(0,0,W,H);g.save();g.beginPath();g.rect(F,F,W-2*F,H-2*F);g.clip();g.fillStyle=sky;g.fillRect(0,0,W,H);g.lineJoin='round';hits=[];
+ const line=a=>{g.beginPath();a.forEach((p,i)=>{const q=proj(...p);i?g.lineTo(...q):g.moveTo(...q)})},path=a=>{line(a);g.stroke()};
+ g.fillStyle=v('--mw');MWP.forEach((p,i)=>{g.globalAlpha=[.45,.45,.7][i];line(p);g.fill()});g.globalAlpha=1;
+ g.strokeStyle=v('--grid');g.lineWidth=.8;const f1=fov>32,ga=f1?15:7.5,gd=f1?10:5;
+ for(let a=0;a<=195;a+=ga)path(Array.from({length:32},(_,i)=>[a,-70+i*5]));
+ for(let d=-60;d<=80;d+=gd){g.lineWidth=d?.8:1.8;path(Array.from({length:49},(_,i)=>[-30+i*5,d]))}
+ // 별자리 선은 별에 닿기 전에 끊는다
+ if(OPT.o1){g.strokeStyle=con;g.lineWidth=1.2;g.beginPath();for(const l of L)for(let i=1;i<l.length;i++){const a=proj(...l[i-1]),b=proj(...l[i]),n=Math.hypot(b[0]-a[0],b[1]-a[1]),p=rad(mg(l[i-1]))+4,q=rad(mg(l[i]))+4;if(n<p+q+3)continue;const x=(b[0]-a[0])/n,y=(b[1]-a[1])/n;g.moveTo(a[0]+x*p,a[1]+y*p);g.lineTo(b[0]-x*q,b[1]-y*q)}g.stroke()}
+ const big=W>520,m=proj(...tg.p),o=off(tg.p),cx=W/2,y=cy(),NM='Hahmlet,"Noto Serif KR",serif',TX='"Gothic A1","Noto Sans KR",sans-serif',NO='"STIX Two Text",serif';
+ // 글자 자리: 숫자·과녁·밝은 별을 피하고, 오른쪽→왼쪽→아래→위 순으로 놓아 본다
+ const boxes=[[W-F-(big?130:104),H/2-40,W,H/2+40],[cx-(big?125:100),H-F-60,cx+(big?125:100),H],[cx-22,y-22,cx+22,y+22]];
+ if(!$('wk').hidden)boxes.push([W-F-50,0,W,F+50]);
+ {const n=Math.hypot(m[0]-cx,m[1]-y),e=Math.min(n-19,Math.min(W,H)*.3);for(let t=26;t<e;t+=8){const X=cx+(m[0]-cx)*t/n,Y=y+(m[1]-y)*t/n;boxes.push([X-5,Y-5,X+5,Y+5])}}
+ const lab=(runs,q,gap,col,must,mid)=>{
+  runs=runs.map(([t,f])=>[t,f.replace(/(\d+)px/,(_,n)=>Math.max(13,n*[.87,1,1.2,1.45][fs])+'px')]);
+  const h=+/(\d+(\.\d+)?)px/.exec(runs[runs.length-1][1])[1],ws=runs.map(([t,f])=>(g.font=f,g.measureText(t).width)),w=ws.reduce((a,b)=>a+b),[X,Y]=q;
+  if(mid){let best=null;for(let dy=-96;dy<=96;dy+=12)for(let dx=-96;dx<=96;dx+=12){const x=X-w/2+dx,b=Y+dy,r=[x-4,b-h,x+w+4,b+h*.3];
+   if(r[0]<F+3||r[2]>W-F-3||r[1]<F+3||r[3]>H-F-3||boxes.some(k=>r[0]<k[2]&&r[2]>k[0]&&r[1]<k[3]&&r[3]>k[1]))continue;
+   const e=Math.hypot(dx,dy)+30*hits.filter(s=>s.q[0]>r[0]&&s.q[0]<r[2]&&s.q[1]>r[1]&&s.q[1]<r[3]).length;if(!best||e<best[0])best=[e,x,b,r]}
+   if(best){boxes.push(best[3]);put(runs,ws,best[1],best[2],col)}return}
+  const spots=[[X+gap,Y+h*.35],[X-gap-w,Y+h*.35],[X-w/2,Y+gap+h*.8],[X-w/2,Y-gap]];
+  for(const[x,b]of spots){const r=[x-2,b-h*.92,x+w+2,b+h*.22];
+   if(r[0]<F+3||r[2]>W-F-3||r[1]<F+3||r[3]>H-F-3||boxes.some(k=>r[0]<k[2]&&r[2]>k[0]&&r[1]<k[3]&&r[3]>k[1]))continue;
+   boxes.push(r);put(runs,ws,x,b,col);return true}
+  if(must&&inn(q)){const x=X+gap+w<W-F-4?X+gap:X-gap-w;boxes.push([x,Y-h,x+w,Y+h*.4]);put(runs,ws,x,Y+h*.35,col)}},
+ put=(runs,ws,x,b,col)=>{g.strokeStyle=sky;g.lineWidth=3.5;g.fillStyle=col;let a=x;runs.forEach(([t,f],i)=>{g.font=f;g.strokeText(t,a,b);a+=ws[i]});a=x;runs.forEach(([t,f],i)=>{g.font=f;g.fillText(t,a,b);a+=ws[i]})};
+ for(const s of[...E,...S]){if(s[2]>lim.s&&!(OPT.o1&&LV.has(key(s))))continue;const q=proj(s[0],s[1]);s.q=q;if(q[0]<F-9||q[0]>W-F+9||q[1]<F-9||q[1]>H-F+9)continue;const z=rad(s[2]);
+  g.fillStyle=sky;g.beginPath();g.arc(q[0],q[1],z+1.1,0,7);g.fill();g.fillStyle=dusk&&TINT[s[3]]||star;g.beginPath();g.arc(q[0],q[1],z,0,7);g.fill();hits.push(s);if(s[2]<2.4)boxes.push([q[0]-z,q[1]-z,q[0]+z,q[1]+z])}
+ for(const t of T){t.q=[-99,-99];if(!vis(t))continue;const q=proj(...t.p);t.q=q;sym(g,t,q[0],q[1],v);if(inn(q))boxes.push([q[0]-7,q[1]-7,q[0]+7,q[1]+7])}
+ if(inn(m))boxes.push([m[0]-17,m[1]-17,m[0]+17,m[1]+17]);
+ lab([[tg.k==='별자리'?tg.n:no(tg),'700 17px '+NM]],m,o.dist<.5?29:21,go,true);
+ const named=OPT.o2?hits.filter(s=>s[3]).sort((a,b)=>a[2]-b[2]):[],sl=l=>{for(const s of l)lab([[GK[s[3]]+' ','italic 500 17px '+NO],[SE[s[3]],'italic 500 16px '+NO]],s.q,rad(s[2])+5,ink)};
+ // 별자리 이름이 먼저 자리를 잡는다
+ if(OPT.o1)for(const c of C)lab([[c[0].split('').join('\u2002'),(document.documentElement.dataset.mode==='night'?'400 ':'300 ')+(big?23:19)+'px '+NM]],proj(c[1],c[2]),0,v('--cn'),false,true);
+ sl(named.filter(s=>s[2]<1));
+ sl(named.filter(s=>s[2]>=1));
+ for(const t of[...T].sort((a,b)=>a.m-b.m))if(t!==tg&&vis(t)&&inn(t.q))lab([[t.id.replace(/^(NGC|IC)/,''),'500 13px '+TX]],t.q,11,v(t.k==='성운'?'--ne':t.k==='은하'?'--ga':'--oc'));
+ // 과녁과 항로: 해도 위에 덧찍은 선
+ const ring=(x,y,r,w,t=0)=>{g.lineWidth=w;g.beginPath();g.arc(x,y,r,0,7);if(t)for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){g.moveTo(x+a*r,y+b*r);g.lineTo(x+a*(r+t),y+b*(r+t))}g.stroke()},px=Math.min(W,H)/fov;
+ const over=(f)=>{g.strokeStyle=sky;f(3);g.strokeStyle=go;f(0)};
+ if(o.dist>=.5){const a=Math.atan2(m[1]-y,m[0]-cx),e=Math.min(Math.hypot(m[0]-cx,m[1]-y)-19,Math.min(W,H)*.3),X=Math.cos(a),Y=Math.sin(a);
+  if(e>34){over(w=>{g.lineWidth=2.6+w;g.beginPath();g.moveTo(cx+18*X,y+18*Y);g.lineTo(cx+(e-10)*X,y+(e-10)*Y);g.stroke()});g.fillStyle=go;g.beginPath();g.moveTo(cx+e*X,y+e*Y);g.lineTo(cx+(e-14)*X-5.5*Y,y+(e-14)*Y+5.5*X);g.lineTo(cx+(e-14)*X+5.5*Y,y+(e-14)*Y-5.5*X);g.fill()}
+  over(w=>ring(m[0],m[1],14,2+w))}
+ over(w=>ring(cx,y,15,(o.dist<.5?6:2.6)+w,9));
+ if(OPT.o3){g.strokeStyle=ink;for(const r of[.5,2,4])ring(cx,y,r/2*px,1.4)}
+ if(st==='pick'||pick)for(const s of cand()){g.strokeStyle=ink;s===pick?ring(s.q[0],s.q[1],19,4.5,8):ring(s.q[0],s.q[1],s[3]&&T.some(t=>t.a===s)?10.5:rad(s[2])+4,1.6)}
+ g.restore();frame(v);
+ guide(o)}
+
+// 서울 위도, 지방항성시 5h로 가정
+function altaz(a,d){const s=Math.sin,c=Math.cos,f=37.57*R,h=(75-a)*R,q=d*R,al=Math.asin(s(f)*s(q)+c(f)*c(q)*c(h));return[(Math.atan2(-c(q)*s(h),s(q)*c(f)-c(q)*c(h)*s(f))/R+360)%360,al/R]}
+function guide(o){
+ const hit=o.dist<.5,n=x=>Math.abs(x).toFixed(1)+'°';
+ $('lr').innerHTML=hit?'<strong class="arr">도착</strong>':'<span>'+(o.x<0?'왼쪽':'오른쪽')+'</span><strong>'+n(o.x)+'</strong>';
+ $('ud').innerHTML=hit?'':(o.y<0?'아래':'위')+'<strong>'+n(o.y)+'</strong>';
+ const[az,al]=altaz(ra,de);
+ $('azalt').textContent='방위 '+az.toFixed(0)+'° 고도 '+al.toFixed(0)+'°';$('fov').textContent=fov.toFixed(0)+'°'}
+function limits(){for(const e of document.querySelectorAll('[data-lim]'))e.textContent=lim[e.dataset.lim].toFixed(1)+'등급까지'}
+for(const b of document.querySelectorAll('.lim [data-k]'))b.onclick=()=>{const k=b.dataset.k;lim[k]=Math.min(LR[k][1],Math.max(LR[k][0],lim[k]+ +b.dataset.d));limits();items();draw()};
+$('qs').oninput=()=>items();
+
+// 가이드: 반경·한계등급·종류로 거른 목록. 검색어가 있으면 필터와 상관없이 전체에서 한국어·영어·번호로 찾는다
+const nz=x=>(x||'').toLowerCase().replace(/메시에|messier/g,'m').replace(/[\s'’.\-]/g,''),kd=t=>t.k==='성단'?(t.g?'구상성단':'산개성단'):t.k;
+function score(t,w){let b=9;for(const f of[t.id,t.n,t.e,...(t.al||[])]){const x=nz(f);if(!x)continue;b=Math.min(b,x===w?0:x.startsWith(w)?1:x.includes(w)?2:9)}return b}
+function items(){
+ const w=nz($('qs').value);let l;
+ if(w)l=[...T,...X].map(t=>[off(t.p).dist,t,score(t,w)]).filter(x=>x[2]<9).sort((a,b)=>a[2]-b[2]||(a[1].m??0)-(b[1].m??0)).slice(0,60);
+ else l=[...T,...(gk.has('이중성')?X.filter(t=>t.k==='별'):[])].filter(t=>t.m<=gM&&(t.k==='별'||gk.has(kd(t)))).map(t=>[off(t.p).dist,t]).filter(x=>x[0]<=gR).sort((a,b)=>near1?a[0]-b[0]:a[1].m-b[1].m);
+ $('gf').hidden=!!w;$('gs').hidden=!!w;
+ const h=Math.floor(ra/15);$('gc').textContent=w?'전체에서 찾은 천체 '+l.length+'개':'RA '+h+'h'+String(Math.floor((ra/15-h)*60)).padStart(2,'0')+'m  Dec '+(de<0?'':'+')+de.toFixed(1)+'°';
+ $('items').innerHTML=(l.length?'<div class="th"><span>대상</span><span>등급</span><span>거리</span><span>사진</span></div>':'')+(l.map(([d,t])=>{const id=t.id.replace(/"/g,''),low=altaz(...t.p)[1]<20,sub=[t.e,kd(t)].filter(Boolean).join(' · ');
+  return `<div class="it${t===tg?' on':''}${low&&t!==tg?' dim':''}"><button class="go2" data-id="${id}">${sv(kd(t))}<div><b>${full(t)}</b><span>${sub}</span></div><i>${t.m==null?'':t.m.toFixed(1)}</i><i>${d.toFixed(1)}°</i></button><button class="ph2" data-pv="${id}" aria-label="${full(t)} 사진 미리보기" aria-expanded="${pv===t.id}" ${t.k.startsWith('별')?'style="visibility:hidden"':''}><svg viewBox="0 0 20 20"><path fill="currentColor" fill-rule="evenodd" d="M1 1h18v18H1zM5.2 13.6c1.1 1.5 4.6.6 7-1.6s3.8-4.900 2.7-6.200-4.600-.4-7 1.700-3.800 4.700-2.700 6.100zM4.800 4a1.100 1.100 0 100 2.200 1.100 1.100 0 000-2.200zM15 14a1.100 1.100 0 100 2.200 1.100 1.100 0 000-2.200z"/></svg></button></div>`+(pv===t.id?preview(t):'')}).join('')||`<p style="padding:16px;margin:0">${w?'찾는 천체가 없습니다.':'주변에 대상이 없습니다.'}</p>`)}
+function preview(t){const z=(t.z||2)/60/pf*100;
+ return `<div class="pv"><svg class="fr" viewBox="0 0 100 100" role="img" aria-label="시야 안에서의 크기"><circle cx="50" cy="50" r="${z/2}" fill="var(--mw)" stroke="var(--ink)" stroke-width=".7"/></svg><p>${t.z?'겉보기 크기 '+t.z+'′. ':''}${t.d} 실제 앱에서는 이 자리에 하늘 사진이 나옵니다.</p><div class="seg">${[.5,1,2].map(f=>`<button data-pf="${f}" aria-pressed="${f===pf}">${f<1?'30′':f+'°'}</button>`).join('')}</div></div>`}
+// 위키: 원작처럼 영어 문서를 앱 안에 열고, TRANSLATE는 같은 문서를 브라우저 탭으로 열어 브라우저의 번역 기능을 쓰게 한다
+let wo='day';
+const wt=t=>t.id.replace(/^M(\d+)$/,'Messier $1').replace(/^(NGC|IC)(\d)/,'$1 $2');
+function wbtn(){$('wk').hidden=wo==='no'||wo==='day'&&document.documentElement.dataset.mode==='night'}
+function wiki(){const u='https://en.wikipedia.org/w/index.php?search='+encodeURIComponent(wt(tg)+(tg.k==='별자리'?' (constellation)':''));
+ $('wl').textContent='Wikipedia';$('wg').href=u;
+ $('wb').innerHTML=`<h3>${tg.e||wt(tg)}</h3><p class="u">en.wikipedia.org</p><hr><p>실제 앱에서는 이 창 안에 영어 위키백과 문서가 그대로 열립니다.</p><p>TRANSLATE를 누르면 같은 문서가 브라우저 탭으로 열리고, 브라우저의 번역 기능으로 휴대폰 언어로 읽습니다.</p>`;$('ww').hidden=false}
+function info(){$('tn').textContent=full(tg);$('ww').hidden=true;wbtn()}
+// 정렬할 때 고를 수 있는 것: 이름 있는 별 + (설정이 켜져 있으면) 지도에 보이는 성운·성단·은하
+function cand(){const l=hits.filter(s=>s[3]&&inn(s.q));if($('s1').checked)for(const t of T)if(t.q&&inn(t.q)){t.a=t.a||[t.p[0],t.p[1],t.m,t.n];t.a.q=t.q;l.push(t.a)}return l}
+function btn(){const b=$('align');b.textContent=st==='pick'?(pick?'CONFIRM':'ALIGNING'):st==='fill'?'CONFIRM':'ALIGN';
+ b.className=st==='fill'?'ready':st==='pick'?(pick?'ready':'wait'):'';
+ $('state').textContent=recs.length?'ALIGNED':'NOT ALIGNED';$('undo').hidden=!recs.length;draw()}
+
+$('align').onclick=()=>{
+ if(st==='idle'){st='pick';pick=null;btn()}
+ else if(st==='pick'&&!pick){st='idle';btn()}
+ else if(st==='pick'){st='fill';btn();void $('align').offsetWidth;$('align').classList.add('fill');
+  setTimeout(()=>{recs.push(pick);undone=false;ra=pick[0];de=pick[1];st='idle';pick=null;btn();items()},1500)}};
+let ht=0,long=false;
+$('undo').onpointerdown=()=>{long=false;$('undo').classList.add('hold');ht=setTimeout(()=>{long=true;recs=[];$('undo').classList.remove('hold');btn()},3000)};
+for(const e of['pointerup','pointerleave','pointercancel'])$('undo').addEventListener(e,()=>{clearTimeout(ht);$('undo').classList.remove('hold')});
+$('undo').onclick=()=>{if(!long&&!undone){recs.pop();undone=recs.length>0;btn()}};
+
+let dn=null;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);dn={x:e.clientX,y:e.clientY,ra,de,mv:0};cancelAnimationFrame(slew)};
+cv.onpointermove=e=>{if(!dn)return;const k=Math.min(W,H)/fov,dx=e.clientX-dn.x,dy=e.clientY-dn.y;dn.mv=Math.max(dn.mv,Math.hypot(dx,dy));if(dn.mv<6)return;
+ ra=Math.min(120,Math.max(52,dn.ra+dx/k/Math.cos(dn.de*R)));de=Math.min(44,Math.max(-28,dn.de+dy/k));draw()};
+cv.onpointerup=e=>{const d=dn;dn=null;if(!d)return;if(d.mv>=6){items();return}
+ const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,near=(a)=>a.map(s=>[Math.hypot(s.q[0]-x,s.q[1]-y),s]).sort((p,q)=>p[0]-q[0])[0];
+ if(st==='pick'){const n=near(cand());if(n&&n[0]<44){pick=n[1];btn()}}
+ else if(st==='idle'){const n=near(T);if(n[0]<34)choose(n[1])}};
+cv.onpointercancel=()=>dn=null;
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.1:.9)},{passive:false});
+function zoom(f){fov=Math.min(80,Math.max(12,fov*f));draw()}
+$('zin').onclick=()=>zoom(.8);$('zout').onclick=()=>zoom(1.25);
+function choose(t){tg=t;info();items();draw()}
+$('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pf){pf=+b.dataset.pf;items()}else if(b.dataset.pv){pv=pv===b.dataset.pv?null:b.dataset.pv;items()}else{choose([...T,...X].find(t=>t.id===b.dataset.id));$('list').classList.remove('open')}};
+$('chips').innerHTML=['산개성단','구상성단','성운','은하','이중성'].map(k=>`<button class="tg" data-k="${k}" aria-pressed="${gk.has(k)}">${sv(k)}${k}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;gk.has(k)?gk.delete(k):gk.add(k);b.setAttribute('aria-pressed',gk.has(k));items()};
+$('gr').oninput=e=>{gR=+e.target.value;$('grv').textContent=gR+'°';items()};$('gm').oninput=e=>{gM=e.target.value/10;$('gmv').textContent=gM.toFixed(1);items()};
+$('gs').onclick=()=>{near1=!near1;$('gs').textContent=near1?'DIST ↕':'MAG ↕';items()};
+$('gt').onclick=()=>document.querySelector('[data-o=o3]').click();
+$('find').onclick=()=>{items();$('list').classList.add('open')};$('lx').onclick=()=>$('list').classList.remove('open');
+$('wk').onclick=()=>wiki();$('wx').onclick=()=>$('ww').hidden=true;
+$('wo').onclick=e=>{const b=e.target.closest('button');if(!b)return;wo=b.dataset.v;for(const c of $('wo').children)c.setAttribute('aria-pressed',c===b);wbtn()};
+$('s1').onchange=()=>{if(st==='pick'&&pick&&T.some(t=>t.a===pick))pick=null;btn()};
+$('gear').onclick=()=>{page('main');$('set').classList.toggle('open')};$('sx').onclick=()=>$('set').classList.remove('open');
+$('show').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.o||b.dataset.t;OPT[k]=!OPT[k];b.setAttribute('aria-pressed',OPT[k]);$('gt').setAttribute('aria-pressed',OPT.o3);draw()};
+for(const b of document.querySelectorAll('[data-f]'))b.onclick=()=>{fs=Math.min(3,Math.max(0,fs+ +b.dataset.f));$('fsv').textContent=FS[fs];draw()};
+const page=p=>{for(const e of document.querySelectorAll('.pg')){e.hidden=e.dataset.p!==p;if(!e.hidden)$('st').textContent=e.dataset.n||'설정'}$('back').hidden=p==='main'};
+$('back').onclick=()=>page('main');document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)page(b.dataset.go)};
+const seg=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const c of $(id).children)c.setAttribute('aria-pressed',c===b);f(b.dataset.v)};
+const mode=v=>{document.documentElement.dataset.mode=v;wbtn();for(const b of document.querySelectorAll('#modes button,#modes2 button'))b.setAttribute('aria-pressed',b.dataset.v===v);draw();legend()};
+seg('modes',mode);seg('modes2',mode);seg('sizes',v=>$('app').dataset.w=v);
+const KY=[...[-1,0,1,2,3,4].map(m=>[m+'등급',m]),['산개성단',{k:'성단'}],['구상성단',{k:'성단',g:1}],['성운',{k:'성운'}],['은하',{k:'은하'}],['별자리 선','l'],['은하수','w']];
+$('key').innerHTML=KY.map(k=>'<div><canvas width="168" height="168"></canvas>'+k[0]+'</div>').join('');
+function legend(){[...$('key').querySelectorAll('canvas')].forEach((c,i)=>{const x=c.getContext('2d'),k=KY[i][1];x.setTransform(3,0,0,3,0,0);x.clearRect(0,0,56,56);
+ if(typeof k==='object')sym(x,k,28,28,css,1.5);
+ else if(k==='w'){x.fillStyle=css('--mw');x.fillRect(4,14,48,28)}
+ else{x.fillStyle=css('--star');const d=(X,Y,m)=>{x.beginPath();x.arc(X,Y,rad(m),0,7);x.fill()};if(k==='l'){d(10,40,1);d(46,16,2);x.strokeStyle=css('--con');x.lineWidth=1.5;x.beginPath();x.moveTo(18,34.7);x.lineTo(39,20.7);x.stroke()}else d(28,28,k)}})}
+legend();
+$('sw').innerHTML=[['#dc5842','안내·글자','대비 5.3'],['#cf4f3c','보조 글자','대비 4.7'],['#5e2119','별자리 선','글자에는 안 씀'],['#74291f','버튼 테두리','글자에는 안 씀'],['#381410','구분선','글자에는 안 씀'],['#0d0403','목록 바탕','글자를 얹는 면']].map(c=>`<div><i style="background:${c[0]}"></i><b>${c[1]}</b><br>${c[0]}<br>${c[2]}</div>`).join('');
+const ro=new ResizeObserver(()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);draw()});
+ro.observe(cv);mode('dusk');limits();info();items();btn();document.fonts?.ready.then(draw);document.fonts?.addEventListener('loadingdone',draw);
+}
+</script>
+<script>
+// 비교 페이지(index.html) 안에서는 머리글을 숨기고, 화면 색을 비교 페이지가 정한다
+if(window.name==='cmp'){const s=document.createElement('style');s.textContent='header,.hint{display:none!important}#stage{padding:0!important}#app{height:100vh!important;max-width:none!important;border:0!important;border-radius:0!important}body{overflow:hidden}';document.head.append(s);
+addEventListener('message',e=>{if(e.source===parent&&['paper','dusk','night'].includes(e.data))document.querySelector('#modes [data-v='+e.data+']').click()})}
+else{const h=document.querySelector('h1'),k=document.createElement('a');k.href='index.html';k.textContent='← '+h.textContent;k.style.cssText='color:inherit;text-decoration:none;display:inline-block;padding:10px 0';h.replaceChildren(k)}
+</script>
+</body>
+</html>

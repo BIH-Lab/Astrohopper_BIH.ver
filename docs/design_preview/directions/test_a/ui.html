@@ -1,0 +1,73 @@
+<div id="app"><div class="grid">
+ <div class="sky">
+  <div class="top">
+   <div class="state"><b id="state">NOT ALIGNED</b><span id="azalt"></span></div>
+   <span id="align_undo_row" style="display:none"><button id="align_undo_but" aria-label="마지막 정렬 취소, 3초 누르면 전체 리셋"><svg viewBox="0 0 26 26"><path d="M2 10L12 3.5v13z" fill="currentColor"/><path d="M11 10h5.5a5.5 5.5 0 010 11H8" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></button></span>
+   <button class="ic" id="hand_button" style="display:none" onclick="manualMode()" aria-label="나침반 켜짐. 누르면 손으로 움직이기"><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="10.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 4.600l3.400 8.400h-6.800z" fill="currentColor"/><path d="M13 21.400l3.400-8.400h-6.800z" fill="none" stroke="currentColor" stroke-width="1.500"/></svg></button>
+   <button class="ic" id="compass_button" style="display:none" onclick="compassMode()" aria-label="손으로 움직이기. 누르면 나침반 켜기"><svg viewBox="0 0 26 26"><path d="M8.500 14V5.800a1.500 1.500 0 013 0V12m0-1V3.900a1.500 1.500 0 013 0V11m0-.5V5a1.500 1.500 0 013 0v8m0-3.500a1.500 1.500 0 013 0V16c0 4.500-2.700 7.500-7 7.500-3.600 0-5-1.700-6.700-4.700l-2.500-4.500c-.9-1.700 1.200-2.900 2.300-1.500l1.900 2.400" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+   <button class="ic" id="nocompass_button" style="display:none" onclick="compassMode()" aria-label="나침반 신호 없음"><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="10.6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><path d="M5 21L21 5" stroke="currentColor" stroke-width="2.200"/></svg></button>
+   <span id="fov" class="fov_val">60°</span>
+   <button id="gear">설정</button>
+  </div>
+  <div class="chart" id="chart">
+   <canvas id="myCanvas" role="img" aria-label="별지도"></canvas>
+   <p id="gps" style="margin:0">위치를 찾는 중입니다.</p>
+   <button id="wk" aria-label="위키백과에서 보기" hidden>W</button>
+   <div class="ud" id="ud"></div>
+   <div id="tn"></div>
+   <div class="lr" id="lr"></div>
+   <div id="wl_ctl"><div><button onclick="watchListItemUpdate(-1)" aria-label="목록에서 이전">&lt;</button><span id="wl_target_name"></span><button onclick="watchListItemUpdate(1)" aria-label="목록에서 다음">&gt;</button></div></div>
+  </div>
+  <div class="bar"><button id="align" onclick="align()">ALIGN</button><div class="zm"><button id="zout" onclick="incFOV()" aria-label="넓게 보기">−</button><button id="zin" onclick="decFOV()" aria-label="크게 보기">+</button></div><button id="find">FIND</button></div>
+ </div>
+ <div class="wkw" id="ww" role="dialog" aria-label="위키백과" hidden>
+  <div class="wh"><span>Wikipedia</span><a id="wg" target="_blank" rel="noopener">TRANSLATE ↗</a><button id="wx" aria-label="위키 닫기">CLOSE</button></div>
+  <div class="wkf"><iframe id="wiki_iframe" title="위키백과"></iframe></div>
+ </div>
+ <aside class="panel" id="list" aria-label="관측 가이드">
+  <div class="ph"><h2>관측 가이드</h2><button id="gt" class="tg" aria-pressed="false">TELRAD</button><button class="x" id="lx">MAP</button></div>
+  <div class="srch"><input type="search" id="qs" placeholder="이름 검색: 장미성운, Rosette, M42" aria-label="한국어나 영어로 천체 검색" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
+  <div class="gf" id="gf"><div class="sl"><label for="gr">반경 <b id="grv">10°</b><input type="range" id="gr" min="5" max="30" value="10"></label><label for="gm">한계등급 <b id="gmv">9.0</b><input type="range" id="gm" min="40" max="140" value="90"></label></div>
+  <div class="chips" id="chips"></div></div>
+  <div class="gh"><span id="gc"></span><button id="gs">DIST ↕</button></div>
+  <div class="items" id="items"></div>
+ </aside>
+ <aside class="panel" id="set" aria-label="설정">
+  <div class="ph"><button id="back" hidden>← BACK</button><h2 id="st">설정</h2><button id="sx">CLOSE</button></div>
+  <div class="pg" data-p="main">
+   <fieldset><legend>화면 색</legend><div class="seg" id="modes2"><button data-v="paper">낮</button><button data-v="dusk">초저녁</button><button data-v="night">암적응</button></div></fieldset>
+   <fieldset><legend>밝기</legend>
+    <div class="lim"><span>별 <b><span id="mag_val">5</span>등급까지</b></span><button onclick="starMagUpdate(-1)" aria-label="어두운 별 줄이기">−</button><button onclick="starMagUpdate(1)" aria-label="어두운 별 더 보기">+</button></div>
+    <div class="lim"><span>대상 <b><span id="dso_level_val">8</span>등급까지</b></span><button onclick="dsoMagUpdate(-1)" aria-label="어두운 대상 줄이기">−</button><button onclick="dsoMagUpdate(1)" aria-label="어두운 대상 더 보기">+</button></div></fieldset>
+   <fieldset><legend>지도에 표시</legend><div class="wrapc" id="show"><button data-c="Ca_checked">별자리</button><button data-c="show_star_names_checked">별 이름</button><button data-c="bih_telrad">텔라드 링</button><button data-c="Oc_checked">산개성단</button><button data-c="Gc_checked">구상성단</button><button data-c="Ne_checked">성운</button><button data-c="Ga_checked">은하</button><button data-c="P_checked">행성</button></div>
+   <div class="lim"><span>글자 크기 <b id="fsv">보통</b></span><button data-f="-1" aria-label="글자 작게">−</button><button data-f="1" aria-label="글자 크게">+</button></div></fieldset>
+   <nav><button data-go="obs"><b>관측</b><span>정렬 대상, 관측 목록, 내 천체, AR</span></button><button data-go="dev"><b>위치와 기기</b><span>위치 직접 입력, 화면 켜짐, 확대</span></button><button data-go="help"><b>도움말과 정보</b><span>설명서, 버전, 센서 상태</span></button></nav>
+  </div>
+  <div class="pg" data-p="obs" data-n="관측" hidden>
+   <fieldset><label for="align_dso_checked">DSO로 정렬 (성운·성단·은하)<input type="checkbox" id="align_dso_checked"></label><label for="AR_checked">AR 모드 (베타)<input type="checkbox" id="AR_checked" onchange="AHAR.toggle(this.checked)"></label></fieldset>
+   <fieldset><legend>위키 버튼</legend><div class="seg" id="wo" role="group" aria-label="위키 버튼을 보일 때"><button data-v="no">끔</button><button data-v="day">암적응 때 숨김</button><button data-v="always">항상</button></div></fieldset>
+   <fieldset><legend>관측 목록</legend><div class="lim"><span id="wl_sel">없음</span><button onclick="prevWatchList()" aria-label="이전 목록">&lt;</button><button onclick="nextWatchList()" aria-label="다음 목록">&gt;</button></div><div class="row"><span>목록 고치기</span><a id="list_edit_toggle" href="javascript:toggleEditWL()">[편집]</a></div>
+    <div class="ed" id="wl_edit" style="display:none"><p>목록 이름: M31, M42, NGC2264</p><textarea id="user_wl" rows="5"></textarea><button onclick="saveWL()">SAVE</button><button onclick="discardWL()">CANCEL</button><p id="wl_errors"></p></div></fieldset>
+   <fieldset><legend>내 천체</legend><label for="U_checked">지도에 표시<input type="checkbox" id="U_checked"></label><div class="row"><span>천체 추가, 고치기</span><a id="edit_user_dso" href="javascript:toggleEditDSO()">[편집]</a></div>
+    <div class="ed" id="dso_edit" style="display:none"><p>이름,적경(hh:mm:ss),적위(±dd:mm:ss)</p><textarea id="user_dso" rows="5"></textarea><button onclick="saveUserDSO()">SAVE</button><button onclick="discardUserDSO()">CANCEL</button><p id="dso_errors"></p></div></fieldset>
+  </div>
+  <div class="pg" data-p="dev" data-n="위치와 기기" hidden>
+   <fieldset><legend>위치</legend><div class="row"><span><span id="lat">-</span><br><span id="lon">-</span></span><button onclick="requestGeolocation()">다시 찾기</button></div><div class="ed"><p>직접 입력 (비우면 GPS)</p><label for="manual_lat">위도</label><input type="number" id="manual_lat" min="-90" max="90" step="any" inputmode="decimal" oninput="updateManualLatLon()"><label for="manual_lon">경도</label><input type="number" id="manual_lon" min="-180" max="180" step="any" inputmode="decimal" oninput="updateManualLatLon()"></div></fieldset>
+   <fieldset><label for="SWL_checked">화면 켜짐 유지<input type="checkbox" id="SWL_checked"></label><label for="FS_checked">전체 화면<input type="checkbox" id="FS_checked" onchange="toggleFS(this.checked)"></label><label for="pinch_zoom">두 손가락 확대<input type="checkbox" id="pinch_zoom"></label><label for="bih_vib">진동<input type="checkbox" id="bih_vib"></label></fieldset>
+  </div>
+  <div class="pg" data-p="help" data-n="도움말과 정보" hidden>
+   <fieldset><div class="row"><span>사용 설명서 (기존 KR판)</span><a href="manual/" target="_blank" rel="noopener">열기</a></div><div class="row"><span>앱 새로고침</span><button onclick="location.reload()">실행</button></div><div class="row"><span>대상과 정렬 모두 초기화</span><button onclick="resetAll()">실행</button></div></fieldset>
+   <fieldset><legend>센서 상태</legend><div class="ed"><div id="diag_info"></div><p>α <span id="ang_a"></span> β <span id="ang_b"></span> γ <span id="ang_g"></span> C <span id="ang_c"></span><br>UTC <span id="utc_time"></span></p><p id="orient"></p></div></fieldset>
+   <div class="cr"><b>ASTROHOPPER_BIH <span id="kr_version"></span></b><br>Based on <a href="https://github.com/artyom-beilis/skyhopper" target="_blank" rel="noopener">AstroHopper</a> by Artyom Beilis. Modified by BIH Lab.<br>GPL-3.0. <a href="https://github.com/BIH-Lab/Astrohopper_BIH.ver" target="_blank" rel="noopener">소스 코드</a><br><br>별자리 선: IAU와 Sky &amp; Telescope의 연결, Stellarium modern_iau (CC BY-SA 4.0)<br>별 문자와 색: HYG Database (CC BY-SA 4.0)<br>하늘 사진: DSS2, STScI/NASA, CDS 제공</div>
+  </div>
+ </aside>
+ <div id="allow_orientation" style="display:none"><div><p>별지도가 휴대폰 방향을 따라 움직이려면<br>동작 센서를 허용해야 합니다.</p><button onclick="iOSOrientation()">ENABLE SENSORS</button></div></div>
+</div></div>
+<!-- 원본 코드가 찾는 요소 중 새 화면에 없는 것들 (보이지 않음) -->
+<div id="legacy" hidden>
+ <input type="checkbox" id="small_screen"><input type="checkbox" id="NM_checked"><input type="checkbox" id="show_star_names_checked"><input type="checkbox" id="Oc_checked"><input type="checkbox" id="Gc_checked"><input type="checkbox" id="Ne_checked"><input type="checkbox" id="Ga_checked"><input type="checkbox" id="P_checked"><input type="checkbox" id="Ca_checked"><input type="checkbox" id="bih_telrad"><input type="checkbox" id="qs_hide_1"><input type="checkbox" id="qs_hide_2">
+ <select id="lang_select"><option value="ko">한국어</option></select><select id="wiki_info_opt"><option value="no"></option><option value="day" selected></option><option value="always"></option></select>
+ <input id="search_field"><input id="search_field_main"><button id="search_field_main_ok"></button><button id="main_search_button"></button><label for="FS_checked"></label>
+ <button id="align_but"></button><button id="align_but_tiny"></button><span id="alignment"></span><span id="alignment_tiny"></span>
+ <span id="find_status"></span><span id="lf_val"></span><span id="status"></span><div id="show_info"></div><div id="wiki_info"></div><div id="manual"><div id="manual_tr_en"></div></div><div id="config"></div><div id="quick_start"></div><div id="object_log"></div>
+</div>
