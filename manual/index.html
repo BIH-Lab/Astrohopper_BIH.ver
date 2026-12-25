@@ -153,19 +153,31 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
   <a class="btn ghost" href="#trouble">문제 해결</a>
 </header>
 
+<div class="tip"><b>1분 요약</b>
+  <ol>
+    <li>휴대폰을 경통과 <b>나란히</b> 붙입니다. 위쪽 끝이 망원경 방향입니다.</li>
+    <li>앱을 열고 <b>위치·센서 권한</b>을 허용합니다.</li>
+    <li>밝은 별을 망원경 가운데에 넣고 <span class="key">정렬</span> → 지도에서 <b>그 별 탭</b> → <span class="key">정렬 확인</span>을 누릅니다.</li>
+    <li>보고 싶은 천체를 <b>탭·검색</b>하거나 <span class="key">가이드 ▲</span>에서 고릅니다.</li>
+    <li><b>초록 선</b>을 따라, 각도가 0°에 가까워지도록 망원경을 움직입니다.</li>
+  </ol>
+  어긋나 보이면 가까운 밝은 별로 <b>한 번 더 정렬</b>하면 됩니다. 아래는 필요할 때 찾아보세요.
+</div>
+
 <nav class="toc" aria-label="목차">
   <h2>목차</h2>
   <ol>
     <li><a href="#start">시작하기 · 홈 화면에 설치</a></li>
     <li><a href="#mount">휴대폰을 망원경에 붙이기</a></li>
     <li><a href="#screen">화면 구성</a></li>
-    <li><a href="#modes">방향 모드 (나침반 · 손바닥 · AR)</a></li>
+    <li><a href="#modes">방향 모드 (나침반 · 손바닥)</a></li>
     <li><a href="#align">정렬하기</a></li>
     <li><a href="#find">대상 찾아가기</a></li>
     <li><a href="#search">검색</a></li>
     <li><a href="#guide">관측 가이드</a></li>
     <li><a href="#telrad">텔라드 링</a></li>
     <li><a href="#night">야간 모드</a></li>
+    <li><a href="#ar">AR 모드 (베타)</a></li>
     <li><a href="#settings">설정</a></li>
     <li><a href="#update">업데이트 · 오프라인</a></li>
     <li><a href="#trouble">문제 해결</a></li>
@@ -243,12 +255,13 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
       </ol>
     </div>
   </div>
+  <p>정렬하면 ⑦ 설정 아래에 <span class="key">↶</span>(정렬 취소) 버튼이, 대상을 고르면 왼쪽에 <span class="key">W</span>(위키백과) 버튼이 더 나타납니다.</p>
   <p>지도 위 기호: <b>흰 점</b>은 별(클수록 밝음), <b>노란 선과 글씨</b>는 별자리, <b>나선 모양</b>은 은하·성운, <b>점선 동그라미</b>는 성단입니다.</p>
 </section>
 
 <!-- 4 -->
 <section id="modes">
-  <h2><span class="num">4</span>방향 모드 (나침반 · 손바닥 · AR)</h2>
+  <h2><span class="num">4</span>방향 모드 (나침반 · 손바닥)</h2>
   <p>오른쪽 위 버튼으로 휴대폰 방향을 읽는 방법을 고릅니다. 버튼에는 <b>누르면 바뀔 모드</b>가 그려져 있습니다.</p>
   <div class="icons">
     <div class="icon-card"><img src="img/btn_hand.png" alt="손 아이콘 버튼"><p><b>지금은 나침반 모드</b><br>휴대폰 나침반으로 실제 동서남북을 따라갑니다. 누르면 손바닥 모드로 바뀝니다.</p></div>
@@ -262,55 +275,48 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
   </ul>
   <p>손바닥 모드에서는 화면을 <b>좌우로 드래그</b>해 방위를, <b>위아래로 드래그</b>해 고도를 맞출 수 있습니다. 지도를 실제 하늘과 대충 맞춘 뒤 <a href="#align">정렬</a>하면 됩니다. 정렬한 뒤에는 위아래 드래그가 정렬 기준을 흐트러뜨리지 않도록 고정됩니다.</p>
   <div class="note"><b>어떤 모드든 정렬은 필수</b>나침반은 보통 5~15° 정도 오차가 있습니다. 정확하게 찾으려면 어느 모드에서든 관측을 시작할 때 정렬하세요.</div>
-  <h3>📷 AR 모드 (카메라로 하늘 보기) — 베타</h3>
-  <div class="note"><b>베타 테스트 중인 기능입니다</b>휴대폰 기종에 따라 방향이나 화각이 맞지 않을 수 있습니다. 이상한 점이 있으면 설정 창 맨 아래 진단 줄과 함께 알려 주세요.</div>
-  <p>설정에서 <b>📷 AR 모드 (베타)</b>를 켜면 휴대폰 <b>뒷면 카메라 영상 위에 별·별자리 이름이 겹쳐</b> 나옵니다. 망원경 없이 휴대폰을 하늘에 들고 "저 별이 뭐지?", "오리온자리가 어디지?"를 확인할 때 씁니다.</p>
-  <ul>
-    <li>처음 켤 때 <b>카메라 권한</b>을 허용해 주세요. 영상은 화면에만 보이고 저장되거나 전송되지 않습니다.</li>
-    <li>AR 모드에서는 폰을 <b>세워서</b> 화면 너머로 하늘을 봅니다. 폰을 기울이면 별지도도 같이 기울어집니다.</li>
-    <li><b>맞추기</b>: 별 위치가 영상과 어긋나면 화면을 <b>드래그</b>해서 지도의 별을 카메라에 보이는 별(또는 달·행성) 위로 옮깁니다. 좌우·위아래 모두 됩니다.</li>
-    <li><b>고정</b>: 대충 맞았으면 <span class="key">정렬</span>을 누르세요. 그 상태로 고정되고 상태가 <b>정렬됨</b>으로 바뀝니다. 고정 후에는 나침반이 흔들려도 화면이 흔들리지 않습니다.</li>
-    <li>다시 맞추고 싶으면 <span class="key">정렬</span>을 한 번 더 누르면 고정이 풀립니다(<b>드래그로 맞춘 뒤 정렬</b> 표시).</li>
-    <li>별 사이 간격이 영상보다 넓거나 좁으면 <span class="key">−</span> <span class="key">+</span>로 <b>화각을 1°씩</b> 맞추세요(휴대폰 기종마다 카메라 화각이 다릅니다). 맞춘 값은 저장됩니다.</li>
-    <li>야간 모드를 켜면 카메라 영상도 어두운 빨간색으로 바뀝니다.</li>
-    <li>AR 모드를 켜고 끌 때 정렬은 해제됩니다(망원경 모드와 시선 방향이 달라서). 끄면 원래 시야로 돌아갑니다.</li>
-  </ul>
-  <div class="note"><b>AR 모드는 휴대폰을 손에 들고 쓰는 기능</b>망원경에 붙여서 쓸 때는 AR 모드를 끄세요. 망원경 모드는 휴대폰 위쪽 끝, AR 모드는 뒷면 카메라가 보는 방향을 기준으로 계산합니다.</div>
 </section>
 
 <!-- 5 -->
 <section id="align">
   <h2><span class="num">5</span>정렬하기</h2>
-  <p>정렬은 "지금 망원경이 이 별을 보고 있다"고 앱에 알려 주는 과정입니다. 이렇게 하면 휴대폰을 붙인 각도와 나침반 오차가 한 번에 보정됩니다.</p>
+  <p>정렬은 "지금 망원경이 이 별을 보고 있다"고 앱에 알려 주는 과정입니다. 휴대폰을 붙인 각도와 나침반 오차가 한 번에 보정됩니다.</p>
+  <div class="tip"><span class="key">정렬</span> → 지도에서 <b>그 별 탭</b> → <span class="key">정렬 확인</span></div>
   <div class="trio">
     <figure><img class="phone" src="img/align_1.jpg" alt="정렬 버튼을 누르고 별을 고르는 화면" loading="lazy"><figcaption>① 정렬 → ② 별 탭</figcaption></figure>
-    <figure><img class="phone" src="img/align_2.jpg" alt="지도에서 별을 고른 화면" loading="lazy"><figcaption>정렬 확인 누르기</figcaption></figure>
-    <figure><img class="phone" src="img/align_3.jpg" alt="정렬 완료 화면" loading="lazy"><figcaption>정렬됨</figcaption></figure>
+    <figure><img class="phone" src="img/align_2.jpg" alt="별을 골라 버튼이 정렬 확인으로 바뀐 화면" loading="lazy"><figcaption>③ 정렬 확인</figcaption></figure>
+    <figure><img class="phone" src="img/align_3.jpg" alt="정렬이 끝나고 취소 버튼이 나타난 화면" loading="lazy"><figcaption>정렬됨 (④ 취소 버튼)</figcaption></figure>
   </div>
   <ol class="steps">
-    <li>대상 근처의 <b>밝은 별</b>(예: 베텔게우스)을 망원경 <b>파인더나 저배율 접안렌즈 가운데</b>에 넣습니다.</li>
-    <li>화면 왼쪽 위 <span class="key">정렬</span>을 누릅니다. 버튼이 <b>정렬 중</b>으로 바뀝니다.</li>
-    <li>지도에서 <b>그 별을 탭</b>합니다. 정확히 누르지 않아도 가장 가까운 천체가 골라지고, 버튼이 <b>정렬 확인</b>으로 바뀝니다. 다른 별이 골라졌으면 맞는 별을 다시 탭하세요.</li>
-    <li>망원경 가운데에 별이 그대로 있는지 보고 <span class="key">정렬 확인</span>을 누릅니다. 버튼 테두리를 게이지가 1.5초 동안 한 바퀴 도는 동안 <b>망원경을 건드리지 마세요.</b> 버튼을 누를 때 생긴 흔들림이 가라앉은 뒤에 입력됩니다.</li>
-    <li>상태가 <b>정렬됨</b>으로 바뀌면 끝입니다. 이제 화면 가운데가 망원경이 보는 곳과 맞습니다.</li>
+    <li><b>밝은 별</b>(예: 베텔게우스)을 망원경 <b>가운데</b>에 넣고 <span class="key">정렬</span>을 누릅니다. 버튼이 <b>정렬 중</b>으로 바뀝니다.</li>
+    <li>지도에서 <b>그 별을 탭</b>합니다. 버튼이 <b>정렬 확인</b>으로 바뀝니다. 다른 별이 골라졌으면 맞는 별을 다시 탭하세요.</li>
+    <li><span class="key">정렬 확인</span>을 누르고, 버튼 테두리가 한 바퀴 도는 1.5초 동안 <b>망원경을 건드리지 마세요.</b> <b>정렬됨</b>이 나오면 끝입니다.</li>
   </ol>
-  <p>작은 화면 모드에서는 글자 대신 ◎ 버튼이 깜빡이면 <b>정렬 중</b>, ✓로 바뀌면 <b>정렬 확인</b>입니다.</p>
-  <p><b>정렬 취소 · 전체 리셋 (↶)</b> — 정렬하면 톱니바퀴 아래에 나타납니다.</p>
+  <h3>잘못 정렬했을 때 — ↶</h3>
+  <p>정렬하면 톱니바퀴 아래에 <span class="key">↶</span> 버튼(④)이 나타납니다.</p>
+  <table>
+    <tr><th>누르는 방법</th><th>결과</th></tr>
+    <tr><td>↶ 짧게</td><td>마지막 정렬 하나만 취소</td></tr>
+    <tr><td>↶ 3초 꾹</td><td>정렬 전부 취소. 선택한 대상은 그대로</td></tr>
+  </table>
+  <h3>더 정확하게 하려면</h3>
   <ul>
-    <li><b>짧게 누르기</b>: 마지막 정렬 하나만 취소합니다. 연속으로는 한 번만 됩니다.</li>
-    <li>안드로이드에서는 진동으로 알려 줍니다: 누르는 순간 "톡", 취소되면 한 번, 전체 리셋되면 두 번. (아이폰은 웹 앱 진동을 지원하지 않아 진동이 없습니다.)</li>
-    <li><b>3초 꾹 누르기</b>: 버튼 테두리가 한 바퀴 차오르면 정렬이 전부 리셋됩니다. 선택한 대상은 그대로 남습니다. 중간에 손을 떼면 아무 일도 없습니다.</li>
-    <li>설정의 <b>↻</b> 는 정렬과 함께 <b>선택한 대상까지</b> 지우는 전체 초기화입니다.</li>
+    <li>찾으려는 대상에서 <b>가까운 별</b>로 정렬하세요.</li>
+    <li>어긋나 보이면 다른 별로 <b>한 번 더 정렬</b>하세요. 앞의 정렬에 더해져 더 정확해집니다.</li>
+    <li><b>적도의</b>는 자오선 동쪽과 서쪽에서 별을 하나씩, 두 번 정렬하세요.</li>
+    <li>휴대폰을 떼었다 다시 붙였으면 ↶ 를 <b>3초 눌러</b> 비우고 새로 정렬하세요.</li>
   </ul>
-  <div class="tip"><b>정확도를 높이는 요령</b>
+  <details>
+    <summary>정렬에 대해 더 알아보기</summary>
     <ul>
-      <li>찾으려는 대상에 <b>가까운 별</b>로 정렬할수록 정확합니다. 대상을 바꿀 때 근처 별로 다시 정렬하면 좋습니다.</li>
-      <li>정렬은 쌓입니다. 다른 별로 다시 정렬할수록 더 정확해집니다.</li>
-      <li><b>적도의</b>에서는 자오선 동쪽과 서쪽에서 별을 하나씩 정렬하면 정확해집니다.</li>
-      <li>망원경을 크게 돌렸는데 어긋나 보이면 그냥 다시 정렬하세요. 몇 초면 됩니다.</li>
+      <li><b>↶ 짧게 누르기</b>는 연속으로 한 번만 됩니다. 정렬이 하나뿐이었다면 정렬 안 된 상태로 돌아갑니다.</li>
+      <li><b>↶ 3초 누르기</b>는 테두리가 다 차기 전에 손을 떼면 아무 일도 없습니다.</li>
+      <li>안드로이드에서는 ↶ 를 누르면 진동으로 알려 줍니다. 취소되면 한 번, 전부 취소되면 두 번입니다. 아이폰은 진동이 없습니다.</li>
+      <li>설정의 <b>↻</b> 는 정렬과 함께 <b>선택한 대상까지</b> 지웁니다.</li>
+      <li>설정에서 <b>작은 화면</b>을 켰을 때는 글자 대신 ◎ 버튼이 나옵니다. 깜빡이면 <b>정렬 중</b>, ✓ 는 <b>정렬 확인</b>입니다.</li>
       <li>별 대신 성단이나 성운으로 정렬하려면 설정에서 <b>DSO로 정렬</b>을 켜세요.</li>
     </ul>
-  </div>
+  </details>
 </section>
 
 <!-- 6 -->
@@ -410,8 +416,26 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
 </section>
 
 <!-- 11 -->
+<section id="ar">
+  <h2><span class="num">11</span>AR 모드 (베타)</h2>
+  <div class="note"><b>베타 테스트 중인 기능입니다</b>휴대폰 기종에 따라 방향이나 화각이 맞지 않을 수 있습니다. 이상한 점이 있으면 설정 창 맨 아래 진단 줄과 함께 알려 주세요.</div>
+  <p>설정에서 <b>📷 AR 모드 (베타)</b>를 켜면 휴대폰 <b>뒷면 카메라 영상 위에 별·별자리 이름이 겹쳐</b> 나옵니다. 망원경 없이 휴대폰을 하늘에 들고 "저 별이 뭐지?", "오리온자리가 어디지?"를 확인할 때 씁니다.</p>
+  <ul>
+    <li>처음 켤 때 <b>카메라 권한</b>을 허용해 주세요. 영상은 화면에만 보이고 저장되거나 전송되지 않습니다.</li>
+    <li>AR 모드에서는 폰을 <b>세워서</b> 화면 너머로 하늘을 봅니다. 폰을 기울이면 별지도도 같이 기울어집니다.</li>
+    <li><b>맞추기</b>: 별 위치가 영상과 어긋나면 화면을 <b>드래그</b>해서 지도의 별을 카메라에 보이는 별(또는 달·행성) 위로 옮깁니다. 좌우·위아래 모두 됩니다.</li>
+    <li><b>고정</b>: 대충 맞았으면 <span class="key">정렬</span>을 누르세요. AR 모드에서는 별을 탭하지 않고 바로 그 상태로 고정되고 상태가 <b>정렬됨</b>으로 바뀝니다. 고정 후에는 나침반이 흔들려도 화면이 흔들리지 않습니다.</li>
+    <li>다시 맞추고 싶으면 <span class="key">정렬</span>을 한 번 더 누르면 고정이 풀립니다(<b>드래그로 맞춘 뒤 정렬</b> 표시).</li>
+    <li>별 사이 간격이 영상보다 넓거나 좁으면 <span class="key">−</span> <span class="key">+</span>로 <b>화각을 1°씩</b> 맞추세요(휴대폰 기종마다 카메라 화각이 다릅니다). 맞춘 값은 저장됩니다.</li>
+    <li>야간 모드를 켜면 카메라 영상도 어두운 빨간색으로 바뀝니다.</li>
+    <li>AR 모드를 켜고 끌 때 정렬은 해제됩니다(망원경 모드와 시선 방향이 달라서). 끄면 원래 시야로 돌아갑니다.</li>
+  </ul>
+  <div class="note"><b>AR 모드는 휴대폰을 손에 들고 쓰는 기능</b>망원경에 붙여서 쓸 때는 AR 모드를 끄세요. 망원경 모드는 휴대폰 위쪽 끝, AR 모드는 뒷면 카메라가 보는 방향을 기준으로 계산합니다.</div>
+</section>
+
+<!-- 12 -->
 <section id="settings">
-  <h2><span class="num">11</span>설정</h2>
+  <h2><span class="num">12</span>설정</h2>
   <div class="row rev">
     <figure>
       <img class="phone" src="img/settings.jpg" alt="설정 창" loading="lazy">
@@ -422,11 +446,12 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
         <tr><th>항목</th><th>설명</th></tr>
         <tr><td>설정 (KR v○○)</td><td>제목 옆 숫자가 지금 앱 버전입니다. 아래 작은 글씨는 바탕이 된 원본 버전입니다.</td></tr>
         <tr><td>↻</td><td>정렬과 선택한 대상을 모두 처음 상태로 되돌립니다. 정렬만 지우려면 지도 화면의 ↶ 를 3초 누르세요.</td></tr>
+        <tr><td>작은 화면</td><td>버튼을 줄여 지도를 넓게 봅니다. 시야와 검색은 설정 창 안으로 옮겨집니다.</td></tr>
         <tr><td>야간</td><td>빨간색 화면(<a href="#night">야간 모드</a>)</td></tr>
         <tr><td>전체화면</td><td>브라우저 주소창을 숨깁니다. 홈 화면 앱에서는 이미 전체 화면이라 보이지 않습니다.</td></tr>
         <tr><td>화면 켜짐 유지</td><td>관측 중 화면이 꺼지지 않게 합니다.</td></tr>
         <tr><td>◎ 텔라드</td><td><a href="#telrad">텔라드 링</a> 표시</td></tr>
-        <tr><td>📷 AR 모드 (베타)</td><td>카메라 영상 위에 별지도 표시 — 베타 테스트 중 (<a href="#modes">AR 모드</a>)</td></tr>
+        <tr><td>📷 AR 모드 (베타)</td><td>카메라 영상 위에 별지도 표시(<a href="#ar">AR 모드</a>)</td></tr>
         <tr><td>언어</td><td>한국어 외 7개 언어</td></tr>
         <tr><td>별 −/+</td><td>지도에 표시할 별의 한계등급</td></tr>
         <tr><td>딥스카이 −/+</td><td>지도에 표시할 성단·성운·은하의 한계등급</td></tr>
@@ -447,9 +472,9 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
   <p>설정 창 오른쪽 위 <span class="key">?</span>는 원작자의 영문 설명서입니다.</p>
 </section>
 
-<!-- 12 -->
+<!-- 13 -->
 <section id="update">
-  <h2><span class="num">12</span>업데이트 · 오프라인</h2>
+  <h2><span class="num">13</span>업데이트 · 오프라인</h2>
   <ul>
     <li><b>오프라인</b>: 인터넷에 연결된 상태로 한 번 열어 두면, 관측지처럼 신호가 없는 곳에서도 그대로 실행됩니다. 단, 관측 가이드의 미리보기 이미지와 위키는 인터넷이 필요합니다.</li>
     <li><b>업데이트</b>: 새 버전이 나오면 화면 위쪽에 <b>"새 버전이 있습니다 — 탭하여 업데이트"</b> 안내가 뜹니다. 누르면 바로 바뀝니다. 안내가 안 보이면 앱을 완전히 닫았다가 다시 열어 주세요.</li>
@@ -457,9 +482,9 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
   </ul>
 </section>
 
-<!-- 13 -->
+<!-- 14 -->
 <section id="trouble">
-  <h2><span class="num">13</span>문제 해결</h2>
+  <h2><span class="num">14</span>문제 해결</h2>
 
   <details>
     <summary>화면이 좌우로 움직이지 않아요</summary>
@@ -478,9 +503,14 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
     <summary>대상이 화면 가운데와 다른 곳에 보여요</summary>
     <ul>
       <li><a href="#align">정렬</a>을 했는지 확인하세요. 나침반만으로는 수 도~십수 도 어긋날 수 있습니다.</li>
-      <li>대상 근처의 밝은 별로 다시 정렬하면 정확해집니다.</li>
-      <li>관측 중에 휴대폰이 경통에서 움직였다면 다시 정렬하세요.</li>
+      <li>대상 근처의 밝은 별로 한 번 더 정렬하면 정확해집니다.</li>
+      <li>관측 중에 휴대폰이 경통에서 움직였다면 ↶ 를 3초 눌러 비우고 새로 정렬하세요.</li>
     </ul>
+  </details>
+
+  <details>
+    <summary>다시 정렬해도 계속 어긋나요</summary>
+    <p>앞에서 다른 별을 잘못 골라 정렬했을 수 있습니다. 정렬은 쌓이므로 잘못된 별이 계속 영향을 줍니다. ↶ 를 <b>3초 눌러</b> 전부 비우고 처음부터 정렬하세요.</p>
   </details>
 
   <details>
@@ -503,7 +533,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
 
 <footer>
   <p>AstroHopper KR은 Artyom Beilis의 오픈소스 앱 <a href="https://github.com/artyom-beilis/skyhopper">AstroHopper</a>(GPL-3.0)를 바탕으로 BIH Lab이 한국어 화면과 관측 가이드 등을 더한 버전입니다. 소스: <a href="https://github.com/BIH-Lab/Astrohopper_BIH.ver">github.com/BIH-Lab/Astrohopper_BIH.ver</a></p>
-  <p>미리보기 사진: DSS2 (CDS hips2fits / NASA SkyView). 화면 캡처는 서울 기준 2026년 12월 15일 밤 9시 하늘입니다.</p>
+  <p>미리보기 사진: DSS2 (CDS hips2fits / NASA SkyView). 이 설명서는 v45 기준이며, 화면 캡처는 서울 기준 2026년 12월 15일 밤 9시 하늘입니다.</p>
   <p><a href="../">← 앱으로 돌아가기</a></p>
 </footer>
 
