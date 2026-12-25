@@ -19,7 +19,11 @@ sub("canvas.width = document.body.clientWidth;\ncanvas.height = document.body.cl
 sub("configureCheckboxOption('align_dso_checked',false", "configureCheckboxOption('align_dso_checked',true")
 sub("configureCheckboxOption('SWL_checked',false", "configureCheckboxOption('SWL_checked',true")
 sub("configureValueOption('lang_select','ko'", "configureValueOption('lang_select','en'")   # 영어가 기본
-sub("var KR_BUILD = 'v43';", f"var KR_BUILD = '{VERSION}';"); sub("'KR ' + KR_BUILD", 'KR_BUILD', 2)
+engine, k = re.subn(r"var KR_BUILD = 'v\d+';", f"var KR_BUILD = '{VERSION}';", engine); assert k == 1; sub("'KR ' + KR_BUILD", 'KR_BUILD', 2)
+# 정렬돼 있으면 ↶ 를 항상 보인다. 원본은 기록이 없으면(별이 20° 넘게 어긋난 정렬, 정렬 뒤 위치가 잡힘) 숨겨서 취소할 수 없었다
+sub("global_use_gyro && global_align_pose && global_align_obs.length > 0 &&", "global_use_gyro &&")
+sub("if(!global_use_gyro || !global_align_pose || global_align_obs.length == 0 || global_align_undone)", "if(!global_use_gyro || (global_align_obs.length > 0 && global_align_undone))")
+sub("if(!global_use_gyro || !global_align_pose)\n", "if(!global_use_gyro)\n")
 # 최신 Chrome에도 requestPermission이 생겨 원본이 iPhone으로 착각한다(나침반을 못 씀) → 절대 방위 이벤트가 있으면 안드로이드 방식으로 바로 시작
 sub("""	if (typeof window.DeviceOrientationEvent.requestPermission === 'function') {
 		document.getElementById("allow_orientation").style.display='inline';
