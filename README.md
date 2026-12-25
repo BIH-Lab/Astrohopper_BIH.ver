@@ -86,6 +86,7 @@ index.html          앱 본체 (원본 기반, 인라인 JS/CSS + 한국어 번�
 js/guide.js         관측 가이드 패널 · DSS2 미리보기
 js/telrad.js        텔라드 링 표시
 js/ar.js            AR 모드 (카메라 영상 + 원근 투영)
+js/inapp.js         카카오톡 등 앱 안에서 열렸을 때 외부 브라우저 안내
 service-worker.js   오프라인 캐시 · 업데이트
 manifest.json       홈 화면 앱(PWA) 정보
 manual/             사용 설명서 (README.md: GitHub용, index.html: 웹용) + 화면 캡처
