@@ -22,7 +22,7 @@ let P = {}, mode = 'dusk';
 const TINT = ['#cfe0ff', '#e4ecff', '#fff3d6', '#ffd9a8', '#ffb98a'];
 function palette() {
 	const cs = getComputedStyle(root);
-	P = {}; for (const k of ['ink', 'sub', 'star', 'con', 'go', 'sky', 'mw', 'grid', 'bg', 'oc', 'gc', 'ga', 'ne', 'cn']) P[k] = cs.getPropertyValue('--' + k).trim();
+	P = {}; for (const k of ['ink', 'sub', 'star', 'con', 'go', 'sky', 'mw', 'grid', 'bg', 'oc', 'gc', 'ga', 'ne', 'cn', 'gd', 'hz']) P[k] = cs.getPropertyValue('--' + k).trim();
 }
 function setMode(v) {
 	mode = v;
@@ -113,12 +113,24 @@ function lab(id, runs, q, gap, col, must) {
 const OFFS = []; for (let a = -96; a <= 96; a += 12) for (let b = -84; b <= 84; b += 12) OFFS.push([a, b]);
 OFFS.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
 function labCon(o, q, pts) {
-	const sz = 17 * FSZ[fs], f = '500 ' + sz + 'px ' + TX, t = nick(o), w = meas(t, f);
+	const sz = 17 * FSZ[fs], f = '500 ' + sz + 'px "Hahmlet",serif', t = nick(o), w = meas(t, f);
 	const bad = ([a, b]) => { const x = q[0] - w / 2 + a, y = q[1] + b, r = [x - 4, y - sz, x + w + 4, y + sz * .3]; if (hitBox(r)) return null; for (const p of pts) if (p[0] > r[0] && p[0] < r[2] && p[1] > r[1] && p[1] < r[3]) return null; return r; };
 	const last = spotOf.get(o.name);
 	for (const c of last ? [last, ...OFFS] : OFFS) { const r = bad(c); if (r) { boxes.push(r); spotOf.set(o.name, c); put([[t, f, w]], r[0] + 4, q[1] + c[1], P.cn); return; } }
 }
 
+// ── 지평선: 정사영에서 큰 원은 반타원이 된다. 그 반타원과 원반 가장자리로 땅을 두른다 ──
+function ground() {
+	const up = E.map(a => a[2]), u = cam.map(c => dot(c, up)), n = Math.hypot(u[0], u[1]), p = new Path2D();
+	if (n < 1e-3) { if (u[2] < 0) p.rect(0, 0, W, H); return p; }
+	const d = [-u[1] / n, u[0] / n], q = [-u[2] * u[0] / n, -u[2] * u[1] / n], o = [-u[0] / n, -u[1] / n];
+	const at = (x, y) => p.lineTo(W / 2 * (1 + x / limX), H / 2 * (1 - y / limY));
+	for (let i = 0; i <= 90; i++) { const t = i * 2 * R, a = Math.cos(t), b = Math.sin(t); at(a * d[0] + b * q[0], a * d[1] + b * q[1]); }
+	for (let i = 0; i <= 90; i++) { const t = i * 2 * R, a = -Math.cos(t), b = Math.sin(t); at(a * d[0] + b * o[0], a * d[1] + b * o[1]); }
+	p.closePath(); return p;
+}
+const azv = a => E.map(e => e[0] * Math.sin(a * R) + e[1] * Math.cos(a * R)); // 고도 0°, 방위 a
+const WIND = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 // ── 한 장면 ───────────────────────────────────────
 const setTxt = (e, t) => { if (e._t !== t) { e._t = t; e.innerHTML = t; } };
 const waiting = () => global_expecting_select === pickAlignStar;
@@ -170,18 +182,26 @@ window.plotStars = function () {
 	if (tg) { boxes.push([W - 92, cy - 34, W, cy + 34], [112, H - 96, W - 112, H]); if (inn(m)) boxes.push([m[0] - 17, m[1] - 17, m[0] + 17, m[1] + 17]); }
 	for (const e of SIDES) if (e.offsetHeight) boxes.push([e.offsetLeft - 6, 0, e.offsetLeft + e.offsetWidth + 6, e.offsetTop + e.offsetHeight + 6]);
 	if ($('wl_ctl').offsetHeight) boxes.push([0, H - 140, W, H]);
+	const hz = $('bih_hz').checked, winds = [];
+	if (hz) WIND.forEach((k, i) => { const q = proj(azv(i * 22.5)); if (q[2] < .05 || q[0] < 8 || q[0] > W - 8 || q[1] < TOP - 20 || q[1] > H - BOT - 12) return; const s = (i % 2 ? 14 : 16) * FSZ[fs], f = (global_use_gyro && !(i % 2) ? '700 ' : '400 ') + s + 'px ' + TX, t = T(k), w = meas(t, f), r = [q[0] - w / 2 - 3, q[1], q[0] + w / 2 + 3, q[1] + s + 12]; if (boxes.some(b => r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1])) return; boxes.push(r); winds.push([t, f, w, q, s]); });
+	const sunk = o => hz && !ar && altOf(o) < 0, faint = (o, f) => { g.globalAlpha = sunk(o) ? .5 : 1; f(); g.globalAlpha = 1; };
 	const tint = root.dataset.mode === 'dusk';
 	for (const [o, q] of stars) { const z = rad(o.AM); g.fillStyle = tint && o.name && o.name in BIH_COLOR ? TINT[BIH_COLOR[o.name]] : P.star; g.beginPath(); g.arc(q[0], q[1], z, 0, 7); g.fill(); if (o.AM < 2.6) boxes.push([q[0] - z, q[1] - z, q[0] + z, q[1] + z]); }
 	for (const [o, q] of dsos) { sym(g, o.t, q[0], q[1]); boxes.push([q[0] - 7, q[1] - 7, q[0] + 7, q[1] + 7]); }
 	for (const [o, q] of pls) { g.fillStyle = P.sky; g.strokeStyle = P.star; g.lineWidth = 2; const z = o.name === 'Moon' ? 11 : 7; g.beginPath(); g.arc(q[0], q[1], z, 0, 7); g.fill(); g.stroke(); g.fillStyle = P.star; g.beginPath(); g.arc(q[0], q[1], z - 4, 0, 7); g.fill(); boxes.push([q[0] - z, q[1] - z, q[0] + z, q[1] + z]); }
+	if (hz) {
+		if (!ar) { g.globalAlpha = .62; g.fillStyle = P.gd; g.fill(ground()); g.globalAlpha = 1; }
+		g.strokeStyle = P.hz; g.lineWidth = 1.6; g.beginPath(); path(Array.from({ length: 181 }, (_, i) => azv(i * 2))); for (let a = 0; a < 360; a += 5) { const q = proj(azv(a)); if (inn(q)) { g.moveTo(q[0], q[1]); g.lineTo(q[0], q[1] + 4); } } g.stroke();
+		for (const [t, f, w, q, s] of winds) { g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0], q[1] + 8); g.stroke(); put([[t, f, w]], q[0] - w / 2, q[1] + s + 9, global_use_gyro ? P.ink : P.sub); g.strokeStyle = P.hz; g.lineWidth = 1.6; }
+	}
 	// 이름
 	const picked = pick && global_align_index >= 0 ? allstars[global_align_index] : null;
 	if (picked) { const q = proj(sv(picked)); lab('pick', [[short(picked), 19, '700 % ' + TX]], q, 30, P.ink, true); }
 	if (tg && tg !== picked) lab('target', [[short(tg), 16, '700 % ' + TX]], m, distOf(tg) < .5 ? 29 : 21, P.go, true);
-	const near = stars.filter(s => s[0].AM < 4).map(s => s[1]); for (const c of cons) labCon(c[0], c[1], near);
-	for (const [o, q] of pls) if (o !== tg && o !== picked) lab(o.name, [[nick(o), 15, '700 % ' + TX]], q, 14, P.ink);
-	if (global_show_star_names) for (const [o, q] of stars) if (o.name && o !== tg && o !== picked) { const b = BIH_BAYER[o.name]; lab(o.name, [[(b ? b + ' ' : '') + o.name, 14, '500 % ' + TX]], q, pick ? Math.max(10, rad(o.AM) + 5) + 4 : rad(o.AM) + 6, P.ink); }
-	dsos.sort((a, b) => a[0].AM - b[0].AM); for (const [o, q] of dsos) if (o !== tg && o !== picked) lab(o.name, [[o.name, 14, '500 % ' + TX]], q, pick ? 17 : 12, o.t === 'Ne' ? P.ne : o.t === 'Ga' ? P.ga : o.t === 'U' ? P.ink : P.oc);
+	const near = stars.filter(s => s[0].AM < 4).map(s => s[1]); for (const c of cons) faint(c[0], () => labCon(c[0], c[1], near));
+	for (const [o, q] of pls) if (o !== tg && o !== picked) faint(o, () => lab(o.name, [[nick(o), 15, '700 % ' + TX]], q, 14, P.ink));
+	if (global_show_star_names) for (const [o, q] of stars) if (o.name && o !== tg && o !== picked) { const b = BIH_BAYER[o.name]; faint(o, () => lab(o.name, [[(b ? b + ' ' : '') + o.name, 14, '500 % ' + TX]], q, pick ? Math.max(10, rad(o.AM) + 5) + 4 : rad(o.AM) + 6, P.ink)); }
+	dsos.sort((a, b) => a[0].AM - b[0].AM); for (const [o, q] of dsos) if (o !== tg && o !== picked) faint(o, () => lab(o.name, [[o.name, 14, '500 % ' + TX]], q, pick ? 17 : 12, o.t === 'Ne' ? P.ne : o.t === 'Ga' ? P.ga : o.t === 'U' ? P.ink : P.oc));
 	// 과녁과 방향선
 	const ring = (x, y, r, w) => { g.lineWidth = w; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); }, over = f => { if (ar) { g.strokeStyle = P.sky; f(3); } g.strokeStyle = P.go; f(0); };
 	let hit = false, dir = null;
@@ -203,8 +223,10 @@ window.plotStars = function () {
 	setTxt($('lr'), !tg ? '' : hit ? '<strong class="hit">' + T('On target') + '</strong>' : '<span>' + T(dir[0] < 0 ? 'Left' : 'Right') + '</span> <strong>' + n(dir[0]) + '</strong>');
 	setTxt($('ud'), !tg || hit ? '' : T(dir[1] < 0 ? 'Down' : 'Up') + '<strong>' + n(dir[1]) + '</strong>');
 	const f = rays[2]; setTxt($('azalt'), T('Az') + ' ' + ((Math.atan2(f[0], f[1]) / R + 360) % 360).toFixed(0) + '° ' + T('Alt') + ' ' + (Math.round(Math.asin(clamp(-1, f[2], 1)) / R) + 0) + '°');
-	setTxt($('state'), global_use_gyro || ar && $('alignment_tiny').textContent === '✓' ? 'ALIGNED' : ar ? 'AR: DRAG TO MATCH' : 'NOT ALIGNED');
-	if (curT !== ti) { curT = ti; setTxt($('tn'), tg ? esc(full(tg)) : ''); showHideInfoIcon(); markOn(); }
+	{ const e = $('ud'), left = !!tg && !hit && inn(m) && m[0] > W - 150 && Math.abs(m[1] - cy) < 60; e.classList.toggle('left', left); }
+	setTxt($('state'), global_use_gyro || ar && $('alignment_tiny').textContent === '✓' ? 'Aligned' : ar ? 'AR: drag to match' : 'Not aligned');
+	const dn = !!tg && altOf(tg) < 0; setTxt($('tn'), tg ? esc(full(tg)) + (dn ? '<small>' + T('Below horizon') + '</small>' : '') : '');
+	if (curT !== ti) { curT = ti; showHideInfoIcon(); markOn(); }
 	global_last_draw_ms = Date.now() - start;
 };
 
@@ -232,7 +254,7 @@ cv.addEventListener('wheel', e => { e.preventDefault(); global_fov = clamp(7, Ma
 window.updateAlignButton = function () {
 	const w = waiting(); if (!w) cancelAlignConfirm();
 	const picked = w && global_align_index >= 0, b = $('align');
-	b.textContent = picked ? 'CONFIRM' : w ? 'ALIGNING' : 'ALIGN';
+	b.textContent = picked ? 'Confirm' : w ? 'Aligning' : 'Align';
 	b.className = picked ? 'ready' : w ? 'wait' : '';
 };
 window.krConfirmGauge = function () { const b = $('align'); void b.offsetWidth; b.classList.add('fill'); return () => b.classList.remove('fill'); };
@@ -265,11 +287,12 @@ function items() {
 	const N = l.length; l = l.slice(0, 200);
 	$('gf').hidden = $('gs').hidden = !!w;
 	const u = unproj(W / 2, H / 2), h = Math.floor(u[0] / 15); lastC = cam[2].slice();
-	$('gc').textContent = w ? T('{n} objects found', N) : 'RA ' + h + 'h' + String(Math.floor((u[0] / 15 - h) * 60)).padStart(2, '0') + 'm  Dec ' + (u[1] < 0 ? '−' : '+') + Math.abs(u[1]).toFixed(1) + '°';
+	$('gc').textContent = w ? T(N === 1 ? '1 object found' : '{n} objects found', N) : 'RA ' + h + 'h' + String(Math.floor((u[0] / 15 - h) * 60)).padStart(2, '0') + 'm  Dec ' + (u[1] < 0 ? '−' : '+') + Math.abs(u[1]).toFixed(1) + '°';
 	$('items').innerHTML = (l.map(([d, o, i]) => {
 		const low = altOf(o) < 20, me = i === global_target_index;
-		return `<div class="it${me ? ' on' : ''}${low && !me ? ' dim' : ''}" data-i="${i}"><button class="go2" data-id="${i}"><div><b>${esc(full(o))}</b><span>${esc([other(o), T(KIND[o.t])].filter(Boolean).join(' · '))}</span></div><i>${o.AM > -1 && o.t !== 'Ca' && o.t !== 'P' ? o.AM.toFixed(1) : ''}</i><i>${d.toFixed(1)}°</i></button><button class="ph2" data-pv="${i}" aria-label="${esc(T('{n}: photo preview', full(o)))}" aria-expanded="${pv === i}" ${isDso(o) ? '' : 'style="visibility:hidden"'}>${PIC}</button></div>` + (pv === i ? preview(o) : '');
-	}).join('') || `<p style="padding:16px;margin:0">${T(w ? 'No match found.' : 'Nothing within this radius.')}</p>`);
+		return `<div class="it${me ? ' on' : ''}${low && !me ? ' dim' : ''}" data-i="${i}" data-t="${o.t}"><button class="go2" data-id="${i}"><div><b>${esc(full(o))}</b><span>${esc([other(o), T(KIND[o.t]), altOf(o) < 0 ? T('Below horizon') : low ? T('altitude {n}', Math.round(altOf(o)) + '°') : ''].filter(Boolean).join(' · '))}</span></div><i>${o.AM > -1 && o.t !== 'Ca' && o.t !== 'P' ? o.AM.toFixed(1) : ''}</i><i>${d.toFixed(1)}°</i></button><button class="ph2" data-pv="${i}" aria-label="${esc(T('{n}: photo preview', full(o)))}" aria-expanded="${pv === i}" ${isDso(o) ? '' : 'style="visibility:hidden"'}>${PIC}</button></div>` + (pv === i ? preview(o) : '');
+	}).join('') || `<p style="padding:16px;margin:0">${T(w ? 'No match found.' : 'Nothing within this radius.')}</p>`) + (!w && N <= 3 && gR < 30 ? `<button class="wide">${T('Widen radius to {n}', Math.min(30, gR + 10) + '°')}</button>` : '');
+	pin();
 	if (pv >= 0) load(allstars[pv], 0);
 }
 function markOn() { for (const e of $('items').querySelectorAll('.it')) e.classList.toggle('on', +e.dataset.i === global_target_index); }
@@ -278,16 +301,17 @@ const SRC = [o => ['DSS2 color', 7000, `https://alasky.cds.unistra.fr/hips-image
 let tok = 0;
 function load(o, k) {
 	const me = ++tok, box = $('shot'); if (!box) return;
-	if (k >= SRC.length) { box.textContent = T('Photo not available'); return; }
+	if (k >= SRC.length) { box.textContent = T('Photo not available'); const r = document.createElement('button'); r.dataset.pf = pf; r.textContent = T('Try again'); box.append(r); return; }
 	const [name, ms, url] = SRC[k](o), im = new Image(); im.alt = T('Photo of {n}', full(o));
 	const next = () => { if (me === tok) load(o, k + 1); }, t = setTimeout(next, ms);
 	im.onload = () => { clearTimeout(t); if (me === tok && box.isConnected) { box.replaceChildren(im); $('shs').textContent = T(name); } }; im.onerror = () => { clearTimeout(t); next(); }; im.src = url;
 }
 $('items').onclick = e => {
 	const b = e.target.closest('button'); if (!b) return;
+	if (b.className === 'wide') { const s = $('gr'); s.value = gR + 10; s.dispatchEvent(new Event('input')); return; }
 	if (b.dataset.pf) { pf = +b.dataset.pf; items(); }
 	else if (b.dataset.pv) { pv = pv === +b.dataset.pv ? -1 : +b.dataset.pv; items(); }
-	else { global_target_index = +b.dataset.id; markOn(); $('qs').blur(); $('list').classList.remove('open'); }
+	else { global_target_index = +b.dataset.id; keep(+b.dataset.id); markOn(); $('qs').blur(); $('list').classList.remove('open'); }
 };
 const CHIP = { Oc: 'Open', Gc: 'Globular', Ne: 'Nebula', Ga: 'Galaxy', S: 'Star' };
 const chips = () => { $('chips').innerHTML = TYPES.map(k => `<button data-k="${k}" aria-pressed="${on.has(k)}">${T(CHIP[k])}</button>`).join(''); };
@@ -295,7 +319,7 @@ $('chips').onclick = e => { const b = e.target.closest('button'); if (!b) return
 $('qs').oninput = () => { pv = -1; items(); };
 $('gr').oninput = e => { gR = +e.target.value; $('grv').textContent = gR + '°'; items(); };
 $('gm').oninput = e => { gM = e.target.value / 10; $('gmv').textContent = gM.toFixed(1); items(); };
-$('gs').onclick = () => { near1 = !near1; $('gs').textContent = near1 ? 'DIST ↕' : 'MAG ↕'; items(); };
+$('gs').onclick = () => { near1 = !near1; $('gs').textContent = near1 ? 'Distance ↕' : 'Magnitude ↕'; items(); };
 $('find').onclick = () => { items(); $('list').classList.add('open'); };
 $('lx').onclick = () => $('list').classList.remove('open');
 // 넓은 화면에서는 목록이 늘 보이므로 지도가 움직이면 따라 바꾼다 (사진을 보는 중이거나 검색 중이면 그대로)
@@ -306,9 +330,33 @@ const sync = () => { for (const b of $('show').children) b.setAttribute('aria-pr
 const flip = id => { const c = $(id); c.checked = !c.checked; c.dispatchEvent(new Event('change')); sync(); };
 $('show').onclick = e => { const b = e.target.closest('button'); if (b) flip(b.dataset.c); };
 $('gt').onclick = () => flip('bih_telrad');
-configureCheckboxOption('bih_telrad', false, () => {}); configureCheckboxOption('bih_vib', true, () => {});
+configureCheckboxOption('bih_telrad', false, () => {}); configureCheckboxOption('bih_hz', true, () => {}); configureCheckboxOption('bih_vib', true, () => {});
 $('fsv').textContent = T(FSN[fs]);
-for (const b of document.querySelectorAll('[data-f]')) b.onclick = () => { fs = clamp(0, fs + +b.dataset.f, 3); krStore.setItem('fs', fs); $('fsv').textContent = T(FSN[fs]); spotOf.clear(); };
+for (const b of document.querySelectorAll('[data-f]')) b.onclick = () => { fs = clamp(0, fs + +b.dataset.f, 3); krStore.setItem('fs', fs); $('fsv').textContent = T(FSN[fs]); spotOf.clear(); fsz(); };
+const fsz = () => root.style.setProperty('--z', [.93, 1, 1.12, 1.25][fs]); fsz();
+// 최근 대상과 고른 대상
+let rec = []; try { rec = JSON.parse(krStore.getItem('rec') || '[]'); } catch (e) {}
+function keep(i) { const n = allstars[i].name; if (!n) return; rec = [n, ...rec.filter(x => x !== n)].slice(0, 4); krStore.setItem('rec', JSON.stringify(rec)); }
+function pin() {
+	const o = allstars[global_target_index], e = $('pin'); e.hidden = !o; if (o) e.innerHTML = '<span>' + T('Target') + ' <b>' + esc(full(o)) + '</b></span><button>' + T('Clear') + '</button>';
+	const r = rec.filter(n => !o || n !== o.name), q = $('rec'); q.hidden = !r.length || !!$('qs').value; q.innerHTML = '<span>' + T('Recent') + '</span>' + r.slice(0, 3).map(n => '<button data-n="' + esc(n) + '">' + esc(n) + '</button>').join('');
+}
+$('pin').onclick = e => { if (e.target.closest('button')) { global_target_index = -1; markOn(); pin(); } };
+$('rec').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = allstars.findIndex(o => o.name === b.dataset.n); if (i < 0) return; global_target_index = i; keep(i); markOn(); $('list').classList.remove('open'); };
+// 두 번 눌러야 지워진다
+let sure = 0; $('clr').onclick = () => { const b = $('clr'); if (!sure) { b.textContent = T('Clear all?'); sure = setTimeout(() => { sure = 0; b.textContent = T('Run'); }, 4000); return; } clearTimeout(sure); sure = 0; b.textContent = T('Run'); resetAll(); };
+// 별을 고르기 전이면 정렬 버튼을 다시 눌러 그만둔다
+let snap = null; $('align').onclick = () => {
+	if (waiting() && global_align_index < 0 && snap) { global_expecting_select = selectTarget; global_align_index = snap.i; gdata.alpha_user_offset = snap.a; gdata.alt_user_offset = snap.b; if (snap.g) { global_align_pose = snap.p; setUseGyro(true); } global_smooth_fwd = null; snap = null; updateAlignButton(); return; }
+	if (!waiting()) snap = { g: global_use_gyro, p: global_align_pose, i: global_align_index, a: gdata.alpha_user_offset, b: gdata.alt_user_offset };
+	align();
+};
+// 키보드
+cv.tabIndex = 0; cv.addEventListener('keydown', e => { const s = global_fov / 12, k = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (k) { if (global_use_compass) manualMode(); gdata.alpha_user_offset += k[0] * s; if (!global_use_gyro) gdata.alt_user_offset = clamp(-90, gdata.alt_user_offset + k[1] * s, 90); } else if (e.key === '+' || e.key === '=') decFOV(); else if (e.key === '-') incFOV(); else return; e.preventDefault(); });
+// 처음 한 번 사용법
+let hs = 0; const how = n => { hs = n; $('how').hidden = n < 0; if (n < 0) { krStore.setItem('how', 1); return; } [...document.querySelectorAll('.hw')].forEach((e, i) => { e.hidden = i !== n; }); $('hb').style.visibility = n ? '' : 'hidden'; $('hn').textContent = T(n === 2 ? 'Start' : 'Next'); $('hp').textContent = (n + 1) + ' / 3'; };
+$('hn').onclick = () => how(hs === 2 ? -1 : hs + 1); $('hb').onclick = () => how(hs - 1); $('hx').onclick = () => how(-1); $('howb').onclick = () => { $('set').classList.remove('open'); how(0); };
+if (!krStore.getItem('how')) how(0);
 const page = p => { for (const e of document.querySelectorAll('.pg')) { e.hidden = e.dataset.p !== p; if (!e.hidden) { $('st').textContent = T(e.dataset.n || 'Settings'); e.scrollTop = 0; } } $('back').hidden = p === 'main'; };
 $('gear').onclick = () => { page('main'); $('set').classList.toggle('open'); }; $('sx').onclick = () => $('set').classList.remove('open'); $('back').onclick = () => page('main');
 document.querySelector('#set nav').onclick = e => { const b = e.target.closest('button'); if (b) page(b.dataset.go); };

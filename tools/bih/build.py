@@ -48,7 +48,7 @@ ar = rd(ROOT, 'js', 'ar.js')
 for a, b, n in (("document.body.appendChild(video)", "document.getElementById('chart').prepend(video)", 1), ("document.body.appendChild(tint)", "video.after(tint)", 1),
                 ("position:fixed", "position:absolute", 2), ("pxPerDeg(canvas.width, canvas.height)", "pxPerDeg(canvas.clientWidth, canvas.clientHeight)", 1), ("localStorage.", "krStore.", 2)):
     assert ar.count(a) == n, (ar.count(a), a); ar = ar.replace(a, b)
-FONTS = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Saira+Semi+Condensed:wght@600&display=swap'
+FONTS = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Hahmlet:wght@500;700&family=Saira+Semi+Condensed:wght@600&display=swap'
 out = f'''<!DOCTYPE html>
 <!--
   ASTROHOPPER_BIH {VERSION}

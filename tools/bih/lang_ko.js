@@ -1,11 +1,17 @@
 // 화면 글자는 영어가 원본이고, 한국어는 여기서 짝을 찾는다. 원본 엔진의 글자는 엔진의 i18n_dicts.ko를 쓴다
 // KO_UI: ui.html에 적힌 글자 (양쪽으로 바꾸므로 한국어 값도 서로 달라야 한다)
 const KO_UI = {
+ "Current version (KR)": "기존 버전 (KR)",
+ "Horizon": "지평선",
+ "How to use": "사용법", "Show": "보기", "Skip": "건너뛰기", "Previous": "이전", "Next": "다음", "Start": "시작", "Clear all?": "모두 지울까요?",
+ "Attach the phone": "휴대폰을 붙입니다", "Lay it along the tube with its top end toward the sky and the screen toward you.": "경통과 나란히 붙입니다. 휴대폰 위쪽 끝은 하늘 쪽, 화면은 내 쪽을 향하게 합니다.",
+ "Align on one star": "별 하나로 정렬합니다", "Point the telescope at a bright star, press Align, tap that star on the map, then press Confirm.": "밝은 별에 망원경을 맞춥니다. Align을 누르고 지도에서 그 별을 누른 뒤 Confirm을 누릅니다.",
+ "Follow the numbers": "숫자를 따라갑니다", "Pick an object with Find and move the telescope until both angles are near zero.": "Find에서 대상을 고르고, 두 각도가 0에 가까워질 때까지 망원경을 움직입니다.",
  "No location: using default (Seoul). Enter it in settings": "위치를 못 받음: 기본 위치(서울) 사용 중. 설정에서 입력하세요",
  "AR mode (beta)": "AR 모드 (베타)",
  "Align on deep-sky objects": "DSO로 정렬 (성운·성단·은하)",
- "[edit]": "[편집]",
- "[hide]": "[숨기기]",
+ "Edit": "편집",
+ "Hide": "숨기기",
  "Longitude": "경도",
  "Observing": "관측",
  "Observing guide": "관측 가이드",
@@ -33,7 +39,7 @@ const KO_UI = {
  "Next in list": "목록에서 다음",
  "Previous in list": "목록에서 이전",
  "Radius": "반경",
- "Brightness limit": "밝기",
+ "Brightness limit": "표시할 밝기",
  "Stars": "별",
  "Star letters and colors: HYG Database (CC BY-SA 4.0)": "별 문자와 색: HYG Database (CC BY-SA 4.0)",
  "Star names": "별 이름",
@@ -89,7 +95,7 @@ const KO_UI = {
  "Planets": "행성",
  "Screen color": "화면 색",
  "Keep screen on": "화면 켜짐 유지",
- "OPEN IN TAB ↗": "TRANSLATE ↗",
+ "Open in tab ↗": "Translate ↗",
  "Language": "언어",
  "Small": "작게",
  "Normal": "보통",
@@ -98,6 +104,8 @@ const KO_UI = {
 };
 // KO_DYN: ui.js가 그때그때 만드는 글자
 const KO_DYN = {
+ "Below horizon": "지평선 아래", "N": "북", "NE": "북동", "E": "동", "SE": "남동", "S": "남", "SW": "남서", "W": "서", "NW": "북서", "NNE": "북북동", "ENE": "동북동", "ESE": "동남동", "SSE": "남남동", "SSW": "남남서", "WSW": "서남서", "WNW": "서북서", "NNW": "북북서",
+ "altitude {n}": "고도 {n}", "Next": "다음", "Start": "시작", "Run": "실행", "Clear all?": "모두 지울까요?", "Target": "대상", "Clear": "지우기", "Recent": "최근", "Try again": "다시 받기", "1 object found": "전체에서 찾은 천체 1개", "Widen radius to {n}": "반경 {n}로 넓히기",
  "Star": "별",
  "Constellation": "별자리",
  "Planet": "행성",

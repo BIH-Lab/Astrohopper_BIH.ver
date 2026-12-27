@@ -15,7 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Saira+Semi+Condensed:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Hahmlet:wght@500;700&family=Saira+Semi+Condensed:wght@600&display=swap">
 <style>
 /* ASTROHOPPER_BIH: 별길 디자인. 지도가 화면을 채우고 조작은 가장자리에 뜬다 */
 :root{color-scheme:dark;--bg:#050101;--panel:#0d0403;--line:#381410;--edge:#74291f;--ink:#dc5842;--sub:#cf4f3c;--star:#dc6049;--con:#5e2119;--go:#e0523a;--on:#080201;--sky:#040101;--mw:#1c0806;--grid:#1f0a07;--oc:#cf4f3c;--gc:#cf4f3c;--ga:#cf4f3c;--ne:#cf4f3c;--cn:#cc4d3a;--sel:#260c08;
@@ -144,6 +144,50 @@ nav b{font-size:17px}nav span{display:block;font-size:14px;color:var(--sub)}nav 
 .state,.mid,.ud{-webkit-text-stroke:5px var(--sky);paint-order:stroke fill;stroke-linejoin:round}
 .lim i{font-style:normal}:root:lang(ko) .en,:root:lang(en) .ko{display:none}
 .mid strong.hit{font-size:26px}
+
+/* 모서리와 버튼을 덜어 낸 모양, 지도와 같은 천체 기호 */
+button{border-radius:4px}.seg button:first-child{border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0}
+.panel{border-radius:0!important}.srch input,.row :is(a,button),#gps{border-radius:4px}
+.icon{border-color:transparent;background:var(--sky)}
+.ph h2{font-size:20px}.ph button,.gh button{border-color:transparent;padding:0 10px;font-size:16px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+#gt[aria-pressed=true]{background:none;color:var(--ink)}
+.srch input{border-width:0 0 1px;border-radius:0;background:none;padding:0}
+.sl,.chips button,.seg button,.wrapc button,nav span,.gh,.cr,.ed,.row :is(a,button){font-size:14px}.go2 span,.state>span{font-size:14px}nav b,.go2 b{font-size:16px}
+#set legend{font-weight:400;font-size:14px;color:var(--sub)}
+.chips{gap:0;padding:0 16px}.chips button{border:0;border-bottom:2px solid transparent;border-radius:0;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--sub);padding:0 4px;opacity:.65}
+.chips button[aria-pressed=true]{background:none!important;color:var(--ink);font-weight:500;border-bottom-color:var(--ink)!important;opacity:1}
+.chips button::before{width:16px!important;height:16px!important}
+.wrapc{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.wrapc button{display:flex;align-items:center;gap:10px;border:0;border-radius:0;padding:0;text-align:left;font-size:16px;color:var(--sub);background:none!important}
+.wrapc button::after{content:"";margin-left:auto;width:18px;height:18px;border:1.5px solid var(--edge);border-radius:2px}
+.wrapc button[aria-pressed=true]{color:var(--ink);font-weight:400}.wrapc button[aria-pressed=true]::after{border-color:var(--ink);background:linear-gradient(var(--ink),var(--ink)) center/10px 10px no-repeat}
+.lim button{border-color:var(--line)}
+.it{padding-left:16px}.it .go2{padding-left:10px}.ph2{border-color:transparent}
+.go2 i{font-size:18px}.bar button{font-size:16px}
+.it[data-t=Oc]::before{content:"";width:20px;height:20px;flex:none;background:var(--oc);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278.5%27%20stroke-dasharray%3D%273%203%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278.5%27%20stroke-dasharray%3D%273%203%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}.it[data-t=Gc]::before{content:"";width:20px;height:20px;flex:none;background:var(--gc);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278.5%27%2F%3E%3Cpath%20d%3D%27M3.5%2012h17M12%203.500v17%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278.5%27%2F%3E%3Cpath%20d%3D%27M3.5%2012h17M12%203.500v17%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}.it[data-t=Ne]::before{content:"";width:20px;height:20px;flex:none;background:var(--ne);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Crect%20x%3D%274.500%27%20y%3D%274.500%27%20width%3D%2715%27%20height%3D%2715%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Crect%20x%3D%274.500%27%20y%3D%274.500%27%20width%3D%2715%27%20height%3D%2715%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}.it[data-t=Ga]::before{content:"";width:20px;height:20px;flex:none;background:var(--ga);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%2712%27%20rx%3D%2710.500%27%20ry%3D%275%27%20transform%3D%27rotate(-28%2012%2012)%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%2712%27%20rx%3D%2710.500%27%20ry%3D%275%27%20transform%3D%27rotate(-28%2012%2012)%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}.it[data-t=S]::before{content:"";width:20px;height:20px;flex:none;background:var(--star);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%274%27%20fill%3D%27black%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%274%27%20fill%3D%27black%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}.it[data-t=P]::before{content:"";width:20px;height:20px;flex:none;background:var(--star);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%273%27%20fill%3D%27black%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%273%27%20fill%3D%27black%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}.chips [data-k=Oc]::before{content:"";width:20px;height:20px;flex:none;background:var(--oc);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278.5%27%20stroke-dasharray%3D%273%203%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278.5%27%20stroke-dasharray%3D%273%203%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}.chips [data-k=Gc]::before{content:"";width:20px;height:20px;flex:none;background:var(--gc);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278.5%27%2F%3E%3Cpath%20d%3D%27M3.5%2012h17M12%203.500v17%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278.5%27%2F%3E%3Cpath%20d%3D%27M3.5%2012h17M12%203.500v17%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}.chips [data-k=Ne]::before{content:"";width:20px;height:20px;flex:none;background:var(--ne);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Crect%20x%3D%274.500%27%20y%3D%274.500%27%20width%3D%2715%27%20height%3D%2715%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Crect%20x%3D%274.500%27%20y%3D%274.500%27%20width%3D%2715%27%20height%3D%2715%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}.chips [data-k=Ga]::before{content:"";width:20px;height:20px;flex:none;background:var(--ga);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%2712%27%20rx%3D%2710.500%27%20ry%3D%275%27%20transform%3D%27rotate(-28%2012%2012)%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%2712%27%20rx%3D%2710.500%27%20ry%3D%275%27%20transform%3D%27rotate(-28%2012%2012)%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}.chips [data-k=S]::before{content:"";width:20px;height:20px;flex:none;background:var(--star);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%274%27%20fill%3D%27black%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%274%27%20fill%3D%27black%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}.wrapc [data-c=Oc_checked]::before{content:"";width:20px;height:20px;flex:none;background:var(--oc);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278.5%27%20stroke-dasharray%3D%273%203%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278.5%27%20stroke-dasharray%3D%273%203%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}.wrapc [data-c=Gc_checked]::before{content:"";width:20px;height:20px;flex:none;background:var(--gc);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278.5%27%2F%3E%3Cpath%20d%3D%27M3.5%2012h17M12%203.500v17%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278.5%27%2F%3E%3Cpath%20d%3D%27M3.5%2012h17M12%203.500v17%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}.wrapc [data-c=Ne_checked]::before{content:"";width:20px;height:20px;flex:none;background:var(--ne);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Crect%20x%3D%274.500%27%20y%3D%274.500%27%20width%3D%2715%27%20height%3D%2715%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Crect%20x%3D%274.500%27%20y%3D%274.500%27%20width%3D%2715%27%20height%3D%2715%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}.wrapc [data-c=Ga_checked]::before{content:"";width:20px;height:20px;flex:none;background:var(--ga);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%2712%27%20rx%3D%2710.500%27%20ry%3D%275%27%20transform%3D%27rotate(-28%2012%2012)%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%2712%27%20rx%3D%2710.500%27%20ry%3D%275%27%20transform%3D%27rotate(-28%2012%2012)%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}.wrapc [data-c=P_checked]::before{content:"";width:20px;height:20px;flex:none;background:var(--star);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%273%27%20fill%3D%27black%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%273%27%20fill%3D%27black%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+
+/* 사용법, 최근 대상과 고른 대상, 글자 크기, 가로 화면 */
+.items,.pg>*{zoom:var(--z,1)}
+.ud.left{right:auto;left:12px;text-align:left}
+.sl input{height:44px}.it.dim .go2>*{opacity:1}.chips button{opacity:1}.chips button[aria-pressed=false]::before{opacity:.5}.go2 span{word-break:keep-all}.cr a{display:inline-block;padding:11px 0}
+.pin,.rec{display:flex;align-items:center;gap:4px 14px;padding:0 16px;min-height:46px;font-size:14px;color:var(--sub)}.pin{border-top:1px solid var(--line)}.pin b{color:var(--go);font-size:16px;margin-left:6px}.pin span{margin-right:auto}
+.pin button,.rec button{border-color:transparent;padding:0 4px;min-width:44px;font-size:16px;color:var(--ink);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.wide{display:block;width:calc(100% - 32px);margin:12px 16px}.shot{align-content:center;gap:10px}
+canvas:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+#how{position:absolute;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;padding:12px 20px calc(16px + var(--sb));overflow-y:auto}
+.ht,.hf{display:flex;justify-content:space-between;align-items:center;font-size:16px;color:var(--sub);font-variant-numeric:tabular-nums}.ht button{border-color:transparent;padding:0 4px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;color:var(--ink)}
+.hw{margin:auto 0;word-break:keep-all;text-wrap:pretty}.hw svg{display:block;width:min(100%,340px);max-height:44vh;margin:0 auto 24px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.hw .p{stroke:var(--go);stroke-width:4}
+.hw h2{font-size:26px;line-height:1.3;margin:0 0 10px}.hw p{font-size:17px;margin:0;color:var(--sub);max-width:34em}
+.hf{gap:12px}.hf button{flex:1;min-height:52px;font-size:17px}#hn{background:var(--ink);color:var(--bg);font-weight:700;border-color:var(--ink)}
+:root[data-mode=night] #hn{background:var(--sel);color:var(--ink)}
+@container (min-width:620px) and (max-height:500px){.grid{grid-template-columns:minmax(0,1fr)}#list{position:absolute;display:none;inset:0 0 0 auto;width:min(420px,60%);height:100%;overflow-y:auto}#list.open{display:flex}#list .x{display:block}#find{visibility:visible}#list .items{overflow:visible;flex:none}.ph,.srch{flex:none}
+ #set{inset:0 0 0 auto;width:min(420px,60%);max-width:none;height:100%;max-height:none}.wkw{right:3%}
+ .hw{display:grid;grid-template-columns:240px 1fr;column-gap:28px;align-content:center}.hw[hidden]{display:none}.hw svg{grid-row:1/3;margin:0;max-height:220px}.hw h2{align-self:end}}
+
+/* 이름과 제목은 함렛 */
+.ph h2,.hw h2,.go2 b,#tn,.pin b{font-family:"Hahmlet","IBM Plex Sans KR",serif}
+
+/* 지평선 */
+:root{--gd:#000;--hz:#8a3226}:root[data-mode=dusk]{--gd:#24201c;--hz:#9b9384}:root[data-mode=paper]{--gd:#dcdad5;--hz:#5e5a52}#tn small{display:block;font:400 13px/1.3 var(--tx);color:var(--sub)}
 </style>
 <script>
 // 이 앱만의 저장 공간: 같은 주소의 기존 앱과 설정을 나눠 쓰지 않도록 이름 앞에 표시를 붙인다
@@ -158,7 +202,7 @@ var krStore = {
  <div class="sky">
   <div class="chart" id="chart"><canvas id="myCanvas" role="img" aria-label="Star map"></canvas></div>
   <div class="top">
-   <div class="state"><b id="state">NOT ALIGNED</b><span><span id="azalt"></span> ∠<span id="fov" class="fov_val">60°</span></span></div>
+   <div class="state"><b id="state">Not aligned</b><span><span id="azalt"></span> ∠<span id="fov" class="fov_val">60°</span></span></div>
    <button class="icon" id="zout" onclick="incFOV()" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
    <button class="icon" id="zin" onclick="decFOV()" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
    <button class="icon" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
@@ -170,33 +214,33 @@ var krStore = {
   <div class="side r">
    <button class="icon" id="hand_button" style="display:none" onclick="manualMode()" aria-label="Compass on. Tap to move the map by hand"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/></svg></button>
    <button class="icon" id="compass_button" style="display:none" onclick="compassMode()" aria-label="Moving by hand. Tap to use the compass"><svg viewBox="0 0 24 24"><path d="M8 13V5.500a1.500 1.500 0 013 0V11m0-1V4a1.500 1.500 0 013 0v7m0-5a1.500 1.500 0 013 0v6m0-3a1.500 1.500 0 013 0v5.500c0 4-2.500 6.500-6.500 6.500-3 0-4.500-1.300-6-4l-2.300-4c-.8-1.500 1.100-2.700 2.200-1.400L8 14"/></svg></button>
-   <button class="icon" id="nocompass_button" style="display:none" onclick="compassMode()" aria-label="No compass signal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="3.500 3.500"/><path d="M5 19L19 5"/></svg></button>
+   <button class="icon" id="nocompass_button" style="display:none" onclick="compassMode()" aria-label="No compass signal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/><path d="M3 3l18 18"/></svg></button>
    <button class="icon" id="wk" aria-label="Read on Wikipedia" hidden><span aria-hidden="true">W</span></button>
   </div>
   <div class="ud" id="ud"></div>
   <div id="wl_ctl"><div><button onclick="watchListItemUpdate(-1)" aria-label="Previous in list">&lt;</button><span id="wl_target_name"></span><button onclick="watchListItemUpdate(1)" aria-label="Next in list">&gt;</button></div></div>
-  <div class="bar"><button id="align" onclick="align()">ALIGN</button><div class="mid" id="mid"><div id="tn"></div><div id="lr"></div></div><button id="find">FIND</button></div>
+  <div class="bar"><button id="align" onclick="align()">Align</button><div class="mid" id="mid"><div id="tn"></div><div id="lr"></div></div><button id="find">Find</button></div>
  </div>
  <div class="wkw" id="ww" role="dialog" aria-label="Wikipedia article" hidden>
-  <div class="wh"><span>Wikipedia</span><a id="wg" target="_blank" rel="noopener">OPEN IN TAB ↗</a><button class="icon" id="wx" aria-label="Close Wikipedia"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="wh"><span>Wikipedia</span><a id="wg" target="_blank" rel="noopener">Open in tab ↗</a><button class="icon" id="wx" aria-label="Close Wikipedia"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="wkf"><iframe id="wiki_iframe" title="Wikipedia article"></iframe></div>
  </div>
  <aside class="panel" id="list" aria-label="Observing guide">
-  <div class="ph"><h2>Observing guide</h2><button id="gt" aria-pressed="false">TELRAD</button><button class="x" id="lx">MAP</button></div>
+  <div class="ph"><h2>Observing guide</h2><button id="gt" aria-pressed="false">Telrad</button><button class="x" id="lx">Map</button></div>
   <div class="srch"><input type="search" id="qs" placeholder="Search: Rosette, Vega, M42" aria-label="Search objects by name or number" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
-  <div class="gf" id="gf"><div class="sl"><label for="gr">Radius <b id="grv">10°</b><input type="range" id="gr" min="5" max="30" value="10"></label><label for="gm">Limiting mag <b id="gmv">9.0</b><input type="range" id="gm" min="40" max="140" value="90"></label></div>
+  <div class="rec" id="rec" hidden></div><div class="gf" id="gf"><div class="sl"><label for="gr">Radius <b id="grv">10°</b><input type="range" id="gr" min="5" max="30" value="10"></label><label for="gm">Limiting mag <b id="gmv">9.0</b><input type="range" id="gm" min="40" max="140" value="90"></label></div>
   <div class="chips" id="chips"></div></div>
-  <div class="gh"><span id="gc"></span><button id="gs">DIST ↕</button></div>
-  <div class="items" id="items"></div>
+  <div class="gh"><span id="gc"></span><button id="gs">Distance ↕</button></div>
+  <div class="pin" id="pin" hidden></div><div class="items" id="items"></div>
  </aside>
  <aside class="panel" id="set" aria-label="Settings">
-  <div class="ph"><button id="back" hidden>← BACK</button><h2 id="st">Settings</h2><button id="sx">CLOSE</button></div>
+  <div class="ph"><button id="back" hidden>← Back</button><h2 id="st">Settings</h2><button id="sx">Close</button></div>
   <div class="pg" data-p="main">
    <fieldset><legend>Screen color</legend><div class="seg" id="modes2"><button data-v="paper">Day</button><button data-v="dusk">Dusk</button><button data-v="night">Night</button></div></fieldset>
    <fieldset><legend>Brightness limit</legend>
     <div class="lim"><span>Stars <b><i class="en">to mag </i><span id="mag_val">5</span><i class="ko">등급까지</i></b></span><button onclick="starMagUpdate(-1)" aria-label="Show fewer stars">−</button><button onclick="starMagUpdate(1)" aria-label="Show fainter stars">+</button></div>
     <div class="lim"><span>Objects <b><i class="en">to mag </i><span id="dso_level_val">8</span><i class="ko">등급까지</i></b></span><button onclick="dsoMagUpdate(-1)" aria-label="Show fewer objects">−</button><button onclick="dsoMagUpdate(1)" aria-label="Show fainter objects">+</button></div></fieldset>
-   <fieldset><legend>Show on map</legend><div class="wrapc" id="show"><button data-c="Ca_checked">Constellations</button><button data-c="show_star_names_checked">Star names</button><button data-c="bih_telrad">Telrad rings</button><button data-c="Oc_checked">Open clusters</button><button data-c="Gc_checked">Globular clusters</button><button data-c="Ne_checked">Nebulae</button><button data-c="Ga_checked">Galaxies</button><button data-c="P_checked">Planets</button></div>
+   <fieldset><legend>Show on map</legend><div class="wrapc" id="show"><button data-c="Ca_checked">Constellations</button><button data-c="show_star_names_checked">Star names</button><button data-c="bih_hz">Horizon</button><button data-c="bih_telrad">Telrad rings</button><button data-c="Oc_checked">Open clusters</button><button data-c="Gc_checked">Globular clusters</button><button data-c="Ne_checked">Nebulae</button><button data-c="Ga_checked">Galaxies</button><button data-c="P_checked">Planets</button></div>
    <div class="lim"><span>Text size <b id="fsv">Normal</b></span><button data-f="-1" aria-label="Smaller text">−</button><button data-f="1" aria-label="Larger text">+</button></div></fieldset>
    <fieldset><legend>Language</legend><div class="seg" id="langs"><button data-v="en">English</button><button data-v="ko" lang="ko">한국어</button></div></fieldset>
    <nav><button data-go="obs"><b>Observing</b><span>Alignment, lists, my objects, AR</span></button><button data-go="dev"><b>Device setup</b><span>Manual location, screen, zoom</span></button><button data-go="help"><b>Help and about</b><span>Manual, version, sensor status</span></button></nav>
@@ -204,26 +248,27 @@ var krStore = {
   <div class="pg" data-p="obs" data-n="Observing" hidden>
    <fieldset><label for="align_dso_checked">Align on deep-sky objects<input type="checkbox" id="align_dso_checked"></label><label for="AR_checked">AR mode (beta)<input type="checkbox" id="AR_checked" onchange="AHAR.toggle(this.checked)"></label></fieldset>
    <fieldset><legend>Wikipedia button</legend><div class="seg" id="wo" role="group" aria-label="When to show the Wikipedia button"><button data-v="no">Off</button><button data-v="day">Hide at night</button><button data-v="always">Always</button></div></fieldset>
-   <fieldset><legend>Observing list</legend><div class="lim"><span id="wl_sel">None</span><button onclick="prevWatchList()" aria-label="Previous list">&lt;</button><button onclick="nextWatchList()" aria-label="Next list">&gt;</button></div><div class="row"><span>Edit lists</span><a id="list_edit_toggle" href="javascript:toggleEditWL()">[edit]</a></div>
-    <div class="ed" id="wl_edit" style="display:none"><p>List name: M31, M42, NGC2264</p><textarea id="user_wl" rows="5"></textarea><button onclick="saveWL()">SAVE</button><button onclick="discardWL()">CANCEL</button><p id="wl_errors"></p></div></fieldset>
-   <fieldset><legend>My objects</legend><label for="U_checked">Show on map<input type="checkbox" id="U_checked"></label><div class="row"><span>Add or edit objects</span><a id="edit_user_dso" href="javascript:toggleEditDSO()">[edit]</a></div>
-    <div class="ed" id="dso_edit" style="display:none"><p>Name,RA(hh:mm:ss),Dec(±dd:mm:ss)</p><textarea id="user_dso" rows="5"></textarea><button onclick="saveUserDSO()">SAVE</button><button onclick="discardUserDSO()">CANCEL</button><p id="dso_errors"></p></div></fieldset>
+   <fieldset><legend>Observing list</legend><div class="lim"><span id="wl_sel">None</span><button onclick="prevWatchList()" aria-label="Previous list">&lt;</button><button onclick="nextWatchList()" aria-label="Next list">&gt;</button></div><div class="row"><span>Edit lists</span><a id="list_edit_toggle" href="javascript:toggleEditWL()">Edit</a></div>
+    <div class="ed" id="wl_edit" style="display:none"><p>List name: M31, M42, NGC2264</p><textarea id="user_wl" rows="5"></textarea><button onclick="saveWL()">Save</button><button onclick="discardWL()">Cancel</button><p id="wl_errors"></p></div></fieldset>
+   <fieldset><legend>My objects</legend><label for="U_checked">Show on map<input type="checkbox" id="U_checked"></label><div class="row"><span>Add or edit objects</span><a id="edit_user_dso" href="javascript:toggleEditDSO()">Edit</a></div>
+    <div class="ed" id="dso_edit" style="display:none"><p>Name,RA(hh:mm:ss),Dec(±dd:mm:ss)</p><textarea id="user_dso" rows="5"></textarea><button onclick="saveUserDSO()">Save</button><button onclick="discardUserDSO()">Cancel</button><p id="dso_errors"></p></div></fieldset>
   </div>
   <div class="pg" data-p="dev" data-n="Device setup" hidden>
    <fieldset><legend>Location</legend><div class="row"><span><span id="lat">-</span><br><span id="lon">-</span></span><button onclick="requestGeolocation()">Locate again</button></div><div class="ed"><p>Enter manually (leave empty to use GPS)</p><label for="manual_lat">Latitude</label><input type="number" id="manual_lat" min="-90" max="90" step="any" inputmode="decimal" oninput="updateManualLatLon()"><label for="manual_lon">Longitude</label><input type="number" id="manual_lon" min="-180" max="180" step="any" inputmode="decimal" oninput="updateManualLatLon()"></div></fieldset>
    <fieldset><label for="SWL_checked">Keep screen on<input type="checkbox" id="SWL_checked"></label><label for="FS_checked">Full screen<input type="checkbox" id="FS_checked" onchange="toggleFS(this.checked)"></label><label for="pinch_zoom">Pinch to zoom<input type="checkbox" id="pinch_zoom"></label><label for="bih_vib">Vibration<input type="checkbox" id="bih_vib"></label></fieldset>
   </div>
   <div class="pg" data-p="help" data-n="Help and about" hidden>
-   <fieldset><div class="row"><span>User manual (in Korean)</span><a href="manual/" target="_blank" rel="noopener">Open</a></div><div class="row"><span>Reload app</span><button onclick="location.reload()">Run</button></div><div class="row"><span>Clear target and alignment</span><button onclick="resetAll()">Run</button></div></fieldset>
+   <fieldset><div class="row"><span>How to use</span><button id="howb">Show</button></div><div class="row"><span>Current version (KR)</span><a href="./">Open</a></div><div class="row"><span>User manual (in Korean)</span><a href="manual/" target="_blank" rel="noopener">Open</a></div><div class="row"><span>Reload app</span><button onclick="location.reload()">Run</button></div><div class="row"><span>Clear target and alignment</span><button id="clr">Run</button></div></fieldset>
    <fieldset><legend>Sensor status</legend><div class="ed"><div id="diag_info"></div><p>α <span id="ang_a"></span> β <span id="ang_b"></span> γ <span id="ang_g"></span> C <span id="ang_c"></span><br>UTC <span id="utc_time"></span></p><p id="orient"></p></div></fieldset>
    <div class="cr"><b>ASTROHOPPER_BIH <span id="kr_version"></span></b><br>Based on <a href="https://github.com/artyom-beilis/skyhopper" target="_blank" rel="noopener">AstroHopper</a> by Artyom Beilis. Modified by BIH Lab.<br>GPL-3.0. <a href="https://github.com/BIH-Lab/Astrohopper_BIH.ver" target="_blank" rel="noopener">Source code</a><br><br>Constellation lines: IAU and Sky &amp; Telescope figures, from Stellarium modern_iau (CC BY-SA 4.0)<br>Star letters and colors: HYG Database (CC BY-SA 4.0)<br>Sky photos: DSS2, STScI/NASA, served by CDS</div>
   </div>
  </aside>
- <div id="allow_orientation" style="display:none"><div><p>To let the star map follow your phone,<br>please allow the motion sensors.</p><button onclick="iOSOrientation()">ENABLE SENSORS</button></div></div>
+ <section id="how" role="dialog" aria-label="How to use" hidden><div class="ht"><span id="hp"></span><button id="hx">Skip</button></div><div class="hw" hidden><svg viewBox="0 0 320 264" aria-hidden="true"><path d="M160 160l-44 92M160 160l44 92M160 160v92"/><g transform="rotate(-38 160 130)"><rect x="42" y="104" width="216" height="58" fill="var(--bg)"/><path d="M258 98v70h12v-70zM42 120H24v26h18"/><rect class="p" x="92" y="113" width="92" height="40"/><circle class="p" cx="174" cy="133" r="1.500"/><circle cx="112" cy="126" r="2" fill="currentColor" stroke="none"/><circle cx="128" cy="142" r="2.6" fill="currentColor" stroke="none"/><circle cx="146" cy="124" r="2" fill="currentColor" stroke="none"/><circle cx="152" cy="140" r="1.6" fill="currentColor" stroke="none"/></g><path class="p" d="M236 52l30-24M266 28l-14 2M266 28l-4 14"/></svg><h2>Attach the phone</h2><p>Lay it along the tube with its top end toward the sky and the screen toward you.</p></div><div class="hw" hidden><svg viewBox="0 0 320 264" aria-hidden="true"><rect x="98" y="14" width="124" height="232"/><circle class="p" cx="160" cy="112" r="24" stroke-width="5"/><circle cx="160" cy="112" r="6" fill="currentColor" stroke="none"/><circle cx="126" cy="60" r="3" fill="currentColor" stroke="none"/><circle cx="196" cy="74" r="4" fill="currentColor" stroke="none"/><circle cx="130" cy="168" r="4" fill="currentColor" stroke="none"/><circle cx="200" cy="160" r="2.5" fill="currentColor" stroke="none"/><rect class="p" x="108" y="208" width="46" height="26"/></svg><h2>Align on one star</h2><p>Point the telescope at a bright star, press Align, tap that star on the map, then press Confirm.</p></div><div class="hw" hidden><svg viewBox="0 0 320 264" aria-hidden="true"><rect x="98" y="14" width="124" height="232"/><circle class="p" cx="160" cy="150" r="13"/><path class="p" d="M168 138l20-46"/><circle class="p" cx="193" cy="80" r="12"/><circle cx="193" cy="80" r="5" stroke-dasharray="3 3"/><circle cx="126" cy="60" r="3" fill="currentColor" stroke="none"/><circle cx="130" cy="110" r="4" fill="currentColor" stroke="none"/><circle cx="204" cy="180" r="2.5" fill="currentColor" stroke="none"/><text x="160" y="232" text-anchor="middle" fill="var(--go)" stroke="none" style="font:600 26px var(--no)">3.0°</text></svg><h2>Follow the numbers</h2><p>Pick an object with Find and move the telescope until both angles are near zero.</p></div><div class="hf"><button id="hb">Previous</button><button id="hn">Next</button></div></section>
+ <div id="allow_orientation" style="display:none"><div><p>To let the star map follow your phone,<br>please allow the motion sensors.</p><button onclick="iOSOrientation()">Enable sensors</button></div></div>
 </div></div>
 <!-- 원본 코드가 찾는 요소 중 새 화면에 없는 것들 (보이지 않음) -->
 <div id="legacy" hidden>
- <input type="checkbox" id="small_screen"><input type="checkbox" id="NM_checked"><input type="checkbox" id="show_star_names_checked"><input type="checkbox" id="Oc_checked"><input type="checkbox" id="Gc_checked"><input type="checkbox" id="Ne_checked"><input type="checkbox" id="Ga_checked"><input type="checkbox" id="P_checked"><input type="checkbox" id="Ca_checked"><input type="checkbox" id="bih_telrad"><input type="checkbox" id="qs_hide_1"><input type="checkbox" id="qs_hide_2">
+ <input type="checkbox" id="small_screen"><input type="checkbox" id="NM_checked"><input type="checkbox" id="show_star_names_checked"><input type="checkbox" id="Oc_checked"><input type="checkbox" id="Gc_checked"><input type="checkbox" id="Ne_checked"><input type="checkbox" id="Ga_checked"><input type="checkbox" id="P_checked"><input type="checkbox" id="Ca_checked"><input type="checkbox" id="bih_telrad"><input type="checkbox" id="bih_hz"><input type="checkbox" id="qs_hide_1"><input type="checkbox" id="qs_hide_2">
  <select id="lang_select"><option value="en">English</option><option value="ko">한국어</option></select><select id="wiki_info_opt"><option value="no"></option><option value="day" selected></option><option value="always"></option></select>
  <input id="search_field"><input id="search_field_main"><button id="search_field_main_ok"></button><button id="main_search_button"></button><label for="FS_checked"></label>
  <button id="align_but"></button><button id="align_but_tiny"></button><span id="alignment"></span><span id="alignment_tiny"></span>
@@ -245,11 +290,17 @@ const BIH_STAR={Sirius:'시리우스',Canopus:'카노푸스 노인성',Arcturus:
 // 화면 글자는 영어가 원본이고, 한국어는 여기서 짝을 찾는다. 원본 엔진의 글자는 엔진의 i18n_dicts.ko를 쓴다
 // KO_UI: ui.html에 적힌 글자 (양쪽으로 바꾸므로 한국어 값도 서로 달라야 한다)
 const KO_UI = {
+ "Current version (KR)": "기존 버전 (KR)",
+ "Horizon": "지평선",
+ "How to use": "사용법", "Show": "보기", "Skip": "건너뛰기", "Previous": "이전", "Next": "다음", "Start": "시작", "Clear all?": "모두 지울까요?",
+ "Attach the phone": "휴대폰을 붙입니다", "Lay it along the tube with its top end toward the sky and the screen toward you.": "경통과 나란히 붙입니다. 휴대폰 위쪽 끝은 하늘 쪽, 화면은 내 쪽을 향하게 합니다.",
+ "Align on one star": "별 하나로 정렬합니다", "Point the telescope at a bright star, press Align, tap that star on the map, then press Confirm.": "밝은 별에 망원경을 맞춥니다. Align을 누르고 지도에서 그 별을 누른 뒤 Confirm을 누릅니다.",
+ "Follow the numbers": "숫자를 따라갑니다", "Pick an object with Find and move the telescope until both angles are near zero.": "Find에서 대상을 고르고, 두 각도가 0에 가까워질 때까지 망원경을 움직입니다.",
  "No location: using default (Seoul). Enter it in settings": "위치를 못 받음: 기본 위치(서울) 사용 중. 설정에서 입력하세요",
  "AR mode (beta)": "AR 모드 (베타)",
  "Align on deep-sky objects": "DSO로 정렬 (성운·성단·은하)",
- "[edit]": "[편집]",
- "[hide]": "[숨기기]",
+ "Edit": "편집",
+ "Hide": "숨기기",
  "Longitude": "경도",
  "Observing": "관측",
  "Observing guide": "관측 가이드",
@@ -277,7 +328,7 @@ const KO_UI = {
  "Next in list": "목록에서 다음",
  "Previous in list": "목록에서 이전",
  "Radius": "반경",
- "Brightness limit": "밝기",
+ "Brightness limit": "표시할 밝기",
  "Stars": "별",
  "Star letters and colors: HYG Database (CC BY-SA 4.0)": "별 문자와 색: HYG Database (CC BY-SA 4.0)",
  "Star names": "별 이름",
@@ -333,7 +384,7 @@ const KO_UI = {
  "Planets": "행성",
  "Screen color": "화면 색",
  "Keep screen on": "화면 켜짐 유지",
- "OPEN IN TAB ↗": "TRANSLATE ↗",
+ "Open in tab ↗": "Translate ↗",
  "Language": "언어",
  "Small": "작게",
  "Normal": "보통",
@@ -342,6 +393,8 @@ const KO_UI = {
 };
 // KO_DYN: ui.js가 그때그때 만드는 글자
 const KO_DYN = {
+ "Below horizon": "지평선 아래", "N": "북", "NE": "북동", "E": "동", "SE": "남동", "S": "남", "SW": "남서", "W": "서", "NW": "북서", "NNE": "북북동", "ENE": "동북동", "ESE": "동남동", "SSE": "남남동", "SSW": "남남서", "WSW": "서남서", "WNW": "서북서", "NNW": "북북서",
+ "altitude {n}": "고도 {n}", "Next": "다음", "Start": "시작", "Run": "실행", "Clear all?": "모두 지울까요?", "Target": "대상", "Clear": "지우기", "Recent": "최근", "Try again": "다시 받기", "1 object found": "전체에서 찾은 천체 1개", "Widen radius to {n}": "반경 {n}로 넓히기",
  "Star": "별",
  "Constellation": "별자리",
  "Planet": "행성",
@@ -7250,6 +7303,7 @@ var i18n_dicts = {
         "No image": "이미지 없음",
         "FOV": "시야",
         "User Manual": "사용 설명서",
+        "Try the new version (BETA)": "리뉴얼 BETA 열기",
         "Sensors, camera and install may not work inside this app.": "이 앱 안에서는 센서·카메라·설치가 안 될 수 있습니다.",
         "Sensors, camera and install may not work inside this app. Copy the link and open it in Safari.": "이 앱 안에서는 센서·카메라·설치가 안 될 수 있습니다. 주소를 복사해 Safari에서 열어 주세요.",
         "Open in browser": "브라우저로 열기",
@@ -11062,7 +11116,7 @@ let P = {}, mode = 'dusk';
 const TINT = ['#cfe0ff', '#e4ecff', '#fff3d6', '#ffd9a8', '#ffb98a'];
 function palette() {
 	const cs = getComputedStyle(root);
-	P = {}; for (const k of ['ink', 'sub', 'star', 'con', 'go', 'sky', 'mw', 'grid', 'bg', 'oc', 'gc', 'ga', 'ne', 'cn']) P[k] = cs.getPropertyValue('--' + k).trim();
+	P = {}; for (const k of ['ink', 'sub', 'star', 'con', 'go', 'sky', 'mw', 'grid', 'bg', 'oc', 'gc', 'ga', 'ne', 'cn', 'gd', 'hz']) P[k] = cs.getPropertyValue('--' + k).trim();
 }
 function setMode(v) {
 	mode = v;
@@ -11153,12 +11207,24 @@ function lab(id, runs, q, gap, col, must) {
 const OFFS = []; for (let a = -96; a <= 96; a += 12) for (let b = -84; b <= 84; b += 12) OFFS.push([a, b]);
 OFFS.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
 function labCon(o, q, pts) {
-	const sz = 17 * FSZ[fs], f = '500 ' + sz + 'px ' + TX, t = nick(o), w = meas(t, f);
+	const sz = 17 * FSZ[fs], f = '500 ' + sz + 'px "Hahmlet",serif', t = nick(o), w = meas(t, f);
 	const bad = ([a, b]) => { const x = q[0] - w / 2 + a, y = q[1] + b, r = [x - 4, y - sz, x + w + 4, y + sz * .3]; if (hitBox(r)) return null; for (const p of pts) if (p[0] > r[0] && p[0] < r[2] && p[1] > r[1] && p[1] < r[3]) return null; return r; };
 	const last = spotOf.get(o.name);
 	for (const c of last ? [last, ...OFFS] : OFFS) { const r = bad(c); if (r) { boxes.push(r); spotOf.set(o.name, c); put([[t, f, w]], r[0] + 4, q[1] + c[1], P.cn); return; } }
 }
 
+// ── 지평선: 정사영에서 큰 원은 반타원이 된다. 그 반타원과 원반 가장자리로 땅을 두른다 ──
+function ground() {
+	const up = E.map(a => a[2]), u = cam.map(c => dot(c, up)), n = Math.hypot(u[0], u[1]), p = new Path2D();
+	if (n < 1e-3) { if (u[2] < 0) p.rect(0, 0, W, H); return p; }
+	const d = [-u[1] / n, u[0] / n], q = [-u[2] * u[0] / n, -u[2] * u[1] / n], o = [-u[0] / n, -u[1] / n];
+	const at = (x, y) => p.lineTo(W / 2 * (1 + x / limX), H / 2 * (1 - y / limY));
+	for (let i = 0; i <= 90; i++) { const t = i * 2 * R, a = Math.cos(t), b = Math.sin(t); at(a * d[0] + b * q[0], a * d[1] + b * q[1]); }
+	for (let i = 0; i <= 90; i++) { const t = i * 2 * R, a = -Math.cos(t), b = Math.sin(t); at(a * d[0] + b * o[0], a * d[1] + b * o[1]); }
+	p.closePath(); return p;
+}
+const azv = a => E.map(e => e[0] * Math.sin(a * R) + e[1] * Math.cos(a * R)); // 고도 0°, 방위 a
+const WIND = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 // ── 한 장면 ───────────────────────────────────────
 const setTxt = (e, t) => { if (e._t !== t) { e._t = t; e.innerHTML = t; } };
 const waiting = () => global_expecting_select === pickAlignStar;
@@ -11210,18 +11276,26 @@ window.plotStars = function () {
 	if (tg) { boxes.push([W - 92, cy - 34, W, cy + 34], [112, H - 96, W - 112, H]); if (inn(m)) boxes.push([m[0] - 17, m[1] - 17, m[0] + 17, m[1] + 17]); }
 	for (const e of SIDES) if (e.offsetHeight) boxes.push([e.offsetLeft - 6, 0, e.offsetLeft + e.offsetWidth + 6, e.offsetTop + e.offsetHeight + 6]);
 	if ($('wl_ctl').offsetHeight) boxes.push([0, H - 140, W, H]);
+	const hz = $('bih_hz').checked, winds = [];
+	if (hz) WIND.forEach((k, i) => { const q = proj(azv(i * 22.5)); if (q[2] < .05 || q[0] < 8 || q[0] > W - 8 || q[1] < TOP - 20 || q[1] > H - BOT - 12) return; const s = (i % 2 ? 14 : 16) * FSZ[fs], f = (global_use_gyro && !(i % 2) ? '700 ' : '400 ') + s + 'px ' + TX, t = T(k), w = meas(t, f), r = [q[0] - w / 2 - 3, q[1], q[0] + w / 2 + 3, q[1] + s + 12]; if (boxes.some(b => r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1])) return; boxes.push(r); winds.push([t, f, w, q, s]); });
+	const sunk = o => hz && !ar && altOf(o) < 0, faint = (o, f) => { g.globalAlpha = sunk(o) ? .5 : 1; f(); g.globalAlpha = 1; };
 	const tint = root.dataset.mode === 'dusk';
 	for (const [o, q] of stars) { const z = rad(o.AM); g.fillStyle = tint && o.name && o.name in BIH_COLOR ? TINT[BIH_COLOR[o.name]] : P.star; g.beginPath(); g.arc(q[0], q[1], z, 0, 7); g.fill(); if (o.AM < 2.6) boxes.push([q[0] - z, q[1] - z, q[0] + z, q[1] + z]); }
 	for (const [o, q] of dsos) { sym(g, o.t, q[0], q[1]); boxes.push([q[0] - 7, q[1] - 7, q[0] + 7, q[1] + 7]); }
 	for (const [o, q] of pls) { g.fillStyle = P.sky; g.strokeStyle = P.star; g.lineWidth = 2; const z = o.name === 'Moon' ? 11 : 7; g.beginPath(); g.arc(q[0], q[1], z, 0, 7); g.fill(); g.stroke(); g.fillStyle = P.star; g.beginPath(); g.arc(q[0], q[1], z - 4, 0, 7); g.fill(); boxes.push([q[0] - z, q[1] - z, q[0] + z, q[1] + z]); }
+	if (hz) {
+		if (!ar) { g.globalAlpha = .62; g.fillStyle = P.gd; g.fill(ground()); g.globalAlpha = 1; }
+		g.strokeStyle = P.hz; g.lineWidth = 1.6; g.beginPath(); path(Array.from({ length: 181 }, (_, i) => azv(i * 2))); for (let a = 0; a < 360; a += 5) { const q = proj(azv(a)); if (inn(q)) { g.moveTo(q[0], q[1]); g.lineTo(q[0], q[1] + 4); } } g.stroke();
+		for (const [t, f, w, q, s] of winds) { g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0], q[1] + 8); g.stroke(); put([[t, f, w]], q[0] - w / 2, q[1] + s + 9, global_use_gyro ? P.ink : P.sub); g.strokeStyle = P.hz; g.lineWidth = 1.6; }
+	}
 	// 이름
 	const picked = pick && global_align_index >= 0 ? allstars[global_align_index] : null;
 	if (picked) { const q = proj(sv(picked)); lab('pick', [[short(picked), 19, '700 % ' + TX]], q, 30, P.ink, true); }
 	if (tg && tg !== picked) lab('target', [[short(tg), 16, '700 % ' + TX]], m, distOf(tg) < .5 ? 29 : 21, P.go, true);
-	const near = stars.filter(s => s[0].AM < 4).map(s => s[1]); for (const c of cons) labCon(c[0], c[1], near);
-	for (const [o, q] of pls) if (o !== tg && o !== picked) lab(o.name, [[nick(o), 15, '700 % ' + TX]], q, 14, P.ink);
-	if (global_show_star_names) for (const [o, q] of stars) if (o.name && o !== tg && o !== picked) { const b = BIH_BAYER[o.name]; lab(o.name, [[(b ? b + ' ' : '') + o.name, 14, '500 % ' + TX]], q, pick ? Math.max(10, rad(o.AM) + 5) + 4 : rad(o.AM) + 6, P.ink); }
-	dsos.sort((a, b) => a[0].AM - b[0].AM); for (const [o, q] of dsos) if (o !== tg && o !== picked) lab(o.name, [[o.name, 14, '500 % ' + TX]], q, pick ? 17 : 12, o.t === 'Ne' ? P.ne : o.t === 'Ga' ? P.ga : o.t === 'U' ? P.ink : P.oc);
+	const near = stars.filter(s => s[0].AM < 4).map(s => s[1]); for (const c of cons) faint(c[0], () => labCon(c[0], c[1], near));
+	for (const [o, q] of pls) if (o !== tg && o !== picked) faint(o, () => lab(o.name, [[nick(o), 15, '700 % ' + TX]], q, 14, P.ink));
+	if (global_show_star_names) for (const [o, q] of stars) if (o.name && o !== tg && o !== picked) { const b = BIH_BAYER[o.name]; faint(o, () => lab(o.name, [[(b ? b + ' ' : '') + o.name, 14, '500 % ' + TX]], q, pick ? Math.max(10, rad(o.AM) + 5) + 4 : rad(o.AM) + 6, P.ink)); }
+	dsos.sort((a, b) => a[0].AM - b[0].AM); for (const [o, q] of dsos) if (o !== tg && o !== picked) faint(o, () => lab(o.name, [[o.name, 14, '500 % ' + TX]], q, pick ? 17 : 12, o.t === 'Ne' ? P.ne : o.t === 'Ga' ? P.ga : o.t === 'U' ? P.ink : P.oc));
 	// 과녁과 방향선
 	const ring = (x, y, r, w) => { g.lineWidth = w; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); }, over = f => { if (ar) { g.strokeStyle = P.sky; f(3); } g.strokeStyle = P.go; f(0); };
 	let hit = false, dir = null;
@@ -11243,8 +11317,10 @@ window.plotStars = function () {
 	setTxt($('lr'), !tg ? '' : hit ? '<strong class="hit">' + T('On target') + '</strong>' : '<span>' + T(dir[0] < 0 ? 'Left' : 'Right') + '</span> <strong>' + n(dir[0]) + '</strong>');
 	setTxt($('ud'), !tg || hit ? '' : T(dir[1] < 0 ? 'Down' : 'Up') + '<strong>' + n(dir[1]) + '</strong>');
 	const f = rays[2]; setTxt($('azalt'), T('Az') + ' ' + ((Math.atan2(f[0], f[1]) / R + 360) % 360).toFixed(0) + '° ' + T('Alt') + ' ' + (Math.round(Math.asin(clamp(-1, f[2], 1)) / R) + 0) + '°');
-	setTxt($('state'), global_use_gyro || ar && $('alignment_tiny').textContent === '✓' ? 'ALIGNED' : ar ? 'AR: DRAG TO MATCH' : 'NOT ALIGNED');
-	if (curT !== ti) { curT = ti; setTxt($('tn'), tg ? esc(full(tg)) : ''); showHideInfoIcon(); markOn(); }
+	{ const e = $('ud'), left = !!tg && !hit && inn(m) && m[0] > W - 150 && Math.abs(m[1] - cy) < 60; e.classList.toggle('left', left); }
+	setTxt($('state'), global_use_gyro || ar && $('alignment_tiny').textContent === '✓' ? 'Aligned' : ar ? 'AR: drag to match' : 'Not aligned');
+	const dn = !!tg && altOf(tg) < 0; setTxt($('tn'), tg ? esc(full(tg)) + (dn ? '<small>' + T('Below horizon') + '</small>' : '') : '');
+	if (curT !== ti) { curT = ti; showHideInfoIcon(); markOn(); }
 	global_last_draw_ms = Date.now() - start;
 };
 
@@ -11272,7 +11348,7 @@ cv.addEventListener('wheel', e => { e.preventDefault(); global_fov = clamp(7, Ma
 window.updateAlignButton = function () {
 	const w = waiting(); if (!w) cancelAlignConfirm();
 	const picked = w && global_align_index >= 0, b = $('align');
-	b.textContent = picked ? 'CONFIRM' : w ? 'ALIGNING' : 'ALIGN';
+	b.textContent = picked ? 'Confirm' : w ? 'Aligning' : 'Align';
 	b.className = picked ? 'ready' : w ? 'wait' : '';
 };
 window.krConfirmGauge = function () { const b = $('align'); void b.offsetWidth; b.classList.add('fill'); return () => b.classList.remove('fill'); };
@@ -11305,11 +11381,12 @@ function items() {
 	const N = l.length; l = l.slice(0, 200);
 	$('gf').hidden = $('gs').hidden = !!w;
 	const u = unproj(W / 2, H / 2), h = Math.floor(u[0] / 15); lastC = cam[2].slice();
-	$('gc').textContent = w ? T('{n} objects found', N) : 'RA ' + h + 'h' + String(Math.floor((u[0] / 15 - h) * 60)).padStart(2, '0') + 'm  Dec ' + (u[1] < 0 ? '−' : '+') + Math.abs(u[1]).toFixed(1) + '°';
+	$('gc').textContent = w ? T(N === 1 ? '1 object found' : '{n} objects found', N) : 'RA ' + h + 'h' + String(Math.floor((u[0] / 15 - h) * 60)).padStart(2, '0') + 'm  Dec ' + (u[1] < 0 ? '−' : '+') + Math.abs(u[1]).toFixed(1) + '°';
 	$('items').innerHTML = (l.map(([d, o, i]) => {
 		const low = altOf(o) < 20, me = i === global_target_index;
-		return `<div class="it${me ? ' on' : ''}${low && !me ? ' dim' : ''}" data-i="${i}"><button class="go2" data-id="${i}"><div><b>${esc(full(o))}</b><span>${esc([other(o), T(KIND[o.t])].filter(Boolean).join(' · '))}</span></div><i>${o.AM > -1 && o.t !== 'Ca' && o.t !== 'P' ? o.AM.toFixed(1) : ''}</i><i>${d.toFixed(1)}°</i></button><button class="ph2" data-pv="${i}" aria-label="${esc(T('{n}: photo preview', full(o)))}" aria-expanded="${pv === i}" ${isDso(o) ? '' : 'style="visibility:hidden"'}>${PIC}</button></div>` + (pv === i ? preview(o) : '');
-	}).join('') || `<p style="padding:16px;margin:0">${T(w ? 'No match found.' : 'Nothing within this radius.')}</p>`);
+		return `<div class="it${me ? ' on' : ''}${low && !me ? ' dim' : ''}" data-i="${i}" data-t="${o.t}"><button class="go2" data-id="${i}"><div><b>${esc(full(o))}</b><span>${esc([other(o), T(KIND[o.t]), altOf(o) < 0 ? T('Below horizon') : low ? T('altitude {n}', Math.round(altOf(o)) + '°') : ''].filter(Boolean).join(' · '))}</span></div><i>${o.AM > -1 && o.t !== 'Ca' && o.t !== 'P' ? o.AM.toFixed(1) : ''}</i><i>${d.toFixed(1)}°</i></button><button class="ph2" data-pv="${i}" aria-label="${esc(T('{n}: photo preview', full(o)))}" aria-expanded="${pv === i}" ${isDso(o) ? '' : 'style="visibility:hidden"'}>${PIC}</button></div>` + (pv === i ? preview(o) : '');
+	}).join('') || `<p style="padding:16px;margin:0">${T(w ? 'No match found.' : 'Nothing within this radius.')}</p>`) + (!w && N <= 3 && gR < 30 ? `<button class="wide">${T('Widen radius to {n}', Math.min(30, gR + 10) + '°')}</button>` : '');
+	pin();
 	if (pv >= 0) load(allstars[pv], 0);
 }
 function markOn() { for (const e of $('items').querySelectorAll('.it')) e.classList.toggle('on', +e.dataset.i === global_target_index); }
@@ -11318,16 +11395,17 @@ const SRC = [o => ['DSS2 color', 7000, `https://alasky.cds.unistra.fr/hips-image
 let tok = 0;
 function load(o, k) {
 	const me = ++tok, box = $('shot'); if (!box) return;
-	if (k >= SRC.length) { box.textContent = T('Photo not available'); return; }
+	if (k >= SRC.length) { box.textContent = T('Photo not available'); const r = document.createElement('button'); r.dataset.pf = pf; r.textContent = T('Try again'); box.append(r); return; }
 	const [name, ms, url] = SRC[k](o), im = new Image(); im.alt = T('Photo of {n}', full(o));
 	const next = () => { if (me === tok) load(o, k + 1); }, t = setTimeout(next, ms);
 	im.onload = () => { clearTimeout(t); if (me === tok && box.isConnected) { box.replaceChildren(im); $('shs').textContent = T(name); } }; im.onerror = () => { clearTimeout(t); next(); }; im.src = url;
 }
 $('items').onclick = e => {
 	const b = e.target.closest('button'); if (!b) return;
+	if (b.className === 'wide') { const s = $('gr'); s.value = gR + 10; s.dispatchEvent(new Event('input')); return; }
 	if (b.dataset.pf) { pf = +b.dataset.pf; items(); }
 	else if (b.dataset.pv) { pv = pv === +b.dataset.pv ? -1 : +b.dataset.pv; items(); }
-	else { global_target_index = +b.dataset.id; markOn(); $('qs').blur(); $('list').classList.remove('open'); }
+	else { global_target_index = +b.dataset.id; keep(+b.dataset.id); markOn(); $('qs').blur(); $('list').classList.remove('open'); }
 };
 const CHIP = { Oc: 'Open', Gc: 'Globular', Ne: 'Nebula', Ga: 'Galaxy', S: 'Star' };
 const chips = () => { $('chips').innerHTML = TYPES.map(k => `<button data-k="${k}" aria-pressed="${on.has(k)}">${T(CHIP[k])}</button>`).join(''); };
@@ -11335,7 +11413,7 @@ $('chips').onclick = e => { const b = e.target.closest('button'); if (!b) return
 $('qs').oninput = () => { pv = -1; items(); };
 $('gr').oninput = e => { gR = +e.target.value; $('grv').textContent = gR + '°'; items(); };
 $('gm').oninput = e => { gM = e.target.value / 10; $('gmv').textContent = gM.toFixed(1); items(); };
-$('gs').onclick = () => { near1 = !near1; $('gs').textContent = near1 ? 'DIST ↕' : 'MAG ↕'; items(); };
+$('gs').onclick = () => { near1 = !near1; $('gs').textContent = near1 ? 'Distance ↕' : 'Magnitude ↕'; items(); };
 $('find').onclick = () => { items(); $('list').classList.add('open'); };
 $('lx').onclick = () => $('list').classList.remove('open');
 // 넓은 화면에서는 목록이 늘 보이므로 지도가 움직이면 따라 바꾼다 (사진을 보는 중이거나 검색 중이면 그대로)
@@ -11346,9 +11424,33 @@ const sync = () => { for (const b of $('show').children) b.setAttribute('aria-pr
 const flip = id => { const c = $(id); c.checked = !c.checked; c.dispatchEvent(new Event('change')); sync(); };
 $('show').onclick = e => { const b = e.target.closest('button'); if (b) flip(b.dataset.c); };
 $('gt').onclick = () => flip('bih_telrad');
-configureCheckboxOption('bih_telrad', false, () => {}); configureCheckboxOption('bih_vib', true, () => {});
+configureCheckboxOption('bih_telrad', false, () => {}); configureCheckboxOption('bih_hz', true, () => {}); configureCheckboxOption('bih_vib', true, () => {});
 $('fsv').textContent = T(FSN[fs]);
-for (const b of document.querySelectorAll('[data-f]')) b.onclick = () => { fs = clamp(0, fs + +b.dataset.f, 3); krStore.setItem('fs', fs); $('fsv').textContent = T(FSN[fs]); spotOf.clear(); };
+for (const b of document.querySelectorAll('[data-f]')) b.onclick = () => { fs = clamp(0, fs + +b.dataset.f, 3); krStore.setItem('fs', fs); $('fsv').textContent = T(FSN[fs]); spotOf.clear(); fsz(); };
+const fsz = () => root.style.setProperty('--z', [.93, 1, 1.12, 1.25][fs]); fsz();
+// 최근 대상과 고른 대상
+let rec = []; try { rec = JSON.parse(krStore.getItem('rec') || '[]'); } catch (e) {}
+function keep(i) { const n = allstars[i].name; if (!n) return; rec = [n, ...rec.filter(x => x !== n)].slice(0, 4); krStore.setItem('rec', JSON.stringify(rec)); }
+function pin() {
+	const o = allstars[global_target_index], e = $('pin'); e.hidden = !o; if (o) e.innerHTML = '<span>' + T('Target') + ' <b>' + esc(full(o)) + '</b></span><button>' + T('Clear') + '</button>';
+	const r = rec.filter(n => !o || n !== o.name), q = $('rec'); q.hidden = !r.length || !!$('qs').value; q.innerHTML = '<span>' + T('Recent') + '</span>' + r.slice(0, 3).map(n => '<button data-n="' + esc(n) + '">' + esc(n) + '</button>').join('');
+}
+$('pin').onclick = e => { if (e.target.closest('button')) { global_target_index = -1; markOn(); pin(); } };
+$('rec').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = allstars.findIndex(o => o.name === b.dataset.n); if (i < 0) return; global_target_index = i; keep(i); markOn(); $('list').classList.remove('open'); };
+// 두 번 눌러야 지워진다
+let sure = 0; $('clr').onclick = () => { const b = $('clr'); if (!sure) { b.textContent = T('Clear all?'); sure = setTimeout(() => { sure = 0; b.textContent = T('Run'); }, 4000); return; } clearTimeout(sure); sure = 0; b.textContent = T('Run'); resetAll(); };
+// 별을 고르기 전이면 정렬 버튼을 다시 눌러 그만둔다
+let snap = null; $('align').onclick = () => {
+	if (waiting() && global_align_index < 0 && snap) { global_expecting_select = selectTarget; global_align_index = snap.i; gdata.alpha_user_offset = snap.a; gdata.alt_user_offset = snap.b; if (snap.g) { global_align_pose = snap.p; setUseGyro(true); } global_smooth_fwd = null; snap = null; updateAlignButton(); return; }
+	if (!waiting()) snap = { g: global_use_gyro, p: global_align_pose, i: global_align_index, a: gdata.alpha_user_offset, b: gdata.alt_user_offset };
+	align();
+};
+// 키보드
+cv.tabIndex = 0; cv.addEventListener('keydown', e => { const s = global_fov / 12, k = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (k) { if (global_use_compass) manualMode(); gdata.alpha_user_offset += k[0] * s; if (!global_use_gyro) gdata.alt_user_offset = clamp(-90, gdata.alt_user_offset + k[1] * s, 90); } else if (e.key === '+' || e.key === '=') decFOV(); else if (e.key === '-') incFOV(); else return; e.preventDefault(); });
+// 처음 한 번 사용법
+let hs = 0; const how = n => { hs = n; $('how').hidden = n < 0; if (n < 0) { krStore.setItem('how', 1); return; } [...document.querySelectorAll('.hw')].forEach((e, i) => { e.hidden = i !== n; }); $('hb').style.visibility = n ? '' : 'hidden'; $('hn').textContent = T(n === 2 ? 'Start' : 'Next'); $('hp').textContent = (n + 1) + ' / 3'; };
+$('hn').onclick = () => how(hs === 2 ? -1 : hs + 1); $('hb').onclick = () => how(hs - 1); $('hx').onclick = () => how(-1); $('howb').onclick = () => { $('set').classList.remove('open'); how(0); };
+if (!krStore.getItem('how')) how(0);
 const page = p => { for (const e of document.querySelectorAll('.pg')) { e.hidden = e.dataset.p !== p; if (!e.hidden) { $('st').textContent = T(e.dataset.n || 'Settings'); e.scrollTop = 0; } } $('back').hidden = p === 'main'; };
 $('gear').onclick = () => { page('main'); $('set').classList.toggle('open'); }; $('sx').onclick = () => $('set').classList.remove('open'); $('back').onclick = () => page('main');
 document.querySelector('#set nav').onclick = e => { const b = e.target.closest('button'); if (b) page(b.dataset.go); };
