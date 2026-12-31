@@ -44,7 +44,7 @@ const KO_UI = {
  "Star letters and colors: HYG Database (CC BY-SA 4.0)": "별 문자와 색: HYG Database (CC BY-SA 4.0)",
  "Star names": "별 이름",
  "Constellations": "별자리",
- "Constellation lines: IAU and Sky & Telescope figures, from Stellarium modern_iau (CC BY-SA 4.0)": "별자리 선: IAU와 Sky & Telescope의 연결, Stellarium modern_iau (CC BY-SA 4.0)",
+ "Constellation lines: Stellarium modern sky culture (CC BY-SA 4.0)": "별자리 선: Stellarium 기본 선 (CC BY-SA 4.0)",
  "Star map": "별지도",
  "To let the star map follow your phone,": "별지도가 휴대폰 방향을 따라 움직이려면",
  "User manual (in Korean)": "사용 설명서 (기존 KR판)",

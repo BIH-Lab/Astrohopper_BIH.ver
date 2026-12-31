@@ -182,14 +182,14 @@ window.plotStars = function () {
 		if (t !== 'Ca' && inn(q)) hits.push({ x: q[0], y: q[1], index: i, o });
 	}
 	global_targets_list = pick ? hits.filter(h => validAlignType(h.o.t) && !h.o.na) : hits;
-	// 별자리 선: 별에 닿기 전에 끊는다
+	// 별자리 선: 별에 닿기 전에 끊는다. 가까운 두 별은 간격을 줄여 선의 40%는 늘 남긴다
 	if (global_show_obj.Ca) {
 		const Q = LV.map(proj), used = new Set(); g.strokeStyle = P.con; g.lineWidth = 1.5; g.beginPath();
 		for (const c of BIH_LINES) for (const l of c) for (let i = 1; i < l.length; i++) {
 			const a = Q[l[i - 1]], b = Q[l[i]]; if (a[2] < .05 || b[2] < .05) continue;
 			if (Math.max(a[0], b[0]) < 0 || Math.min(a[0], b[0]) > W || Math.max(a[1], b[1]) < 0 || Math.min(a[1], b[1]) > H) continue;
 			used.add(l[i - 1]); used.add(l[i]);
-			const n = Math.hypot(b[0] - a[0], b[1] - a[1]), p = rad(BIH_LV[l[i - 1]][2]) + 4, r = rad(BIH_LV[l[i]][2]) + 4; if (n < p + r + 3) continue;
+			const n = Math.hypot(b[0] - a[0], b[1] - a[1]), p0 = rad(BIH_LV[l[i - 1]][2]) + 4, r0 = rad(BIH_LV[l[i]][2]) + 4, k = Math.min(1, n * .6 / (p0 + r0)), p = p0 * k, r = r0 * k; if (n < 1) continue;
 			const x = (b[0] - a[0]) / n, y = (b[1] - a[1]) / n; g.moveTo(a[0] + x * p, a[1] + y * p); g.lineTo(b[0] - x * r, b[1] - y * r);
 		} g.stroke();
 		g.fillStyle = P.star; for (const i of used) if (BIH_LV[i][2] > global_mag) { g.beginPath(); g.arc(Q[i][0], Q[i][1], rad(BIH_LV[i][2]), 0, 7); g.fill(); } // 선에 쓰인 별은 늘 보인다

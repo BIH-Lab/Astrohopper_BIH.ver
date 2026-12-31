@@ -1,6 +1,6 @@
 # ASTROHOPPER_BIH 하늘 자료 생성 → tools/bih/sky_data.js  (한 번만 돌리면 됨)
-# 사용법: python make_sky_data.py <modern_iau/index.json> <hygdata_v41.csv>
-#  - 별자리 선: IAU / Sky & Telescope 연결. Stellarium skycultures/modern_iau (CC BY-SA 4.0)
+# 사용법: python make_sky_data.py <modern/index.json> <hygdata_v41.csv>
+#  - 별자리 선: Stellarium 기본 선. skycultures/modern (CC BY-SA 4.0). IAU가 정한 공식 선은 없음
 #  - 별 위치·바이어 문자·색: HYG Database v4.1 (CC BY-SA 4.0)
 import json, csv, sys, math, os
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
@@ -39,7 +39,7 @@ for s in stars:
     if s['AM'] < 2.6: C[s['name']] = 0 if ci < 0 else 1 if ci < .3 else 2 if ci < .9 else 3 if ci < 1.35 else 4
 j = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))
 open(os.path.join(HERE, 'sky_data.js'), 'w', encoding='utf8', newline='\n').write(
-    '// tools/bih/make_sky_data.py 가 만든 파일. 별자리 선: Stellarium modern_iau (CC BY-SA 4.0), 별: HYG Database (CC BY-SA 4.0)\n'
+    '// tools/bih/make_sky_data.py 가 만든 파일. 별자리 선: Stellarium modern (CC BY-SA 4.0), 별: HYG Database (CC BY-SA 4.0)\n'
     f'const BIH_LV={j(V)};\nconst BIH_LINES={j(L)};\nconst BIH_BAYER={j(B)};\nconst BIH_COLOR={j(C)};\n')
 print('constellations', len(L), 'vertices', len(V), 'segments', sum(len(r) - 1 for c in L for r in c), 'bayer', len(B), 'colors', len(C))
 print({k: B.get(k) for k in ('Sirius', 'Betelgeuse', 'Albireo', 'Algieba', 'Vega', 'Mizar', 'Alcyone')})

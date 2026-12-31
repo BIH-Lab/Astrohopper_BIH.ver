@@ -142,7 +142,7 @@ tools/              정렬 시뮬레이터 · 정렬 검증 스크립트 · 리�
 | 별 이름 | 원본 앱의 목록 | [IAU 별 이름 목록](https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt)과 HYG에 맞춰 18개 수정 |
 | 별 기호(α, β…)·색 | — | HYG Database |
 | 별자리 이름 | 원본 앱의 목록 | [IAU 88개 별자리](https://www.iau.org/Iau/Science/What-we-do/The-Constellations) 기준 |
-| 별자리 선 | Western Constellations Atlas of Space | IAU · Sky & Telescope 연결, [Stellarium](https://github.com/Stellarium/stellarium) modern_iau (CC BY-SA 4.0) |
+| 별자리 선 | Western Constellations Atlas of Space | [Stellarium](https://github.com/Stellarium/stellarium/tree/master/skycultures/modern) 기본 선 (modern, CC BY-SA 4.0). IAU는 별자리 이름과 경계만 정하며 공식 선은 없음 |
 | 한글 이름 | — | 직접 정리 ([names_ko.js](tools/bih/names_ko.js)). 별자리는 [위키백과](https://ko.wikipedia.org/wiki/별자리)와 대조 |
 | 사진 성도 배경 | — | [NOIRLab/NSF/AURA/E. Slawik/M. Zamani](https://noirlab.edu/public/images/noirlab2430b/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), 크기·밝기 조정과 분할 |
 | 미리보기 사진 | DSS2 ([CDS hips2fits](https://alasky.cds.unistra.fr/hips-image-services/hips2fits), [NASA SkyView](https://skyview.gsfc.nasa.gov/)) | 같음 |
