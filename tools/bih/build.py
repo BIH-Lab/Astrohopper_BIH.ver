@@ -11,6 +11,8 @@ def sub(a, b, n=1):
     global engine
     assert engine.count(a) == n, (engine.count(a), a)
     engine = engine.replace(a, b)
+for line in rd(H, 'catalog.js').splitlines():                                       # 바로잡은 천체 목록(make_catalog.py)으로 바꿔 끼움
+    name = re.match(r'var \w+', line)[0]; engine, k = re.subn('(?m)^' + name + r'\s*=.*$', lambda m: line, engine); assert k == 1, (name, k)
 sub('window.localStorage', 'krStore', engine.count('window.localStorage'))          # 배포 중인 앱의 설정과 섞이지 않게
 for ev in ('touchstart', 'touchend', 'touchcancel', 'touchmove'): sub(f"document.body.addEventListener('{ev}'", f"canvas.addEventListener('{ev}'")
 sub("document.body.addEventListener('click',selectionEvent);\n", '')               # 새 화면에서 처리

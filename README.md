@@ -131,15 +131,34 @@ tools/              정렬 시뮬레이터 · 정렬 검증 스크립트 · 리�
 
 ---
 
+## 데이터 출처
+
+앱에 들어 있는 자료가 어디서 왔고 무엇을 고쳤는지 적습니다. 자료를 바꾸면 이 표도 함께 고칩니다.
+
+| 자료 | 기존 앱 (index.html) | 리뉴얼 BETA (test.html) |
+|---|---|---|
+| 성운·성단·은하 | [OpenNGC](https://github.com/mattiaverga/OpenNGC) (CC BY-SA 4.0), 원본 앱이 변환한 그대로 | 같은 목록을 바로잡은 것 ([catalog.js](tools/bih/catalog.js)) |
+| 별 위치·밝기 | 원본 앱의 목록 ([Western Constellations Atlas of Space](https://github.com/eleanorlutz/western_constellations_atlas_of_space), Eleanor Lutz, GPL) | 같음. [HYG Database](https://github.com/astronexus/HYG-Database) v4.1 (CC BY-SA 4.0)과 대조 |
+| 별 이름 | 원본 앱의 목록 | [IAU 별 이름 목록](https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt)과 HYG에 맞춰 18개 수정 |
+| 별 기호(α, β…)·색 | — | HYG Database |
+| 별자리 이름 | 원본 앱의 목록 | [IAU 88개 별자리](https://www.iau.org/Iau/Science/What-we-do/The-Constellations) 기준 |
+| 별자리 선 | Western Constellations Atlas of Space | IAU · Sky & Telescope 연결, [Stellarium](https://github.com/Stellarium/stellarium) modern_iau (CC BY-SA 4.0) |
+| 한글 이름 | — | 직접 정리 ([names_ko.js](tools/bih/names_ko.js)). 별자리는 [위키백과](https://ko.wikipedia.org/wiki/별자리)와 대조 |
+| 사진 성도 배경 | — | [NOIRLab/NSF/AURA/E. Slawik/M. Zamani](https://noirlab.edu/public/images/noirlab2430b/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), 크기·밝기 조정과 분할 |
+| 미리보기 사진 | DSS2 ([CDS hips2fits](https://alasky.cds.unistra.fr/hips-image-services/hips2fits), [NASA SkyView](https://skyview.gsfc.nasa.gov/)) | 같음 |
+
+**리뉴얼 BETA에서 바로잡은 것** (규칙은 [make_catalog.py](tools/bih/make_catalog.py)): 적위 부호가 사라진 천체 45개의 위치, OpenNGC의 V등급과 크게 다른 밝기, 별 이름, 별자리 철자와 이름표 위치, 잘못 붙거나 빠진 영어 이름. NGC 253(7.6등급, NASA)과 NGC 4565(9.6등급, [NGC/IC Project](https://ngcicproject.observers.org/NGC/NGC_45xx/NGC_4565.htm))의 밝기는 OpenNGC 대신 다른 자료를 따랐습니다.
+
+**리뉴얼 BETA에 새로 넣은 주요 천체 23개**: 메시에·콜드웰 목록과 쌍안경 추천 대상 가운데 빠져 있던 것과 유명한 성운입니다. 위치와 크기는 OpenNGC(부록 포함)를 따랐고, NGC 6885는 SIMBAD, 페르세우스 알파 성단(Mel 20)은 [위키백과](https://en.wikipedia.org/wiki/Alpha_Persei_Cluster)를 참고했습니다. OpenNGC에 밝기가 없으면 [콜드웰 목록](https://en.wikipedia.org/wiki/Caldwell_catalogue)과 위키백과의 값을 썼고, 믿을 만한 값이 없는 성운 11개는 "밝기 정보 없음"으로 표시합니다. M40은 [두 별의 밝기](https://en.wikipedia.org/wiki/Winnecke_4)를 합친 값입니다.
+
+**실제로 있는 천체인지 대조** (2026-12-31): 성운·성단·은하를 전문 데이터베이스 [SIMBAD](https://simbad.cds.unistra.fr/simbad/)(CDS, Strasbourg)와 하나씩 비교했습니다. NGC·IC·메시에 번호가 아닌 8개(히아데스, 말머리성운 등)는 SIMBAD 접속 장애로 아직 비교하지 못했습니다. 천체별 결과는 [catalog_check.csv](tools/bih/catalog_check.csv)에 있습니다. This research has made use of the SIMBAD database, operated at CDS, Strasbourg, France.
+
+---
+
 ## 원본 프로젝트와 라이선스
 
 - **AstroHopper** (구 SkyHopper) — © Artyom Beilis, GPL-3.0
   원본 앱: https://artyom-beilis.github.io/astrohopper.html · 원본 소스: https://github.com/artyom-beilis/skyhopper
-- 별자리 선: [Western Constellations Atlas of Space](https://github.com/eleanorlutz/western_constellations_atlas_of_space) (Eleanor Lutz)
-- 별자리 선 (리뉴얼 BETA): IAU · Sky & Telescope 연결, Stellarium modern_iau (CC BY-SA 4.0)
-- 별 기호·색 (리뉴얼 BETA): HYG Database (CC BY-SA 4.0)
-- 사진 성도 배경 (리뉴얼 BETA): [NOIRLab/NSF/AURA/E. Slawik/M. Zamani](https://noirlab.edu/public/images/noirlab2430b/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), 크기·밝기 조정과 분할
-- 성운·성단·은하 목록: [OpenNGC](https://github.com/mattiaverga/OpenNGC)
-- 미리보기 사진: DSS2 — [CDS hips2fits](https://alasky.cds.unistra.fr/hips-image-services/hips2fits), [NASA SkyView](https://skyview.gsfc.nasa.gov/)
+- 쓰인 자료의 출처: [데이터 출처](#데이터-출처)
 
 이 저장소도 **GPL-3.0** 입니다([LICENSE](LICENSE)). 소스를 공개하는 조건으로 자유롭게 사용·수정·배포할 수 있으며, 원본 저작권 표시를 유지해야 합니다.

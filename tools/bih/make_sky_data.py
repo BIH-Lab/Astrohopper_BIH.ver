@@ -24,7 +24,7 @@ for c in con:
             if not run or run[-1] != v(a): run = [v(a)]; out.append(run)
             run.append(v(b))
     L.append(out)
-src = open(os.path.join(ROOT, 'index.html'), encoding='utf-8-sig').read()
+src = open(os.path.join(HERE, 'catalog.js'), encoding='utf8').read()
 stars, _ = json.JSONDecoder().raw_decode(src[src.index('var allstars = [') + 15:])
 G = dict(zip('Alp Bet Gam Del Eps Zet Eta The Iot Kap Lam Mu Nu Xi Omi Pi Rho Sig Tau Ups Phi Chi Psi Ome'.split(), 'αβγδεζηθικλμνξοπρστυφχψω'))
 B, C = {}, {}

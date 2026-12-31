@@ -7,11 +7,12 @@ const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 // ── 이름 ─────────────────────────────────────────
 const T = (k, n) => { const t = global_lang === 'ko' && (KO_DYN[k] || KO_UI[k]) || k; return n === undefined ? t : t.replace('{n}', n); };
 const KIND = { S: 'Star', Ca: 'Constellation', P: 'Planet', Oc: 'Open cluster', Gc: 'Globular cluster', Ne: 'Nebula', Ga: 'Galaxy', U: 'My object' };
+const kind = o => T(o.k || KIND[o.t]), noMag = o => o.AM < 0 && isDso(o); // k: 별무리·암흑성운처럼 따로 적은 종류, 등급 -1: 밝기 정보 없음
 const isDso = o => o.t === 'Oc' || o.t === 'Gc' || o.t === 'Ne' || o.t === 'Ga';
 const koName = o => o.t === 'Ca' ? BIH_CON[o.name] : o.t === 'P' ? BIH_PLANET[o.name] : BIH_DSO[o.name];
 const enName = o => o.t === 'Ca' || o.t === 'P' ? o.name : (o.n2 || [])[0] || '';
 const nick = o => global_lang === 'ko' ? koName(o) : enName(o); // 지금 언어의 이름
-const code = o => o.name ? o.name.replace(/^(NGC|IC)(\d)/, '$1 $2') : T('Star, mag {n}', o.AM.toFixed(1));
+const code = o => o.name ? o.name.replace(/^(NGC|IC|Mel|Cr)(\d)/, '$1 $2') : T('Star, mag {n}', o.AM.toFixed(1));
 const short = o => o.t === 'Ca' || o.t === 'P' ? nick(o) : code(o);                                    // 지도
 const full = o => o.t === 'Ca' || o.t === 'P' ? nick(o) : isDso(o) && nick(o) ? code(o) + ' ' + nick(o) : code(o); // 가이드·대상
 const other = o => global_lang === 'ko' ? enName(o) : '';                                             // 한국어 화면의 둘째 줄에 영어 이름
@@ -175,11 +176,12 @@ window.plotStars = function () {
 		const o = allstars[i], t = o.t;
 		if (t === 'P' && !(Math.abs(gdata.time - (o._kr_pt || 0)) < 2000)) { const p = getSolarSystemObject(o.name); o.RA = p.RA; o.DE = p.DE; o._kr_pt = gdata.time; }
 		if (i !== global_target_index && i !== global_align_index && ((t === 'S' ? o.AM > global_mag : o.AM > global_dso_mag) || !global_show_obj[t])) { if (t === 'S' ? o.AM > global_mag : o.AM > global_dso_mag) { if (global_target_index < i && global_align_index < i) i = allstars_index[t] - 1; } continue; }
+		if (noMag(o) && global_fov > 30 && i !== global_target_index) continue; // 밝기를 모르는 성운은 확대했을 때만
 		const q = proj(sv(o)); if (q[2] < .02 || q[0] < F - 9 || q[0] > W - F + 9 || q[1] < F - 9 || q[1] > H - F + 9) continue;
 		(t === 'S' ? stars : t === 'Ca' ? cons : t === 'P' ? pls : dsos).push([o, q]);
 		if (t !== 'Ca' && inn(q)) hits.push({ x: q[0], y: q[1], index: i, o });
 	}
-	global_targets_list = pick ? hits.filter(h => validAlignType(h.o.t)) : hits;
+	global_targets_list = pick ? hits.filter(h => validAlignType(h.o.t) && !h.o.na) : hits;
 	// 별자리 선: 별에 닿기 전에 끊는다
 	if (global_show_obj.Ca) {
 		const Q = LV.map(proj), used = new Set(); g.strokeStyle = P.con; g.lineWidth = 1.5; g.beginPath();
@@ -216,7 +218,7 @@ window.plotStars = function () {
 	const near = stars.filter(s => s[0].AM < 4).map(s => s[1]); for (const c of cons) faint(c[0], () => labCon(c[0], c[1], near));
 	for (const [o, q] of pls) if (o !== tg && o !== picked) faint(o, () => lab(o.name, [[nick(o), 15, '700 % ' + TX]], q, 14, P.ink));
 	if (global_show_star_names) for (const [o, q] of stars) if (o.name && o !== tg && o !== picked) { const b = BIH_BAYER[o.name]; faint(o, () => lab(o.name, [[(b ? b + ' ' : '') + o.name, 14, '500 % ' + TX]], q, pick ? Math.max(10, rad(o.AM) + 5) + 4 : rad(o.AM) + 6, P.ink)); }
-	dsos.sort((a, b) => a[0].AM - b[0].AM); for (const [o, q] of dsos) if (o !== tg && o !== picked) faint(o, () => lab(o.name, [[o.name, 14, '500 % ' + TX]], q, pick ? 17 : 12, o.t === 'Ne' ? P.ne : o.t === 'Ga' ? P.ga : o.t === 'U' ? P.ink : P.oc));
+	dsos.sort((a, b) => byMag(a[0]) - byMag(b[0])); for (const [o, q] of dsos) if (o !== tg && o !== picked) faint(o, () => lab(o.name, [[o.name, 14, '500 % ' + TX]], q, pick ? 17 : 12, o.t === 'Ne' ? P.ne : o.t === 'Ga' ? P.ga : o.t === 'U' ? P.ink : P.oc));
 	// 과녁과 방향선
 	const ring = (x, y, r, w) => { g.lineWidth = w; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); }, over = f => { if (ar) { g.strokeStyle = P.sky; f(3); } g.strokeStyle = P.go; f(0); };
 	let hit = false, dir = null;
@@ -279,7 +281,7 @@ const vib0 = krVibrate; window.krVibrate = p => { if ($('bih_vib').checked) vib0
 window.showHideInfoIcon = () => { $('wk').hidden = !isOpenWikiAllowed(); };
 $('wk').onclick = () => {
 	const o = allstars[global_target_index]; if (!o || !o.name) return;
-	const q = o.t === 'Ca' ? o.name + ' (constellation)' : o.t === 'P' && o.name !== 'Moon' ? o.name + ' (planet)' : o.t === 'S' ? o.name : o.name.replace(/^M(\d+)$/, 'Messier $1').replace(/^(NGC|IC)(\d)/, '$1 $2');
+	const q = o.t === 'Ca' ? o.name + ' (constellation)' : o.t === 'P' && o.name !== 'Moon' ? o.name + ' (planet)' : o.t === 'S' ? o.name : isDso(o) && o.n2 && !/^(M|NGC|IC)\d/.test(o.name) ? o.n2[0] : o.name.replace(/^M(\d+)$/, 'Messier $1').replace(/^(NGC|IC)(\d)/, '$1 $2');
 	const u = 'https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(q);
 	$('wg').href = u; $('wiki_iframe').src = u; $('ww').hidden = false;
 };
@@ -294,18 +296,19 @@ function score(o, w) {
 	const k = o._k || (o._k = [o.name, koName(o), ...(o.n2 || []), ...(BIH_STAR[o.name] || '').split(' ')].map(nz).filter(Boolean)); let b = 9;
 	for (const x of k) b = Math.min(b, x === w ? 0 : x.startsWith(w) ? 1 : x.includes(w) ? 2 : 9); return b;
 }
+const byMag = o => noMag(o) ? 99 : o.AM;
 function items() {
 	if (!cam.length) return;
 	const w = nz($('qs').value); let l = [];
-	if (w) { allstars.forEach((o, i) => { if (!o.name) return; const s = score(o, w); if (s < 9) l.push([distOf(o), o, i, s]); }); l.sort((a, b) => a[3] - b[3] || 'CaPSU'.includes(b[1].t) - 'CaPSU'.includes(a[1].t) || a[1].AM - b[1].AM); }
-	else { allstars.forEach((o, i) => { if (!on.has(o.t) || o.AM > gM || !o.name) return; const d = distOf(o); if (d <= gR) l.push([d, o, i]); }); l.sort((a, b) => near1 ? a[0] - b[0] : a[1].AM - b[1].AM); }
+	if (w) { allstars.forEach((o, i) => { if (!o.name) return; const s = score(o, w); if (s < 9) l.push([distOf(o), o, i, s]); }); l.sort((a, b) => a[3] - b[3] || 'CaPSU'.includes(b[1].t) - 'CaPSU'.includes(a[1].t) || byMag(a[1]) - byMag(b[1])); }
+	else { allstars.forEach((o, i) => { if (!on.has(o.t) || o.AM > gM || !o.name) return; const d = distOf(o); if (d <= gR) l.push([d, o, i]); }); l.sort((a, b) => near1 ? a[0] - b[0] : byMag(a[1]) - byMag(b[1])); }
 	const N = l.length; l = l.slice(0, 200);
 	$('gf').hidden = $('gs').hidden = !!w;
 	const u = unproj(W / 2, H / 2), h = Math.floor(u[0] / 15); lastC = cam[2].slice();
 	$('gc').textContent = w ? T(N === 1 ? '1 object found' : '{n} objects found', N) : 'RA ' + h + 'h' + String(Math.floor((u[0] / 15 - h) * 60)).padStart(2, '0') + 'm  Dec ' + (u[1] < 0 ? '−' : '+') + Math.abs(u[1]).toFixed(1) + '°';
 	$('items').innerHTML = (l.map(([d, o, i]) => {
 		const low = altOf(o) < 20, me = i === global_target_index;
-		return `<div class="it${me ? ' on' : ''}${low && !me ? ' dim' : ''}" data-i="${i}" data-t="${o.t}"><button class="go2" data-id="${i}"><div><b>${esc(full(o))}</b><span>${esc([other(o), T(KIND[o.t]), altOf(o) < 0 ? T('Below horizon') : low ? T('altitude {n}', Math.round(altOf(o)) + '°') : ''].filter(Boolean).join(' · '))}</span></div><i>${o.AM > -1 && o.t !== 'Ca' && o.t !== 'P' ? o.AM.toFixed(1) : ''}</i><i>${d.toFixed(1)}°</i></button><button class="ph2" data-pv="${i}" aria-label="${esc(T('{n}: photo preview', full(o)))}" aria-expanded="${pv === i}" ${isDso(o) ? '' : 'style="visibility:hidden"'}>${PIC}</button></div>` + (pv === i ? preview(o) : '');
+		return `<div class="it${me ? ' on' : ''}${low && !me ? ' dim' : ''}" data-i="${i}" data-t="${o.t}"><button class="go2" data-id="${i}"><div><b>${esc(full(o))}</b><span>${esc([other(o), kind(o), noMag(o) ? T('brightness unknown') : '', altOf(o) < 0 ? T('Below horizon') : low ? T('altitude {n}', Math.round(altOf(o)) + '°') : ''].filter(Boolean).join(' · '))}</span></div><i>${o.AM > -1 && o.t !== 'Ca' && o.t !== 'P' ? o.AM.toFixed(1) : ''}</i><i>${d.toFixed(1)}°</i></button><button class="ph2" data-pv="${i}" aria-label="${esc(T('{n}: photo preview', full(o)))}" aria-expanded="${pv === i}" ${isDso(o) ? '' : 'style="visibility:hidden"'}>${PIC}</button></div>` + (pv === i ? preview(o) : '');
 	}).join('') || `<p style="padding:16px;margin:0">${T(w ? 'No match found.' : 'Nothing within this radius.')}</p>`) + (!w && N <= 3 && gR < 30 ? `<button class="wide">${T('Widen radius to {n}', Math.min(30, gR + 10) + '°')}</button>` : '');
 	pin();
 	if (pv >= 0) load(allstars[pv], 0);
