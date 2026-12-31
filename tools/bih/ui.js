@@ -24,6 +24,20 @@ function palette() {
 	const cs = getComputedStyle(root);
 	P = {}; for (const k of ['ink', 'sub', 'star', 'con', 'go', 'sky', 'mw', 'grid', 'bg', 'oc', 'gc', 'ga', 'ne', 'cn', 'gd', 'hz']) P[k] = cs.getPropertyValue('--' + k).trim();
 }
+// ── 사진 성도: 'dusk' 화면의 바탕. 사진 조각은 별도 프로젝트(photo-atlas)가 공개한 것을 불러온다 ──
+// 사진을 못 받거나 WebGL2가 없으면 photoOn이 false로 남아 그린 하늘이 그대로 나온다
+const pc = $('photo'), PHOTO_URL = 'https://bih-lab.github.io/photo-atlas/tiles/';
+let psky, photoOn = false;
+function drawPhoto(d) {
+	const want = root.dataset.mode === 'dusk' && !ar;
+	if (want && psky === undefined) { try { psky = PhotoSky(pc, { url: PHOTO_URL }); } catch (e) { psky = null; } } // 다른 화면만 쓰는 사람은 사진을 받지 않게
+	photoOn = want && !!psky && psky.state === 'ready' && !psky.lost;
+	if (pc.hidden === photoOn) { pc.hidden = $('pcr').hidden = !photoOn; }
+	if (!photoOn) return;
+	const k = Math.min(2, d), w = Math.round(W * k), h = Math.round(H * k);
+	if (pc.width !== w || pc.height !== h) { pc.width = w; pc.height = h; }
+	psky.draw({ right: cam[0], up: cam[1], fwd: cam[2], limX, limY, proj: 'ortho', gain: .8 });
+}
 function setMode(v) {
 	mode = v;
 	root.dataset.mode = AHAR.active() && v === 'paper' ? 'dusk' : v; // AR에서는 흰 바탕을 쓸 수 없다
@@ -147,11 +161,12 @@ window.plotStars = function () {
 	g.setTransform(d, 0, 0, d, 0, 0);
 	gdata.time = Date.now(); updateDebugTime(gdata.time);
 	const rays = setCam(), pick = waiting(), hits = [], stars = [], dsos = [], pls = [], cons = [], path = l => { let on = false; for (const v of l) { const q = proj(v); if (q[2] < .05) { on = false; continue; } on ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); on = true; } };
-	if (ar) g.clearRect(0, 0, W, H); else { g.fillStyle = P.sky; g.fillRect(0, 0, W, H); }
+	drawPhoto(d);
+	if (ar || photoOn) g.clearRect(0, 0, W, H); else { g.fillStyle = P.sky; g.fillRect(0, 0, W, H); }
 	g.save(); g.beginPath(); g.rect(F, F, W - 2 * F, H - 2 * F); g.clip(); g.lineJoin = 'round'; g.lineCap = 'round';
 	if (!ar) {
 		g.fillStyle = P.mw;
-		MW.forEach((l, i) => { g.globalAlpha = MWA[i]; g.beginPath(); const p = l.map(u => [proj(u[0]), proj(u[1])]);
+		if (!photoOn) MW.forEach((l, i) => { g.globalAlpha = MWA[i]; g.beginPath(); const p = l.map(u => [proj(u[0]), proj(u[1])]);
 			for (let k = 1; k < p.length; k++) { const [a, b] = p[k - 1], [c, e] = p[k]; if (a[2] < .05 || b[2] < .05 || c[2] < .05 || e[2] < .05) continue; g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); g.lineTo(e[0], e[1]); g.lineTo(b[0], b[1]); g.closePath(); } g.fill(); });
 		g.globalAlpha = 1; g.strokeStyle = P.grid; g.lineWidth = 1; g.beginPath(); GRID.forEach(path); g.stroke();
 	}

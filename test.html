@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  ASTROHOPPER_BIH 0.0.0
+  ASTROHOPPER_BIH 0.0.1
   Based on AstroHopper (C) Artyom Beilis, https://github.com/artyom-beilis/skyhopper  GPL-3.0
   Modified by BIH Lab, 2026: new user interface, English and Korean, alignment stacking.
   이 파일은 tools/bih/build.py 가 만듭니다. 직접 고치지 말고 tools/bih/ 의 원본을 고친 뒤 다시 만드세요.
@@ -8,7 +8,7 @@
 <html lang="en" data-mode="dusk">
 <head>
 <meta charset="UTF-8">
-<title>ASTROHOPPER_BIH 0.0.0</title>
+<title>ASTROHOPPER_BIH 0.0.1</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -46,6 +46,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .chart{position:absolute;inset:0;isolation:isolate;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .kr_ar_on canvas{background:none}
+#pcr{position:absolute;left:12px;right:12px;bottom:calc(76px + var(--sb));margin:0;text-align:center;font:400 11px/1.3 var(--tx);color:var(--sub);text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}#pcr a{color:inherit;pointer-events:auto}
 .top{position:absolute;inset:12px 12px auto;display:flex;gap:8px;align-items:center;pointer-events:none}
 .top button,.side button{pointer-events:auto}
 .icon{width:48px;height:48px;padding:0;background:var(--sky);flex:none}
@@ -200,7 +201,7 @@ var krStore = {
 <body>
 <div id="app"><div class="grid">
  <div class="sky">
-  <div class="chart" id="chart"><canvas id="myCanvas" role="img" aria-label="Star map"></canvas></div>
+  <div class="chart" id="chart"><canvas id="photo" aria-hidden="true" hidden></canvas><canvas id="myCanvas" role="img" aria-label="Star map"></canvas></div>
   <div class="top">
    <div class="state"><b id="state">Not aligned</b><span><span id="azalt"></span> ∠<span id="fov" class="fov_val">60°</span></span></div>
    <button class="icon" id="zout" onclick="incFOV()" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
@@ -218,6 +219,7 @@ var krStore = {
    <button class="icon" id="wk" aria-label="Read on Wikipedia" hidden><span aria-hidden="true">W</span></button>
   </div>
   <div class="ud" id="ud"></div>
+  <p id="pcr" hidden><span>Photo: NOIRLab/NSF/AURA/E. Slawik/M. Zamani</span> <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
   <div id="wl_ctl"><div><button onclick="watchListItemUpdate(-1)" aria-label="Previous in list">&lt;</button><span id="wl_target_name"></span><button onclick="watchListItemUpdate(1)" aria-label="Next in list">&gt;</button></div></div>
   <div class="bar"><button id="align" onclick="align()">Align</button><div class="mid" id="mid"><div id="tn"></div><div id="lr"></div></div><button id="find">Find</button></div>
  </div>
@@ -236,7 +238,7 @@ var krStore = {
  <aside class="panel" id="set" aria-label="Settings">
   <div class="ph"><button id="back" hidden>← Back</button><h2 id="st">Settings</h2><button id="sx">Close</button></div>
   <div class="pg" data-p="main">
-   <fieldset><legend>Screen color</legend><div class="seg" id="modes2"><button data-v="paper">Day</button><button data-v="dusk">Dusk</button><button data-v="night">Night</button></div></fieldset>
+   <fieldset><legend>Screen color</legend><div class="seg" id="modes2"><button data-v="paper">Day</button><button data-v="dusk">Photo</button><button data-v="night">Night</button></div></fieldset>
    <fieldset><legend>Brightness limit</legend>
     <div class="lim"><span>Stars <b><i class="en">to mag </i><span id="mag_val">5</span><i class="ko">등급까지</i></b></span><button onclick="starMagUpdate(-1)" aria-label="Show fewer stars">−</button><button onclick="starMagUpdate(1)" aria-label="Show fainter stars">+</button></div>
     <div class="lim"><span>Objects <b><i class="en">to mag </i><span id="dso_level_val">8</span><i class="ko">등급까지</i></b></span><button onclick="dsoMagUpdate(-1)" aria-label="Show fewer objects">−</button><button onclick="dsoMagUpdate(1)" aria-label="Show fainter objects">+</button></div></fieldset>
@@ -260,7 +262,7 @@ var krStore = {
   <div class="pg" data-p="help" data-n="Help and about" hidden>
    <fieldset><div class="row"><span>How to use</span><button id="howb">Show</button></div><div class="row"><span>Current version (KR)</span><a href="./">Open</a></div><div class="row"><span>User manual (in Korean)</span><a href="manual/" target="_blank" rel="noopener">Open</a></div><div class="row"><span>Reload app</span><button onclick="location.reload()">Run</button></div><div class="row"><span>Clear target and alignment</span><button id="clr">Run</button></div></fieldset>
    <fieldset><legend>Sensor status</legend><div class="ed"><div id="diag_info"></div><p>α <span id="ang_a"></span> β <span id="ang_b"></span> γ <span id="ang_g"></span> C <span id="ang_c"></span><br>UTC <span id="utc_time"></span></p><p id="orient"></p></div></fieldset>
-   <div class="cr"><b>ASTROHOPPER_BIH <span id="kr_version"></span></b><br>Based on <a href="https://github.com/artyom-beilis/skyhopper" target="_blank" rel="noopener">AstroHopper</a> by Artyom Beilis. Modified by BIH Lab.<br>GPL-3.0. <a href="https://github.com/BIH-Lab/Astrohopper_BIH.ver" target="_blank" rel="noopener">Source code</a><br><br>Constellation lines: IAU and Sky &amp; Telescope figures, from Stellarium modern_iau (CC BY-SA 4.0)<br>Star letters and colors: HYG Database (CC BY-SA 4.0)<br>Sky photos: DSS2, STScI/NASA, served by CDS</div>
+   <div class="cr"><b>ASTROHOPPER_BIH <span id="kr_version"></span></b><br>Based on <a href="https://github.com/artyom-beilis/skyhopper" target="_blank" rel="noopener">AstroHopper</a> by Artyom Beilis. Modified by BIH Lab.<br>GPL-3.0. <a href="https://github.com/BIH-Lab/Astrohopper_BIH.ver" target="_blank" rel="noopener">Source code</a><br><br>Constellation lines: IAU and Sky &amp; Telescope figures, from Stellarium modern_iau (CC BY-SA 4.0)<br>Star letters and colors: HYG Database (CC BY-SA 4.0)<br><a href="https://noirlab.edu/public/images/noirlab2430b/" target="_blank" rel="noopener">Photo map</a>: NOIRLab/NSF/AURA/E. Slawik/M. Zamani (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), <span>resized, split and dimmed</span><br>Sky photos: DSS2, STScI/NASA, served by CDS</div>
   </div>
  </aside>
  <section id="how" role="dialog" aria-label="How to use" hidden><div class="ht"><span id="hp"></span><button id="hx">Skip</button></div><div class="hw" hidden><svg viewBox="0 0 320 264" aria-hidden="true"><path d="M160 160l-44 92M160 160l44 92M160 160v92"/><g transform="rotate(-38 160 130)"><rect x="42" y="104" width="216" height="58" fill="var(--bg)"/><path d="M258 98v70h12v-70zM42 120H24v26h18"/><rect class="p" x="92" y="113" width="92" height="40"/><circle class="p" cx="174" cy="133" r="1.500"/><circle cx="112" cy="126" r="2" fill="currentColor" stroke="none"/><circle cx="128" cy="142" r="2.6" fill="currentColor" stroke="none"/><circle cx="146" cy="124" r="2" fill="currentColor" stroke="none"/><circle cx="152" cy="140" r="1.6" fill="currentColor" stroke="none"/></g><path class="p" d="M236 52l30-24M266 28l-14 2M266 28l-4 14"/></svg><h2>Attach the phone</h2><p>Lay it along the tube with its top end toward the sky and the screen toward you.</p></div><div class="hw" hidden><svg viewBox="0 0 320 264" aria-hidden="true"><rect x="98" y="14" width="124" height="232"/><circle class="p" cx="160" cy="112" r="24" stroke-width="5"/><circle cx="160" cy="112" r="6" fill="currentColor" stroke="none"/><circle cx="126" cy="60" r="3" fill="currentColor" stroke="none"/><circle cx="196" cy="74" r="4" fill="currentColor" stroke="none"/><circle cx="130" cy="168" r="4" fill="currentColor" stroke="none"/><circle cx="200" cy="160" r="2.5" fill="currentColor" stroke="none"/><rect class="p" x="108" y="208" width="46" height="26"/></svg><h2>Align on one star</h2><p>Point the telescope at a bright star, press Align, tap that star on the map, then press Confirm.</p></div><div class="hw" hidden><svg viewBox="0 0 320 264" aria-hidden="true"><rect x="98" y="14" width="124" height="232"/><circle class="p" cx="160" cy="150" r="13"/><path class="p" d="M168 138l20-46"/><circle class="p" cx="193" cy="80" r="12"/><circle cx="193" cy="80" r="5" stroke-dasharray="3 3"/><circle cx="126" cy="60" r="3" fill="currentColor" stroke="none"/><circle cx="130" cy="110" r="4" fill="currentColor" stroke="none"/><circle cx="204" cy="180" r="2.5" fill="currentColor" stroke="none"/><text x="160" y="232" text-anchor="middle" fill="var(--go)" stroke="none" style="font:600 26px var(--no)">3.0°</text></svg><h2>Follow the numbers</h2><p>Pick an object with Find and move the telescope until both angles are near zero.</p></div><div class="hf"><button id="hb">Previous</button><button id="hn">Next</button></div></section>
@@ -374,7 +376,10 @@ const KO_UI = {
  "Enter manually (leave empty to use GPS)": "직접 입력 (비우면 GPS)",
  "Vibration": "진동",
  "Add or edit objects": "천체 추가, 고치기",
- "Dusk": "초저녁",
+ "Photo": "사진 성도",
+ "Photo: NOIRLab/NSF/AURA/E. Slawik/M. Zamani": "사진: NOIRLab/NSF/AURA/E. Slawik/M. Zamani",
+ "Photo map": "사진 성도 사진",
+ "resized, split and dimmed": "크기 조정, 분할, 밝기 조정",
  "Zoom in": "크게 보기",
  "Telrad rings": "텔라드 링",
  "Sky photos: DSS2, STScI/NASA, served by CDS": "하늘 사진: DSS2, STScI/NASA, CDS 제공",
@@ -10071,7 +10076,7 @@ function getBrowserName()
 	return 'Other';
 }
 
-var KR_BUILD = '0.0.0'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
+var KR_BUILD = '0.0.1'; // KR: service-worker.js CACHE_NAME 버전과 맞출 것
 (function(){ var el = document.getElementById('kr_version'); if(el) el.textContent = KR_BUILD; })(); // KR: 설정 창 제목에 이 버전 표시
 function updateDiagInfo()
 {
@@ -11092,6 +11097,153 @@ const AHAR = (() => {
 })();
 </script>
 <script>
+/**
+ * PhotoSky — 전천 사진을 바라보는 방향과 시야만 받아 그리는 독립 부품 (WebGL2)
+ * 원본: BIH-Lab/photo-atlas js/photosky.js (리뉴얼판에서는 lost만 추가)
+ * 다른 앱에 붙일 때는 이 파일과 tiles/ 폴더만 있으면 된다.
+ *
+ *   const sky = PhotoSky(canvas, { url: 'tiles/', onchange: 다시그리기 });   // WebGL2가 없으면 null
+ *   sky.draw({ right, up, fwd, limX, limY, proj, gain, night });
+ *
+ * right·up·fwd: 화면 오른쪽·위·앞 방향의 적도좌표(J2000) 단위벡터
+ * 화면 좌표(-1~1) = p / lim,  p는 투영값
+ *   proj 'stereo'(기본) p = 2x/(1+z)   'ortho' p = x   'persp' p = x/z      (x, z: 화면축 성분)
+ */
+function PhotoSky(canvas, opt) {
+	'use strict';
+	const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
+	if (!gl) return null;
+	const url = opt.url, changed = opt.onchange || (() => {}), KEEP = opt.keep || 32, LOADS = 6;
+	// 적도좌표 → 은하좌표 (사진은 은하좌표 정거원통 배치, 가운데 = 은하 중심, 경도는 왼쪽으로 증가)
+	const G = [[-0.0548755604, -0.8734370902, -0.4838350155], [0.4941094279, -0.4448296300, 0.7469822445], [-0.8676661490, -0.1980763734, 0.4559837762]];
+	const PROJ = { stereo: 0, ortho: 1, persp: 2 }, D = Math.PI / 180;
+	const COLOR = `uniform float gain; uniform bool night; out vec4 o;
+		void put(vec3 c) { c *= gain; if (night) c = vec3(dot(c, vec3(.35, .5, .15)), 0., 0.) * vec3(.85, 0., 0.); o = vec4(c, 1.); }\n`;
+	const HEAD = '#version 300 es\nprecision highp float; precision highp int;\n';
+	function program(vs, fs) {
+		const p = gl.createProgram();
+		for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+			const h = gl.createShader(t); gl.shaderSource(h, HEAD + s); gl.compileShader(h);
+			if (!gl.getShaderParameter(h, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(h));
+			gl.attachShader(p, h);
+		}
+		gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
+		const u = {}; for (const n of ['cam', 'lim', 'proj', 'lod', 'cell', 'gain', 'night']) u[n] = gl.getUniformLocation(p, n);
+		return { p, u };
+	}
+	let far, near, quad, grid, nIdx, base = null, baseBmp = null;
+	function setup() {
+		// 바탕 사진: 화면 점마다 방향을 거꾸로 계산한다
+		far = program(`in vec2 a; uniform vec2 lim; out vec2 q; void main() { q = a * lim; gl_Position = vec4(a, 0., 1.); }`,
+			`in vec2 q; uniform mat3 cam; uniform int proj; uniform float lod; uniform sampler2D t; ${COLOR}
+			void main() {
+				float r = dot(q, q); vec3 c;
+				if (proj == 1) { if (r >= 1.) { o = vec4(0., 0., 0., 1.); return; } c = vec3(q, sqrt(1. - r)); }
+				else if (proj == 2) c = normalize(vec3(q, 1.));
+				else c = vec3(q, 1. - r * .25) / (1. + r * .25);
+				vec3 g = cam * c;
+				put(textureLod(t, vec2(.5 - atan(g.y, g.x) / 6.283185307, .5 - asin(clamp(g.z, -1., 1.)) / 3.141592654), lod).rgb);
+			}`);
+		// 조각: 하늘의 네모를 16x16으로 나눠 놓는다. cell = (열, 행, 가로 칸 수, 세로 칸 수)
+		near = program(`in vec2 a; uniform vec4 cell; uniform mat3 cam; uniform vec2 lim; uniform int proj; out vec2 q;
+			void main() {
+				float l = (.5 - (cell.x + a.x) / cell.z) * 6.283185307, b = (.5 - (cell.y + a.y) / cell.w) * 3.141592654;
+				vec3 c = vec3(cos(b) * cos(l), cos(b) * sin(l), sin(b)) * cam;
+				vec2 p = proj == 1 ? c.xy : proj == 2 ? c.xy / max(c.z, .01) : 2. * c.xy / max(1. + c.z, .01);
+				q = (a * 1000. + 12.) / 1024.; gl_Position = vec4(p / lim, 0., 1.);
+			}`, `in vec2 q; uniform sampler2D t; ${COLOR} void main() { put(texture(t, q).rgb); }`);
+		quad = gl.createVertexArray(); gl.bindVertexArray(quad);
+		gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+		gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+		const N = 16, v = [], ix = [];
+		for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) v.push(i / N, j / N);
+		for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * (N + 1) + i; ix.push(k, k + 1, k + N + 1, k + 1, k + N + 2, k + N + 1); }
+		nIdx = ix.length;
+		grid = gl.createVertexArray(); gl.bindVertexArray(grid);
+		gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+		gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+		gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
+	}
+	function texture(bmp, whole) {
+		const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, bmp);
+		if (whole) gl.generateMipmap(gl.TEXTURE_2D);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, whole ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, whole ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+		return t;
+	}
+	const get = f => fetch(url + f).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => createImageBitmap(b));
+
+	// ── 조각 목록: 중심 방향과 반지름을 미리 구해 화면에 드는 것만 고른다 ──
+	const dir = (l, b) => [Math.cos(b) * Math.cos(l), Math.cos(b) * Math.sin(l), Math.sin(b)];
+	const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], ang = (a, b) => Math.acos(Math.max(-1, Math.min(1, dot(a, b))));
+	const LEVEL = [5, 10, 20].map((n, z) => {
+		const out = [];
+		for (let y = 0; y < n; y++) for (let x = 0; x < 2 * n; x++) {
+			const at = (i, j) => dir((.5 - (x + i) / (2 * n)) * 2 * Math.PI, (.5 - (y + j) / n) * Math.PI), c = at(.5, .5);
+			let r = 0; for (const i of [0, .5, 1]) for (const j of [0, .5, 1]) r = Math.max(r, ang(c, at(i, j)));
+			out.push({ z, x, y, n, c, r, key: z + '/' + x + '_' + y, tex: null, bmp: null, busy: false, bad: 0, used: 0 });
+		}
+		return out;
+	});
+	const have = new Set(); let want = [], loading = 0, frame = 0, state = 'loading';
+	function pump() {
+		for (const t of want) {
+			if (loading >= LOADS) return;
+			if (t.tex || t.bmp || t.busy || t.bad > Date.now()) continue;
+			t.busy = true; loading++;
+			get(t.key + '.webp').then(b => { t.bmp = b; }, () => { t.bad = Date.now() + 5000; setTimeout(changed, 5100); })
+				.finally(() => { t.busy = false; loading--; changed(); pump(); });
+		}
+	}
+	function loadBase() { get('base.webp').then(b => { baseBmp = b; state = 'ready'; changed(); }, () => { state = 'error'; changed(); setTimeout(loadBase, 5000); }); }
+
+	canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); base = null; have.forEach(t => { t.tex = null; }); have.clear(); });
+	canvas.addEventListener('webglcontextrestored', () => { setup(); loadBase(); changed(); });
+	setup(); loadBase();
+
+	function draw(v) {
+		if (gl.isContextLost()) return;
+		frame++;
+		const W = canvas.width, H = canvas.height, proj = PROJ[v.proj || 'stereo'];
+		gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+		if (baseBmp) { base = texture(baseBmp, true); baseBmp.close(); baseBmp = null; }
+		if (!base) return;
+		const ax = [v.right, v.up, v.fwd].map(a => G.map(r => dot(r, a))), cam = new Float32Array(ax.flat()); // 열 = 화면축의 은하좌표
+		const ppd = W / 2 / v.limX * D;                                                                       // 화면 가운데 1°의 픽셀 수
+		const use = (g, vao) => {
+			gl.useProgram(g.p); gl.bindVertexArray(vao); gl.uniformMatrix3fv(g.u.cam, false, cam); gl.uniform2f(g.u.lim, v.limX, v.limY);
+			gl.uniform1i(g.u.proj, proj); gl.uniform1f(g.u.gain, v.gain === undefined ? 1 : v.gain); gl.uniform1i(g.u.night, v.night ? 1 : 0);
+		};
+		use(far, quad); gl.uniform1f(far.u.lod, Math.max(0, Math.log2(4096 / 360 / ppd)));
+		gl.bindTexture(gl.TEXTURE_2D, base); gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+		// 필요한 단계 (1°당 픽셀: 바탕 11.4, 0단계 27.8, 1단계 55.6, 2단계 111)
+		let z = ppd < 14 ? -1 : ppd < 37 ? 0 : ppd < 74 ? 1 : 2;
+		const q = Math.hypot(v.limX, v.limY), rad = proj === 1 ? Math.asin(Math.min(1, q)) : proj === 2 ? Math.atan(q) : 2 * Math.atan(q / 2);
+		const seen = l => LEVEL[l].filter(t => (t.d = ang(t.c, ax[2])) < rad + t.r);
+		want = [];
+		while (z >= 0 && (want = seen(z)).length > KEEP - 6) z--;                                             // 은하 극 근처처럼 너무 많으면 한 단계 낮춘다
+		if (z < 0) want = [];
+		want.sort((a, b) => a.d - b.d);
+		use(near, grid);
+		let up = 0, pending = false;
+		for (let l = 0; l <= z; l++) for (const t of l === z ? want : seen(l)) {
+			if (t.bmp) { if (up < 2) { t.tex = texture(t.bmp, false); t.bmp.close(); t.bmp = null; have.add(t); up++; } else pending = true; }
+			if (!t.tex) continue;
+			t.used = frame; gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.uniform4f(near.u.cell, t.x, t.y, 2 * t.n, t.n);
+			gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);
+		}
+		if (have.size > KEEP) for (const t of [...have].sort((a, b) => a.used - b.used).slice(0, have.size - KEEP)) if (t.used < frame) { gl.deleteTexture(t.tex); t.tex = null; have.delete(t); }
+		if (pending) changed();
+		pump();
+	}
+	return { draw, get lost() { return gl.isContextLost() || !base && !baseBmp; }, get state() { return state; }, get busy() { return want.some(t => !t.tex); }, get info() { return { tiles: have.size, want: want.length, level: want.length ? want[0].z : -1 }; } };
+}
+</script>
+<script>
 // ASTROHOPPER_BIH 화면. 센서·정렬 계산(getCameraRays, selectAlign 등)은 원본 함수를 그대로 부르고, 여기서는 그리기와 조작만 한다
 {
 const $ = id => document.getElementById(id), R = Math.PI / 180, F = 0, TOP = 72, BOT = 72; // TOP·BOT: 버튼이 놓이는 띠라 이름을 두지 않는다
@@ -11117,6 +11269,20 @@ const TINT = ['#cfe0ff', '#e4ecff', '#fff3d6', '#ffd9a8', '#ffb98a'];
 function palette() {
 	const cs = getComputedStyle(root);
 	P = {}; for (const k of ['ink', 'sub', 'star', 'con', 'go', 'sky', 'mw', 'grid', 'bg', 'oc', 'gc', 'ga', 'ne', 'cn', 'gd', 'hz']) P[k] = cs.getPropertyValue('--' + k).trim();
+}
+// ── 사진 성도: 'dusk' 화면의 바탕. 사진 조각은 별도 프로젝트(photo-atlas)가 공개한 것을 불러온다 ──
+// 사진을 못 받거나 WebGL2가 없으면 photoOn이 false로 남아 그린 하늘이 그대로 나온다
+const pc = $('photo'), PHOTO_URL = 'https://bih-lab.github.io/photo-atlas/tiles/';
+let psky, photoOn = false;
+function drawPhoto(d) {
+	const want = root.dataset.mode === 'dusk' && !ar;
+	if (want && psky === undefined) { try { psky = PhotoSky(pc, { url: PHOTO_URL }); } catch (e) { psky = null; } } // 다른 화면만 쓰는 사람은 사진을 받지 않게
+	photoOn = want && !!psky && psky.state === 'ready' && !psky.lost;
+	if (pc.hidden === photoOn) { pc.hidden = $('pcr').hidden = !photoOn; }
+	if (!photoOn) return;
+	const k = Math.min(2, d), w = Math.round(W * k), h = Math.round(H * k);
+	if (pc.width !== w || pc.height !== h) { pc.width = w; pc.height = h; }
+	psky.draw({ right: cam[0], up: cam[1], fwd: cam[2], limX, limY, proj: 'ortho', gain: .8 });
 }
 function setMode(v) {
 	mode = v;
@@ -11241,11 +11407,12 @@ window.plotStars = function () {
 	g.setTransform(d, 0, 0, d, 0, 0);
 	gdata.time = Date.now(); updateDebugTime(gdata.time);
 	const rays = setCam(), pick = waiting(), hits = [], stars = [], dsos = [], pls = [], cons = [], path = l => { let on = false; for (const v of l) { const q = proj(v); if (q[2] < .05) { on = false; continue; } on ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); on = true; } };
-	if (ar) g.clearRect(0, 0, W, H); else { g.fillStyle = P.sky; g.fillRect(0, 0, W, H); }
+	drawPhoto(d);
+	if (ar || photoOn) g.clearRect(0, 0, W, H); else { g.fillStyle = P.sky; g.fillRect(0, 0, W, H); }
 	g.save(); g.beginPath(); g.rect(F, F, W - 2 * F, H - 2 * F); g.clip(); g.lineJoin = 'round'; g.lineCap = 'round';
 	if (!ar) {
 		g.fillStyle = P.mw;
-		MW.forEach((l, i) => { g.globalAlpha = MWA[i]; g.beginPath(); const p = l.map(u => [proj(u[0]), proj(u[1])]);
+		if (!photoOn) MW.forEach((l, i) => { g.globalAlpha = MWA[i]; g.beginPath(); const p = l.map(u => [proj(u[0]), proj(u[1])]);
 			for (let k = 1; k < p.length; k++) { const [a, b] = p[k - 1], [c, e] = p[k]; if (a[2] < .05 || b[2] < .05 || c[2] < .05 || e[2] < .05) continue; g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); g.lineTo(e[0], e[1]); g.lineTo(b[0], b[1]); g.closePath(); } g.fill(); });
 		g.globalAlpha = 1; g.strokeStyle = P.grid; g.lineWidth = 1; g.beginPath(); GRID.forEach(path); g.stroke();
 	}

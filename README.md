@@ -65,12 +65,12 @@
 
 <img src="manual/img/beta.jpg" width="220" align="right" alt="리뉴얼 베타 화면">
 
-- **달라진 점**: 새 별지도와 버튼 배치, 낮·저녁·밤 화면 색, 검색과 관측 가이드를 한곳에 모은 **FIND** 화면
+- **달라진 점**: 새 별지도와 버튼 배치, 낮·사진 성도·밤 화면 색 (사진 성도는 실제 밤하늘 사진이 배경), 검색과 관측 가이드를 한곳에 모은 **FIND** 화면
 - **같은 점**: 센서와 정렬 계산은 지금 앱과 같습니다. 정렬 순서도 **ALIGN** → 별 탭 → **CONFIRM** 으로 같습니다.
 - **한국어로 바꾸기**: 처음에는 영어로 열립니다. 오른쪽 위 설정 버튼 → **Language** → **한국어**
 - 설정은 지금 앱과 따로 저장되므로, 써 봐도 지금 앱의 설정은 바뀌지 않습니다.
 
-> ⚠️ **테스트 중인 버전(0.0.0)** 입니다. 예고 없이 바뀔 수 있고 **오프라인 실행을 지원하지 않습니다.** 실제 관측에는 [지금 앱(v45)](https://bih-lab.github.io/Astrohopper_BIH.ver/)을 권장합니다. 사용 설명서도 지금 앱 기준입니다.
+> ⚠️ **테스트 중인 버전(0.0.1)** 입니다. 예고 없이 바뀔 수 있고 **오프라인 실행을 지원하지 않습니다.** 실제 관측에는 [지금 앱(v45)](https://bih-lab.github.io/Astrohopper_BIH.ver/)을 권장합니다. 사용 설명서도 지금 앱 기준입니다.
 
 써 보고 불편한 점은 [Issues](https://github.com/BIH-Lab/Astrohopper_BIH.ver/issues)에 **BETA** 라고 적어 알려 주세요.
 
@@ -138,6 +138,7 @@ tools/              정렬 시뮬레이터 · 정렬 검증 스크립트 · 리�
 - 별자리 선: [Western Constellations Atlas of Space](https://github.com/eleanorlutz/western_constellations_atlas_of_space) (Eleanor Lutz)
 - 별자리 선 (리뉴얼 BETA): IAU · Sky & Telescope 연결, Stellarium modern_iau (CC BY-SA 4.0)
 - 별 기호·색 (리뉴얼 BETA): HYG Database (CC BY-SA 4.0)
+- 사진 성도 배경 (리뉴얼 BETA): [NOIRLab/NSF/AURA/E. Slawik/M. Zamani](https://noirlab.edu/public/images/noirlab2430b/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), 크기·밝기 조정과 분할
 - 성운·성단·은하 목록: [OpenNGC](https://github.com/mattiaverga/OpenNGC)
 - 미리보기 사진: DSS2 — [CDS hips2fits](https://alasky.cds.unistra.fr/hips-image-services/hips2fits), [NASA SkyView](https://skyview.gsfc.nasa.gov/)
 

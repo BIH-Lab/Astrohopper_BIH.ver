@@ -2,7 +2,7 @@
 # 사용법: python tools/bih/build.py
 import os, re
 H = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(H, '..', '..')
-VERSION = '0.0.0'
+VERSION = '0.0.1'
 rd = lambda *p: open(os.path.join(*p), encoding='utf-8-sig').read()
 src = rd(ROOT, 'index.html')
 body = src[src.index('<body>'):]
@@ -84,6 +84,8 @@ var krStore = {{
 {engine.rstrip()}
 <script>
 {ar}</script>
+<script>
+{rd(H, 'photosky.js')}</script>
 <script>
 {rd(H, 'ui.js')}</script>
 </body>
